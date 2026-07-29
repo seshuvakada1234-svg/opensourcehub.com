@@ -1,4 +1,6 @@
 import { AnyItem, ModelItem, AgentItem, ProjectItem, CompanyItem, SubmissionItem, ReviewItem, CommentItem } from '../types';
+import { kvSearchService } from './kvSearchService';
+import { INITIAL_MODELS, INITIAL_AGENTS, INITIAL_PROJECTS, INITIAL_COMPANIES } from '../data/mockDatabase';
 
 export const apiClient = {
   async search(params: {
@@ -19,30 +21,103 @@ export const apiClient = {
       if (params.sortBy) query.set('sortBy', params.sortBy);
 
       const res = await fetch(`/api/search?${query.toString()}`);
-      if (!res.ok) throw new Error('Failed to search');
-      return await res.json();
+      if (res.ok) {
+        const contentType = res.headers.get('content-type');
+        if (contentType && contentType.includes('application/json')) {
+          const json = await res.json();
+          if (json.items && json.items.length > 0) {
+            return json;
+          }
+        }
+      }
     } catch (e) {
-      console.warn('API fetch fallback to search', e);
-      return { total: 0, items: [] };
+      console.warn('[apiClient] Backend server /api/search not available, falling back to Cloudflare Worker client search:', e);
+    }
+
+    // Direct Client-Side Fallback for Vercel / Static Deployments
+    try {
+      const kvResult = await kvSearchService.searchWithKVCache(params.q || '');
+      let items = kvResult.items;
+
+      if (params.type && params.type !== 'all') {
+        items = items.filter((i) => i.type === params.type);
+      }
+      if (params.category && params.category !== 'all') {
+        items = items.filter((i) => 'category' in i && i.category === params.category);
+      }
+      if (params.company && params.company !== 'all') {
+        items = items.filter((i) => ('companyId' in i && i.companyId === params.company) || ('company' in i && i.company.toLowerCase() === params.company.toLowerCase()));
+      }
+      if (params.isOpenSourceOnly) {
+        items = items.filter((i) => i.type === 'company' || (i as any).isOpenSource);
+      }
+
+      return {
+        total: items.length,
+        items,
+        isLiveData: !kvResult.fromCache,
+        fromCache: kvResult.fromCache,
+        lastSyncedAt: kvResult.cachedAt || new Date().toISOString()
+      };
+    } catch (kvErr) {
+      console.error('[apiClient] Client KV search error:', kvErr);
+      const allLocal: AnyItem[] = [...INITIAL_MODELS, ...INITIAL_AGENTS, ...INITIAL_PROJECTS, ...INITIAL_COMPANIES];
+      return {
+        total: allLocal.length,
+        items: allLocal
+      };
     }
   },
 
   async getModel(idOrSlug: string): Promise<ModelItem> {
-    const res = await fetch(`/api/models/${idOrSlug}`);
-    if (!res.ok) throw new Error('Model not found');
-    return await res.json();
+    try {
+      const res = await fetch(`/api/models/${idOrSlug}`);
+      if (res.ok) {
+        const contentType = res.headers.get('content-type');
+        if (contentType && contentType.includes('application/json')) {
+          return await res.json();
+        }
+      }
+    } catch (e) {
+      console.warn('Backend model endpoint offline, using local lookup');
+    }
+    const found = INITIAL_MODELS.find((m) => m.slug === idOrSlug || m.id === idOrSlug);
+    if (found) return found;
+    throw new Error('Model not found');
   },
 
   async getAgent(idOrSlug: string): Promise<AgentItem> {
-    const res = await fetch(`/api/agents/${idOrSlug}`);
-    if (!res.ok) throw new Error('Agent not found');
-    return await res.json();
+    try {
+      const res = await fetch(`/api/agents/${idOrSlug}`);
+      if (res.ok) {
+        const contentType = res.headers.get('content-type');
+        if (contentType && contentType.includes('application/json')) {
+          return await res.json();
+        }
+      }
+    } catch (e) {
+      console.warn('Backend agent endpoint offline, using local lookup');
+    }
+    const found = INITIAL_AGENTS.find((a) => a.slug === idOrSlug || a.id === idOrSlug);
+    if (found) return found;
+    throw new Error('Agent not found');
   },
 
   async getProject(idOrSlug: string): Promise<ProjectItem> {
-    const res = await fetch(`/api/projects/${idOrSlug}`);
-    if (!res.ok) throw new Error('Project not found');
-    return await res.json();
+    try {
+      const res = await fetch(`/api/projects/${idOrSlug}`);
+      if (res.ok) {
+        const contentType = res.headers.get('content-type');
+        if (contentType && contentType.includes('application/json')) {
+          return await res.json();
+        }
+      }
+    } catch (e) {
+      console.warn('Backend project endpoint offline, using local lookup');
+    }
+    const found = INITIAL_PROJECTS.find((p) => p.slug === idOrSlug || p.id === idOrSlug);
+    if (found) return found;
+    throw new Error('Project not found');
   },
 
   async getCompany(idOrSlug: string): Promise<{
@@ -51,9 +126,27 @@ export const apiClient = {
     agents: AgentItem[];
     projects: ProjectItem[];
   }> {
-    const res = await fetch(`/api/companies/${idOrSlug}`);
-    if (!res.ok) throw new Error('Company not found');
-    return await res.json();
+    try {
+      const res = await fetch(`/api/companies/${idOrSlug}`);
+      if (res.ok) {
+        const contentType = res.headers.get('content-type');
+        if (contentType && contentType.includes('application/json')) {
+          return await res.json();
+        }
+      }
+    } catch (e) {
+      console.warn('Backend company endpoint offline, using local lookup');
+    }
+    const comp = INITIAL_COMPANIES.find((c) => c.slug === idOrSlug || c.id === idOrSlug);
+    if (comp) {
+      return {
+        company: comp,
+        models: INITIAL_MODELS.filter((m) => m.companyId === comp.id || m.company.toLowerCase() === comp.name.toLowerCase()),
+        agents: INITIAL_AGENTS.filter((a) => a.companyId === comp.id || a.company.toLowerCase() === comp.name.toLowerCase()),
+        projects: INITIAL_PROJECTS.filter((p) => p.companyId === comp.id || p.company.toLowerCase() === comp.name.toLowerCase())
+      };
+    }
+    throw new Error('Company not found');
   },
 
   async compareItems(ids: string[]): Promise<{ count: number; items: AnyItem[] }> {

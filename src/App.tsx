@@ -37,10 +37,10 @@ export default function App() {
     projects: ProjectItem[];
   } | null>(null);
 
-  const [models, setModels] = useState<ModelItem[]>([]);
-  const [agents, setAgents] = useState<AgentItem[]>([]);
-  const [projects, setProjects] = useState<ProjectItem[]>([]);
-  const [companies, setCompanies] = useState<CompanyItem[]>([]);
+  const [models, setModels] = useState<ModelItem[]>(INITIAL_MODELS);
+  const [agents, setAgents] = useState<AgentItem[]>(INITIAL_AGENTS);
+  const [projects, setProjects] = useState<ProjectItem[]>(INITIAL_PROJECTS);
+  const [companies, setCompanies] = useState<CompanyItem[]>(INITIAL_COMPANIES);
   const [isLoadingData, setIsLoadingData] = useState<boolean>(true);
 
   const [user, setUser] = useState<UserUser | null>(INITIAL_USER);
