@@ -46,7 +46,149 @@ export class KVSearchService {
     const now = Date.now();
     const TTL_MS = 86400 * 1000; // 24 hours (86400 seconds)
 
-    // 1. Check KV Cache
+    // 1. First, attempt to call the production deployed Cloudflare Worker Backend API
+    const WORKER_ENDPOINT = 'https://opensourcehub-api.seshuvakada1234.workers.dev/search';
+    try {
+      const workerUrl = `${WORKER_ENDPOINT}?q=${encodeURIComponent(query)}`;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 6000);
+      const workerRes = await fetch(workerUrl, { signal: controller.signal });
+      clearTimeout(timer);
+
+      if (workerRes.ok) {
+        const data = await workerRes.json();
+        if (data.success && Array.isArray(data.results)) {
+          console.log(`[Cloudflare Worker Backend HIT] Query: "${query}" | Cached: ${data.cached} | Count: ${data.count}`);
+          
+          const mappedItems: AnyItem[] = data.results.map((r: any) => {
+            const category = classifyItem(r.name, r.description || '', r.topics, r.topics);
+            const owner = r.owner || 'OpenSource';
+            if (r.type === 'huggingface' || category === 'AI Models') {
+              const modelItem: ModelItem = {
+                id: r.id,
+                type: 'model',
+                name: r.name,
+                slug: r.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+                logo: r.avatar || 'https://api.iconify.design/simple-icons:huggingface.svg',
+                isOpenSource: true,
+                company: owner,
+                companyId: `comp-${owner.toLowerCase()}`,
+                downloads: r.downloads || 0,
+                likes: r.likes || r.stars || 0,
+                stars: r.stars || 0,
+                forks: r.forks || 0,
+                updatedAt: r.updatedAt || new Date().toISOString(),
+                category,
+                description: r.description || 'No description available.',
+                fullDescription: r.description || 'No description available.',
+                contextLength: 'No official data available.',
+                license: r.license || 'MIT',
+                modelSizes: [],
+                supportedLanguages: [r.language || 'Python'],
+                supportsOllama: r.topics?.includes('ollama') || false,
+                supportsLMStudio: false,
+                supportsVLLM: r.topics?.includes('vllm') || false,
+                supportsTransformers: true,
+                benchmarks: {},
+                installation: { python: `git clone ${r.githubUrl || r.homepage}` },
+                repoUrl: r.githubUrl || undefined,
+                hfUrl: r.huggingfaceUrl || undefined,
+                websiteUrl: r.homepage || r.githubUrl || r.huggingfaceUrl,
+                reviews: [],
+                comments: [],
+                tags: r.topics || [category, owner],
+                source: r.type === 'huggingface' ? 'huggingface' : 'github'
+              };
+              return modelItem;
+            } else if (category === 'AI Agents') {
+              const agentItem: AgentItem = {
+                id: r.id,
+                type: 'agent',
+                name: r.name,
+                slug: r.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+                logo: r.avatar || 'https://api.iconify.design/carbon:bot.svg',
+                isOpenSource: true,
+                company: owner,
+                companyId: `comp-${owner.toLowerCase()}`,
+                stars: r.stars || 0,
+                forks: r.forks || 0,
+                downloads: r.downloads || 0,
+                license: r.license || 'MIT',
+                updatedAt: r.updatedAt || new Date().toISOString(),
+                category,
+                description: r.description || 'No description available.',
+                fullDescription: r.description || 'No description available.',
+                framework: r.language || 'Python',
+                supportedModels: [],
+                installation: `git clone ${r.githubUrl || r.homepage}`,
+                repoUrl: r.githubUrl || undefined,
+                websiteUrl: r.homepage || r.githubUrl,
+                screenshots: [],
+                features: r.topics || [],
+                reviews: [],
+                comments: [],
+                tags: r.topics || [category, owner],
+                source: 'github'
+              };
+              return agentItem;
+            } else {
+              const projectItem: ProjectItem = {
+                id: r.id,
+                type: 'project',
+                name: r.name,
+                slug: r.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+                logo: r.avatar || 'https://api.iconify.design/carbon:code.svg',
+                isOpenSource: true,
+                company: owner,
+                companyId: `comp-${owner.toLowerCase()}`,
+                stars: r.stars || 0,
+                forks: r.forks || 0,
+                language: r.language || 'TypeScript',
+                license: r.license || 'MIT',
+                updatedAt: r.updatedAt || new Date().toISOString(),
+                category,
+                description: r.description || 'No description available.',
+                fullDescription: r.description || 'No description available.',
+                installation: `git clone ${r.githubUrl || r.homepage}`,
+                repoUrl: r.githubUrl || undefined,
+                websiteUrl: r.homepage || r.githubUrl,
+                reviews: [],
+                comments: [],
+                tags: r.topics || [category, owner],
+                source: 'github'
+              };
+              return projectItem;
+            }
+          });
+
+          const githubCount = mappedItems.filter((i) => (i as any).source === 'github').length;
+          const hfCount = mappedItems.filter((i) => (i as any).source === 'huggingface').length;
+
+          // Cache in local memory as well
+          this.kvStore.set(cacheKey, {
+            query,
+            items: mappedItems,
+            githubCount,
+            huggingFaceCount: hfCount,
+            timestamp: now,
+            expiresAt: now + TTL_MS
+          });
+
+          return {
+            items: mappedItems,
+            total: mappedItems.length,
+            githubCount,
+            huggingFaceCount: hfCount,
+            fromCache: Boolean(data.cached),
+            cachedAt: new Date().toISOString()
+          };
+        }
+      }
+    } catch (workerErr: any) {
+      console.warn(`[Cloudflare Worker Backend Fallback] ${workerErr?.message}`);
+    }
+
+    // 2. Local Fallback: Check local KV Cache
     const cached = this.kvStore.get(cacheKey);
     if (cached && now < cached.expiresAt) {
       console.log(`[Cloudflare KV Cache HIT] Key: "${cacheKey}" | Items: ${cached.items.length}`);
