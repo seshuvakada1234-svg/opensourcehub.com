@@ -1,0 +1,6 @@
+{
+  "name": "OpenSourceHub",
+  "description": "Discover Open Source AI Models, AI Agents, GitHub Projects, and Developer Tools",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
