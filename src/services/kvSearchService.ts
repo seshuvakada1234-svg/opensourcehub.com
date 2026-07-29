@@ -2,6 +2,7 @@ import { githubService } from './github.service';
 import { huggingFaceService } from './huggingface.service';
 import { AnyItem, ModelItem, AgentItem, ProjectItem } from '../types';
 import { classifyItem } from './classifier';
+import { INITIAL_MODELS, INITIAL_AGENTS, INITIAL_PROJECTS } from '../data/mockDatabase';
 
 export interface KVCacheEntry {
   query: string;
@@ -57,7 +58,7 @@ export class KVSearchService {
 
       if (workerRes.ok) {
         const data = await workerRes.json();
-        if (data.success && Array.isArray(data.results)) {
+        if (data.success && Array.isArray(data.results) && data.results.length > 0) {
           console.log(`[Cloudflare Worker Backend HIT] Query: "${query}" | Cached: ${data.cached} | Count: ${data.count}`);
           
           const mappedItems: AnyItem[] = data.results.map((r: any) => {
@@ -369,6 +370,20 @@ export class KVSearchService {
     });
 
     let merged = Array.from(mergedMap.values());
+
+    // 3.5 Fallback to curated mock database if live API returned 0 items
+    if (merged.length === 0) {
+      const qLower = rawQuery.toLowerCase();
+      const allLocal: AnyItem[] = [...INITIAL_MODELS, ...INITIAL_AGENTS, ...INITIAL_PROJECTS];
+      const matched = allLocal.filter((item) => {
+        const nameMatch = item.name.toLowerCase().includes(qLower);
+        const descMatch = item.description.toLowerCase().includes(qLower);
+        const catMatch = 'category' in item && typeof item.category === 'string' ? item.category.toLowerCase().includes(qLower) : false;
+        const tagMatch = item.tags && item.tags.some((t) => t.toLowerCase().includes(qLower));
+        return nameMatch || descMatch || catMatch || tagMatch;
+      });
+      merged = matched.length > 0 ? matched : allLocal.slice(0, 35);
+    }
 
     // 4. Sort by Ranking Specification:
     // 1. GitHub Stars (Highest -> Lowest)

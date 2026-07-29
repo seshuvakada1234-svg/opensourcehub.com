@@ -12,35 +12,35 @@ const ALLOWED_ORIGINS = [
   'http://127.0.0.1:5173'
 ];
 
-// Query expansion mapping for domain categories
+// Query expansion mapping for domain categories with proper quote escaping for GitHub API search
 const QUERY_EXPANSION_MAP = {
-  'ocr': ['OCR', 'Optical Character Recognition', 'Text Recognition', 'Document OCR', 'PaddleOCR', 'EasyOCR', 'Tesseract', 'docTR', 'TrOCR'],
-  'text to video': ['Text to Video', 'Text-to-Video', 'Video Generation', 'Sora', 'AnimateDiff', 'CogVideo', 'Open-Sora', 'HunYuanVideo'],
-  'image generation': ['Image Generation', 'Text-to-Image', 'Stable Diffusion', 'FLUX.1', 'Midjourney Alternative', 'SDXL'],
-  'image editing': ['Image Editing', 'Inpainting', 'ControlNet', 'InstructPix2Pix', 'Image-to-Image', 'DragGAN'],
-  'speech': ['Speech Recognition', 'Automatic Speech Recognition', 'ASR', 'Audio AI', 'Whisper'],
-  'tts': ['TTS', 'Text to Speech', 'Voice Synthesis', 'Bark', 'Coqui TTS', 'ChatTTS', 'Kokoro'],
-  'stt': ['STT', 'Speech to Text', 'ASR', 'Whisper', 'Faster-Whisper', 'DeepSpeech'],
-  'llm': ['LLM', 'Large Language Model', 'Llama', 'Mistral', 'Qwen', 'DeepSeek', 'Gemma'],
-  'chat': ['Chatbot', 'ChatGPT Alternative', 'Open WebUI', 'ChatUI', 'Llama3 Chat'],
-  'rag': ['RAG', 'Retrieval Augmented Generation', 'LlamaIndex', 'LangChain RAG', 'Knowledge Base'],
-  'agent': ['AI Agent', 'Autonomous Agent', 'Agentic Workflow', 'AutoGPT', 'CrewAI'],
-  'coding agent': ['Coding Agent', 'AI Software Engineer', 'Devin Alternative', 'Aider', 'Claude Engineer', 'OpenDevin'],
-  'browser agent': ['Browser Agent', 'Web Automation Agent', 'WebArena', 'LaMDA Browser', 'AgentBrowser'],
-  'research agent': ['Research Agent', 'Deep Research', 'Academic AI', 'GPT Researcher', 'Paper Search'],
-  'trading agent': ['Trading Agent', 'Quantitative Trading', 'Crypto Trading Bot', 'Stock Analysis Agent', 'Freqtrade', 'FinRL'],
-  'finance agent': ['Finance Agent', 'Financial AI', 'Stock Prediction', 'Portfolio Optimization', 'FinGPT'],
-  'workflow agent': ['Workflow Agent', 'n8n AI', 'Automation Agent', 'Flowise', 'Langflow'],
-  'email agent': ['Email Agent', 'Email Automation', 'AI Inbox', 'Mail Agent'],
-  'calendar agent': ['Calendar Agent', 'Scheduling Agent', 'AI Assistant Calendar'],
-  'mcp': ['MCP', 'Model Context Protocol', 'Anthropic MCP', 'MCP Server', 'MCP Client'],
-  'developer tools': ['Developer Tools', 'DevTools', 'CLI AI', 'Code Generator', 'Linter AI'],
-  'cli': ['CLI AI', 'Terminal AI', 'Shell AI', 'Mods', 'Aider CLI'],
-  'security': ['AI Security', 'Vulnerability Scanner', 'SecOps AI', 'Cybersecurity AI', 'Prompt Injection Defense'],
-  'database': ['AI Database', 'Vector Search', 'Pgvector', 'PostgreSQL AI', 'SQL AI'],
-  'vector database': ['Vector Database', 'Pinecone Alternative', 'Qdrant', 'ChromaDB', 'Milvus', 'Weaviate'],
-  'framework': ['AI Framework', 'LangChain', 'LlamaIndex', 'Haystack', 'DSPy', 'Smolagents'],
-  'sdk': ['AI SDK', 'Vite AI', 'Vercel AI SDK', 'OpenAI SDK', 'Anthropic SDK']
+  'ocr': ['OCR', '"Optical Character Recognition"', '"Text Recognition"', '"Document OCR"', 'PaddleOCR', 'EasyOCR', 'Tesseract', 'docTR', 'TrOCR'],
+  'text to video': ['"text-to-video"', '"text to video"', '"video generation"', 'Sora', 'AnimateDiff', 'CogVideo', 'Open-Sora', 'HunYuanVideo'],
+  'image generation': ['"image generation"', '"text-to-image"', '"stable diffusion"', 'FLUX.1', 'Midjourney', 'SDXL'],
+  'image editing': ['"image editing"', 'Inpainting', 'ControlNet', 'InstructPix2Pix', '"image to image"', 'DragGAN'],
+  'speech': ['"speech recognition"', '"automatic speech recognition"', 'ASR', 'Whisper'],
+  'tts': ['TTS', '"text to speech"', '"voice synthesis"', 'Bark', 'Coqui', 'ChatTTS', 'Kokoro'],
+  'stt': ['STT', '"speech to text"', 'Whisper', 'Faster-Whisper'],
+  'llm': ['LLM', '"large language model"', 'Llama', 'Mistral', 'Qwen', 'DeepSeek', 'Gemma'],
+  'chat': ['Chatbot', 'ChatGPT', 'Open-WebUI', 'ChatUI'],
+  'rag': ['RAG', '"retrieval augmented generation"', 'LlamaIndex', 'LangChain'],
+  'agent': ['"AI Agent"', '"Autonomous Agent"', 'AutoGPT', 'CrewAI'],
+  'coding agent': ['"coding agent"', '"AI software engineer"', 'Aider', 'OpenDevin', 'Devin'],
+  'browser agent': ['"browser agent"', '"web automation agent"', 'WebArena'],
+  'research agent': ['"research agent"', '"deep research"', 'GPT-Researcher'],
+  'trading agent': ['"trading agent"', 'Freqtrade', 'FinRL'],
+  'finance agent': ['"finance agent"', 'FinGPT'],
+  'workflow agent': ['"workflow agent"', 'n8n', 'Flowise', 'Langflow'],
+  'email agent': ['"email agent"', 'Email Automation'],
+  'calendar agent': ['"calendar agent"', 'Scheduling Agent'],
+  'mcp': ['MCP', '"model context protocol"', 'Anthropic MCP'],
+  'developer tools': ['"developer tools"', 'DevTools', 'CLI'],
+  'cli': ['CLI', 'Terminal', 'Shell'],
+  'security': ['"AI Security"', '"Vulnerability Scanner"'],
+  'database': ['"vector database"', 'Pgvector', 'PostgreSQL'],
+  'vector database': ['"vector database"', 'Pinecone', 'Qdrant', 'ChromaDB', 'Milvus', 'Weaviate'],
+  'framework': ['LangChain', 'LlamaIndex', 'Haystack', 'DSPy', 'Smolagents'],
+  'sdk': ['"Vercel AI SDK"', 'OpenAI', 'Anthropic']
 };
 
 /**
@@ -77,15 +77,16 @@ function normalizeQuery(rawQuery) {
 function getExpandedQuery(normalizedKey) {
   const rawSpaced = normalizedKey.replace(/-/g, ' ');
   if (QUERY_EXPANSION_MAP[rawSpaced]) {
-    return QUERY_EXPANSION_MAP[rawSpaced].join(' OR ');
+    // Return max 4 top terms joined by OR to avoid GitHub query length / syntax limit
+    return QUERY_EXPANSION_MAP[rawSpaced].slice(0, 4).join(' OR ');
   }
-  return rawSpaced;
+  return rawSpaced.includes(' ') ? `"${rawSpaced}"` : rawSpaced;
 }
 
 /**
- * Safely fetch GitHub REST API with full error & rate limit handling
+ * Safely fetch GitHub REST API with full error, rate limit & query fallback handling
  */
-async function fetchGitHub(query, token) {
+async function fetchGitHub(query, token, fallbackQuery = null) {
   try {
     const url = `https://api.github.com/search/repositories?q=${encodeURIComponent(query)}&sort=stars&order=desc&per_page=100`;
     const headers = {
@@ -104,13 +105,28 @@ async function fetchGitHub(query, token) {
 
     if (!res.ok) {
       console.warn(`[GitHub API Warning] Status ${res.status} for query "${query}"`);
+      if (fallbackQuery && fallbackQuery !== query) {
+        console.log(`[GitHub API Fallback] Retrying with fallback query: "${fallbackQuery}"`);
+        return await fetchGitHub(fallbackQuery, token, null);
+      }
       return [];
     }
 
     const data = await res.json();
-    return data.items || [];
+    const items = data.items || [];
+
+    // If expanded search returned 0 items, try fallback query
+    if (items.length === 0 && fallbackQuery && fallbackQuery !== query) {
+      console.log(`[GitHub API Zero Items] Retrying with fallback query: "${fallbackQuery}"`);
+      return await fetchGitHub(fallbackQuery, token, null);
+    }
+
+    return items;
   } catch (err) {
     console.error(`[GitHub API Error] ${err.message}`);
+    if (fallbackQuery && fallbackQuery !== query) {
+      return await fetchGitHub(fallbackQuery, token, null);
+    }
     return [];
   }
 }
@@ -120,7 +136,8 @@ async function fetchGitHub(query, token) {
  */
 async function fetchHuggingFace(query, token) {
   try {
-    const url = `https://huggingface.co/api/models?search=${encodeURIComponent(query)}&limit=100&full=true`;
+    const cleanSearch = query.replace(/-/g, ' ').trim();
+    const url = `https://huggingface.co/api/models?search=${encodeURIComponent(cleanSearch)}&limit=100&full=true`;
     const headers = {
       'User-Agent': 'OpenSourceHub-Worker/1.0'
     };
@@ -135,7 +152,7 @@ async function fetchHuggingFace(query, token) {
     clearTimeout(timeout);
 
     if (!res.ok) {
-      console.warn(`[Hugging Face API Warning] Status ${res.status} for query "${query}"`);
+      console.warn(`[Hugging Face API Warning] Status ${res.status} for query "${cleanSearch}"`);
       return [];
     }
 
@@ -265,10 +282,11 @@ export default {
     // 2. Query expansion
     const expandedSearchQuery = getExpandedQuery(normalizedKey);
 
-    // 3. Parallel live API requests
+    // 3. Parallel live API requests with fallback resilience
+    const simpleFallbackQuery = normalizedKey.replace(/-/g, ' ');
     const [ghRepos, hfModels] = await Promise.all([
-      fetchGitHub(expandedSearchQuery, env.GITHUB_TOKEN),
-      fetchHuggingFace(rawQuery.toLowerCase(), env.HUGGINGFACE_TOKEN)
+      fetchGitHub(expandedSearchQuery, env.GITHUB_TOKEN, simpleFallbackQuery),
+      fetchHuggingFace(simpleFallbackQuery, env.HUGGINGFACE_TOKEN)
     ]);
 
     // 4. Format items
