@@ -1,0 +1,24 @@
+{
+  "name": "opensourcehub-worker",
+  "version": "1.0.0",
+  "description": "Production Cloudflare Worker backend search API for OpenSourceHub",
+  "main": "src/worker.js",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "tail": "wrangler tail"
+  },
+  "keywords": [
+    "cloudflare-worker",
+    "cloudflare-kv",
+    "github-api",
+    "huggingface-api",
+    "opensourcehub"
+  ],
+  "author": "OpenSourceHub Engineering",
+  "license": "MIT",
+  "devDependencies": {
+    "wrangler": "^3.109.0"
+  }
+}

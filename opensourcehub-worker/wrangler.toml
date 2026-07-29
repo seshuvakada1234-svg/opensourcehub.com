@@ -1,0 +1,16 @@
+name = "opensourcehub-worker"
+main = "src/worker.js"
+compatibility_date = "2024-09-23"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+ENVIRONMENT = "production"
+
+# Cloudflare KV binding for search results caching (24h TTL)
+[[kv_namespaces]]
+binding = "CACHE"
+id = "OPENSOURCEHUB_CACHE_KV"
+
+# Secrets required (configure using `wrangler secret put <KEY>`):
+# GITHUB_TOKEN
+# HUGGINGFACE_TOKEN
