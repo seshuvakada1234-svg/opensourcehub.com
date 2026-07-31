@@ -1,6 +1,16 @@
+# Dependencies
 node_modules/
+
+# Cloudflare Wrangler build artifacts
 .wrangler/
+
+# OS / Editor generated files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Environment files & Secrets
 .env
-.dev.vars
-dist/
-*.log
+.env.local
+*.pem
