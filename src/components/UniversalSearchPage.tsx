@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { AnyItem, ModelItem, AgentItem, ProjectItem } from '../types';
 import { formatNumber, formatDate } from '../lib/utils';
-import { apiClient } from '../services/apiClient';
+import { useSearch } from '../context/SearchContext';
 import {
   parseAndExpandQuery,
   calculateRelevanceScore,
@@ -40,14 +40,15 @@ import {
   CheckCircle2,
   Filter,
   Database,
-  AlertTriangle
+  AlertTriangle,
+  Loader2
 } from 'lucide-react';
 
 interface UniversalSearchProps {
   initialQuery?: string;
   initialType?: string;
   initialCompany?: string;
-  items: AnyItem[];
+  items?: AnyItem[];
   onSelectItem: (item: AnyItem) => void;
   onSelectTab: (tab: string, param?: string) => void;
   apiError?: string | null;
@@ -143,13 +144,37 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
   initialQuery = '',
   initialType = 'all',
   initialCompany = '',
-  items,
+  items: propsItems,
   onSelectItem,
-  apiError = null,
-  errorType = null,
-  onRetrySearch
+  apiError: propsApiError = null,
+  errorType: propsErrorType = null,
+  onRetrySearch: propsOnRetrySearch
 }) => {
-  const [q, setQ] = useState(initialQuery);
+  // Access centralized SearchContext if wrapped
+  let searchCtx: ReturnType<typeof useSearch> | null = null;
+  try {
+    searchCtx = useSearch();
+  } catch {
+    searchCtx = null;
+  }
+
+  const query = searchCtx ? searchCtx.query : initialQuery;
+  const setQuery = searchCtx ? searchCtx.setQuery : () => {};
+  const contextItems = searchCtx ? searchCtx.items : [];
+  const isLoading = searchCtx ? searchCtx.isLoading : false;
+  const isSearching = searchCtx ? searchCtx.isSearching : false;
+  const apiError = searchCtx ? searchCtx.apiError : propsApiError;
+  const errorType = searchCtx ? searchCtx.errorType : propsErrorType;
+  const retrySearch = searchCtx ? searchCtx.retrySearch : propsOnRetrySearch;
+
+  // Effective items pool (prefer non-empty context items, or fallback to propsItems)
+  const sourceItems = useMemo(() => {
+    if (searchCtx && contextItems.length > 0) return contextItems;
+    if (propsItems && propsItems.length > 0) return propsItems;
+    return contextItems;
+  }, [searchCtx, contextItems, propsItems]);
+
+  const [qLocal, setQLocal] = useState(query);
   const [typeFilter, setTypeFilter] = useState<'all' | 'model' | 'agent' | 'project' | 'company'>(
     (initialType as any) || 'all'
   );
@@ -168,10 +193,15 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
   const [visibleCount, setVisibleCount] = useState<number>(ITEMS_PER_PAGE);
 
   useEffect(() => {
-    setQ(initialQuery);
-    setCurrentPage(1);
-    setVisibleCount(ITEMS_PER_PAGE);
-  }, [initialQuery]);
+    setQLocal(query);
+  }, [query]);
+
+  const handleInputChange = (val: string) => {
+    setQLocal(val);
+    if (searchCtx) {
+      searchCtx.setQuery(val);
+    }
+  };
 
   useEffect(() => {
     if (initialType) setTypeFilter(initialType as any);
@@ -189,29 +219,29 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
   useEffect(() => {
     setCurrentPage(1);
     setVisibleCount(ITEMS_PER_PAGE);
-  }, [q, typeFilter, categoryFilter, languageFilter, licenseFilter, companyFilter, isOpenSourceOnly, sortBy]);
+  }, [qLocal, typeFilter, categoryFilter, languageFilter, licenseFilter, companyFilter, isOpenSourceOnly, sortBy]);
 
   // Extract unique categories from items
   const categories = useMemo(() => {
     return Array.from(
       new Set(
-        items
+        sourceItems
           .map((i) => ('category' in i ? i.category : null))
           .filter(Boolean) as string[]
       )
     );
-  }, [items]);
+  }, [sourceItems]);
 
   // Parse and expand search query
   const expandedQuery = useMemo(() => {
-    return q.trim() ? parseAndExpandQuery(q) : null;
-  }, [q]);
+    return qLocal.trim() ? parseAndExpandQuery(qLocal) : null;
+  }, [qLocal]);
 
   const isVoiceSearch = expandedQuery?.isVoiceQuery || false;
 
   // Filter & Score items
   const filteredAndSortedItems = useMemo(() => {
-    let list = items.filter((item) => {
+    let list = sourceItems.filter((item) => {
       // Type filter
       if (typeFilter !== 'all' && item.type !== typeFilter) return false;
 
@@ -318,7 +348,7 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
     });
 
     return list;
-  }, [items, typeFilter, isOpenSourceOnly, companyFilter, categoryFilter, languageFilter, licenseFilter, expandedQuery, sortBy]);
+  }, [sourceItems, typeFilter, isOpenSourceOnly, companyFilter, categoryFilter, languageFilter, licenseFilter, expandedQuery, sortBy]);
 
   // Determine pagination values
   const totalResults = filteredAndSortedItems.length;
@@ -582,9 +612,9 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
                 <p className="text-amber-200/80 font-mono text-[11px] mt-0.5">{apiError}</p>
               </div>
             </div>
-            {onRetrySearch && (
+            {retrySearch && (
               <button
-                onClick={onRetrySearch}
+                onClick={retrySearch}
                 className="px-3 py-1.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 rounded-xl font-semibold flex items-center gap-1.5 shrink-0 transition-colors"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
@@ -601,19 +631,27 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
             <input
               id="explorer-search-input"
               type="text"
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
+              value={qLocal}
+              onChange={(e) => handleInputChange(e.target.value)}
               placeholder="Search GitHub repositories & Hugging Face models (e.g. AI voice agent, trading agent, RAG, MCP)..."
-              className="w-full pl-11 pr-4 py-3 bg-slate-950 border border-slate-800 rounded-xl text-white placeholder-slate-500 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-indigo-500 min-h-[48px]"
+              className="w-full pl-11 pr-24 py-3 bg-slate-950 border border-slate-800 rounded-xl text-white placeholder-slate-500 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-indigo-500 min-h-[48px]"
             />
-            {q && (
-              <button
-                onClick={() => setQ('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500 hover:text-white bg-slate-800 px-2 py-1 rounded"
-              >
-                Clear
-              </button>
-            )}
+            <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-2">
+              {(isLoading || isSearching) && (
+                <div className="flex items-center gap-1.5 px-2 py-1 bg-indigo-500/10 border border-indigo-500/30 rounded text-indigo-400 text-xs animate-pulse">
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-indigo-400" />
+                  <span className="hidden sm:inline font-mono">Searching...</span>
+                </div>
+              )}
+              {qLocal && (
+                <button
+                  onClick={() => handleInputChange('')}
+                  className="text-xs text-slate-500 hover:text-white bg-slate-800 px-2 py-1 rounded"
+                >
+                  Clear
+                </button>
+              )}
+            </div>
           </div>
 
           {/* Controls: Grouped View Toggle & Sort Selector */}
@@ -659,12 +697,12 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
             Suggested:
           </span>
           {PRESET_SEARCH_TOPICS.map((topic) => {
-            const isActive = q.toLowerCase().trim() === topic.toLowerCase();
+            const isActive = qLocal.toLowerCase().trim() === topic.toLowerCase();
             return (
               <button
                 key={topic}
                 id={`preset-topic-${topic.toLowerCase().replace(/[^a-z0-9]/g, '-')}`}
-                onClick={() => setQ(topic)}
+                onClick={() => handleInputChange(topic)}
                 className={`px-3 py-1.5 rounded-xl transition-all duration-200 cursor-pointer whitespace-nowrap min-h-[36px] border ${
                   isActive
                     ? 'bg-indigo-600 text-white font-semibold border-indigo-500 shadow-sm'
@@ -722,7 +760,7 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
                   : 'bg-slate-950 text-slate-300 hover:text-white border border-slate-800'
               }`}
             >
-              All Items ({items.length})
+              All Items ({sourceItems.length})
             </button>
             <button
               id="filter-type-model"
@@ -896,10 +934,18 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
         </div>
       </div>
 
-      {/* No Results Fallback or API Error State */}
-      {filteredAndSortedItems.length === 0 ? (
+      {/* Results View / Loading Spinner / No Results Fallback / API Error State */}
+      {(isLoading || isSearching) && filteredAndSortedItems.length === 0 ? (
+        <div className="text-center py-24 bg-slate-900/40 border border-slate-800 rounded-2xl p-8 space-y-4">
+          <Loader2 className="w-10 h-10 text-indigo-400 animate-spin mx-auto" />
+          <h3 className="text-lg font-bold text-slate-200">Searching GitHub & Hugging Face...</h3>
+          <p className="text-xs text-slate-400 max-w-md mx-auto">
+            Fetching live repositories, models, and cache data for "{qLocal || 'search query'}".
+          </p>
+        </div>
+      ) : filteredAndSortedItems.length === 0 ? (
         <div className="text-center py-16 bg-slate-900/40 border border-slate-800 rounded-2xl p-8 space-y-4">
-          {apiError ? (
+          {!isLoading && apiError ? (
             <>
               <div className="w-12 h-12 rounded-full bg-rose-500/10 border border-rose-500/30 flex items-center justify-center mx-auto text-rose-400">
                 <AlertTriangle className="w-6 h-6" />
@@ -911,9 +957,9 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
                 {apiError}
               </p>
               <div className="flex items-center justify-center gap-3 pt-2">
-                {onRetrySearch && (
+                {retrySearch && (
                   <button
-                    onClick={onRetrySearch}
+                    onClick={retrySearch}
                     className="px-4 py-2.5 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-semibold min-h-[44px] flex items-center gap-2"
                   >
                     <RefreshCw className="w-4 h-4" />
@@ -922,7 +968,7 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
                 )}
                 <button
                   onClick={() => {
-                    setQ('');
+                    handleInputChange('');
                     setTypeFilter('all');
                     setCategoryFilter('all');
                     setLanguageFilter('All Languages');
@@ -945,7 +991,7 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
               </p>
               <button
                 onClick={() => {
-                  setQ('');
+                  handleInputChange('');
                   setTypeFilter('all');
                   setCategoryFilter('all');
                   setLanguageFilter('All Languages');

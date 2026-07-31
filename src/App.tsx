@@ -18,11 +18,12 @@ import { AuthModal } from './components/AuthModal';
 import { SubmitProjectModal } from './components/SubmitProjectModal';
 import { AgentCategoriesExplorer } from './components/AgentCategoriesExplorer';
 import { SEOHead } from './components/SEOHead';
+import { SearchProvider, useSearch } from './context/SearchContext';
 
 import { AnyItem, ModelItem, AgentItem, ProjectItem, CompanyItem, UserUser } from './types';
 import { apiClient } from './services/apiClient';
 
-export default function App() {
+function AppContent() {
   const [currentTab, setCurrentTab] = useState<string>('home');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [searchTypeParam, setSearchTypeParam] = useState<string>('all');
@@ -57,47 +58,17 @@ export default function App() {
   const [isSyncing, setIsSyncing] = useState(false);
   const [lastSyncedAt, setLastSyncedAt] = useState<string>(new Date().toISOString());
   const [notification, setNotification] = useState<string | null>(null);
-  const [apiError, setApiError] = useState<string | null>(null);
-  const [apiErrorType, setApiErrorType] = useState<'network' | 'server' | 'api' | null>(null);
+
+  const searchCtx = useSearch();
 
   // Fetch initial dataset from backend API
   const refreshDatabase = async () => {
     setIsLoadingData(true);
-    console.log('[App] Refreshing database from API...');
+    console.log('[App] Refreshing database via SearchContext...');
     try {
-      const res = await apiClient.search({ q: '' });
-      console.log(`[App] refreshDatabase received ${res.items?.length || 0} items. Error: ${res.apiError || 'None'}`);
-
-      if (res.apiError) {
-        setApiError(res.apiError);
-        setApiErrorType(res.errorType || 'api');
-      } else {
-        setApiError(null);
-        setApiErrorType(null);
-      }
-
-      if (res.items && res.items.length > 0) {
-        const m = res.items.filter((i) => i.type === 'model') as ModelItem[];
-        const a = res.items.filter((i) => i.type === 'agent') as AgentItem[];
-        const p = res.items.filter((i) => i.type === 'project') as ProjectItem[];
-        const c = res.items.filter((i) => i.type === 'company') as CompanyItem[];
-
-        setModels(m);
-        setAgents(a);
-        setProjects(p);
-        setCompanies(c);
-      }
-      if (res.lastSyncedAt) {
-        setLastSyncedAt(res.lastSyncedAt);
-      }
+      await searchCtx.executeSearch('', true);
     } catch (e: any) {
       console.warn('[App] API error during database refresh', e);
-      setApiError(`API Error: ${e?.message || 'Failed to fetch search index from Cloudflare Worker backend.'}`);
-      setApiErrorType('network');
-      setModels([]);
-      setAgents([]);
-      setProjects([]);
-      setCompanies([]);
     } finally {
       setIsLoadingData(false);
     }
@@ -106,60 +77,6 @@ export default function App() {
   useEffect(() => {
     refreshDatabase();
   }, []);
-
-  // Live search triggering effect when searchQuery changes
-  useEffect(() => {
-    if (!searchQuery.trim()) return;
-    const timer = setTimeout(async () => {
-      console.log(`[App] Triggering search effect for query: "${searchQuery}"`);
-      try {
-        const res = await apiClient.search({ q: searchQuery });
-        console.log(`[App] Search API returned ${res.items?.length || 0} items for "${searchQuery}". Error: ${res.apiError || 'None'}`);
-
-        if (res.apiError) {
-          setApiError(res.apiError);
-          setApiErrorType(res.errorType || 'api');
-        } else {
-          setApiError(null);
-          setApiErrorType(null);
-        }
-
-        if (res.items && res.items.length > 0) {
-          const m = res.items.filter((i) => i.type === 'model') as ModelItem[];
-          const a = res.items.filter((i) => i.type === 'agent') as AgentItem[];
-          const p = res.items.filter((i) => i.type === 'project') as ProjectItem[];
-          const c = res.items.filter((i) => i.type === 'company') as CompanyItem[];
-
-          setModels((prev) => {
-            const map = new Map(prev.map((item) => [item.id, item]));
-            m.forEach((item) => map.set(item.id, item));
-            return Array.from(map.values());
-          });
-          setAgents((prev) => {
-            const map = new Map(prev.map((item) => [item.id, item]));
-            a.forEach((item) => map.set(item.id, item));
-            return Array.from(map.values());
-          });
-          setProjects((prev) => {
-            const map = new Map(prev.map((item) => [item.id, item]));
-            p.forEach((item) => map.set(item.id, item));
-            return Array.from(map.values());
-          });
-          setCompanies((prev) => {
-            const map = new Map(prev.map((item) => [item.id, item]));
-            c.forEach((item) => map.set(item.id, item));
-            return Array.from(map.values());
-          });
-        }
-      } catch (err: any) {
-        console.error('[App Search Client Error] Live search query failed:', err);
-        setApiError(`Network Error: ${err?.message || 'Failed to connect to Cloudflare Worker API'}`);
-        setApiErrorType('network');
-      }
-    }, 300);
-
-    return () => clearTimeout(timer);
-  }, [searchQuery]);
 
   const showToast = (msg: string) => {
     setNotification(msg);
@@ -383,8 +300,8 @@ export default function App() {
             items={allItems}
             onSelectItem={handleSelectItem}
             onSelectTab={handleSelectTab}
-            apiError={apiError}
-            errorType={apiErrorType}
+            apiError={searchCtx.apiError}
+            errorType={searchCtx.errorType}
             onRetrySearch={refreshDatabase}
           />
         )}
@@ -516,5 +433,13 @@ export default function App() {
         userEmail={user?.email}
       />
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <SearchProvider>
+      <AppContent />
+    </SearchProvider>
   );
 }

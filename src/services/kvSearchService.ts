@@ -32,7 +32,10 @@ export class KVSearchService {
    * Search GitHub REST API & Hugging Face API dynamically with Cloudflare KV cache
    * TTL: 86400 seconds (24 hours)
    */
-  public async searchWithKVCache(query: string): Promise<{
+  public async searchWithKVCache(
+    query: string,
+    options?: { signal?: AbortSignal; requestId?: string }
+  ): Promise<{
     items: AnyItem[];
     total: number;
     githubCount: number;
@@ -48,6 +51,17 @@ export class KVSearchService {
 
     let lastError: string | undefined;
 
+    if (options?.signal?.aborted) {
+      return {
+        items: [],
+        total: 0,
+        githubCount: 0,
+        huggingFaceCount: 0,
+        fromCache: false,
+        error: 'Aborted'
+      };
+    }
+
     // 1. First, attempt to call the production deployed Cloudflare Worker Backend API endpoints
     const WORKER_ENDPOINTS = [
       'https://opensourcehub-api.living-spatula.workers.dev/search',
@@ -55,13 +69,32 @@ export class KVSearchService {
     ];
 
     for (const WORKER_ENDPOINT of WORKER_ENDPOINTS) {
+      if (options?.signal?.aborted) {
+        return {
+          items: [],
+          total: 0,
+          githubCount: 0,
+          huggingFaceCount: 0,
+          fromCache: false,
+          error: 'Aborted'
+        };
+      }
       try {
         const workerUrl = `${WORKER_ENDPOINT}?q=${encodeURIComponent(query)}`;
         console.log(`[kvSearchService] Fetching production Cloudflare Worker: ${workerUrl}`);
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 8000);
+
+        const onParentAbort = () => controller.abort();
+        if (options?.signal) {
+          options.signal.addEventListener('abort', onParentAbort, { once: true });
+        }
+
         const workerRes = await fetch(workerUrl, { signal: controller.signal });
         clearTimeout(timer);
+        if (options?.signal) {
+          options.signal.removeEventListener('abort', onParentAbort);
+        }
 
         if (workerRes.ok) {
           const data = await workerRes.json();
@@ -198,6 +231,17 @@ export class KVSearchService {
           console.error(`[kvSearchService Error] ${lastError}`);
         }
       } catch (workerErr: any) {
+        if (workerErr?.name === 'AbortError' || options?.signal?.aborted) {
+          console.log(`[kvSearchService] Worker request cancelled for query "${query}"`);
+          return {
+            items: [],
+            total: 0,
+            githubCount: 0,
+            huggingFaceCount: 0,
+            fromCache: false,
+            error: 'Aborted'
+          };
+        }
         lastError = `Cloudflare Worker fetch failed: ${workerErr?.message || 'Network / CORS Error'}`;
         console.warn(`[kvSearchService Exception] ${lastError}`);
       }

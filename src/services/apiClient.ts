@@ -2,14 +2,17 @@ import { AnyItem, ModelItem, AgentItem, ProjectItem, CompanyItem, SubmissionItem
 import { kvSearchService } from './kvSearchService';
 
 export const apiClient = {
-  async search(params: {
-    q?: string;
-    type?: string;
-    category?: string;
-    company?: string;
-    isOpenSourceOnly?: boolean;
-    sortBy?: string;
-  }): Promise<{
+  async search(
+    params: {
+      q?: string;
+      type?: string;
+      category?: string;
+      company?: string;
+      isOpenSourceOnly?: boolean;
+      sortBy?: string;
+    },
+    options?: { signal?: AbortSignal; requestId?: string }
+  ): Promise<{
     total: number;
     items: AnyItem[];
     isLiveData?: boolean;
@@ -18,12 +21,24 @@ export const apiClient = {
     lastSyncedAt?: string;
     apiError?: string | null;
     errorType?: 'network' | 'server' | 'api' | null;
+    isAborted?: boolean;
   }> {
     const startTime = Date.now();
-    console.log(`[apiClient.search] Initiating search request:`, JSON.stringify(params));
+    const requestIdStr = options?.requestId ? ` (Req ID: ${options.requestId})` : '';
+    console.log(`[apiClient.search] Initiating search request${requestIdStr}:`, JSON.stringify(params));
 
     let capturedError: string | null = null;
     let errorType: 'network' | 'server' | 'api' | null = null;
+
+    if (options?.signal?.aborted) {
+      return {
+        total: 0,
+        items: [],
+        isAborted: true,
+        apiError: null,
+        errorType: null
+      };
+    }
 
     // 1. Try local Express backend API (if running fullstack)
     try {
@@ -35,7 +50,7 @@ export const apiClient = {
       if (params.isOpenSourceOnly) query.set('isOpenSourceOnly', 'true');
       if (params.sortBy) query.set('sortBy', params.sortBy);
 
-      const res = await fetch(`/api/search?${query.toString()}`);
+      const res = await fetch(`/api/search?${query.toString()}`, { signal: options?.signal });
       const duration = Date.now() - startTime;
       console.log(`[apiClient.search] Local /api/search response status: ${res.status} (${duration}ms)`);
 
@@ -53,15 +68,35 @@ export const apiClient = {
         errorType = 'server';
       }
     } catch (e: any) {
+      if (e?.name === 'AbortError' || options?.signal?.aborted) {
+        return {
+          total: 0,
+          items: [],
+          isAborted: true,
+          apiError: null,
+          errorType: null
+        };
+      }
       console.warn('[apiClient.search] Backend server /api/search not available. Querying Cloudflare Worker API directly:', e?.message || e);
     }
 
     // 2. Direct Client-Side Fallback via Cloudflare Worker API / KV Search
     try {
-      const kvResult = await kvSearchService.searchWithKVCache(params.q || '');
+      const kvResult = await kvSearchService.searchWithKVCache(params.q || '', options);
+
+      if (options?.signal?.aborted || kvResult.error === 'Aborted') {
+        return {
+          total: 0,
+          items: [],
+          isAborted: true,
+          apiError: null,
+          errorType: null
+        };
+      }
+
       let items = kvResult.items;
 
-      if (kvResult.error) {
+      if (kvResult.error && kvResult.error !== 'Aborted') {
         capturedError = kvResult.error;
         errorType = kvResult.error.includes('HTTP Status') ? 'server' : 'network';
       }
@@ -91,6 +126,15 @@ export const apiClient = {
         errorType
       };
     } catch (kvErr: any) {
+      if (kvErr?.name === 'AbortError' || options?.signal?.aborted) {
+        return {
+          total: 0,
+          items: [],
+          isAborted: true,
+          apiError: null,
+          errorType: null
+        };
+      }
       console.error('[apiClient.search] Client KV search error:', kvErr);
       return {
         total: 0,
