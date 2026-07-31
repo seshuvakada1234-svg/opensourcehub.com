@@ -11,7 +11,7 @@ export const apiClient = {
       isOpenSourceOnly?: boolean;
       sortBy?: string;
     },
-    options?: { signal?: AbortSignal; requestId?: string }
+    options?: { signal?: AbortSignal; requestId?: string; source?: string }
   ): Promise<{
     total: number;
     items: AnyItem[];
@@ -25,7 +25,11 @@ export const apiClient = {
   }> {
     const startTime = Date.now();
     const requestIdStr = options?.requestId ? ` (Req ID: ${options.requestId})` : '';
-    console.log(`[apiClient.search] Initiating search request${requestIdStr}:`, JSON.stringify(params));
+    const sourceStr = options?.source ? ` | Initiated by: [${options.source}]` : '';
+    const callStack = new Error().stack || 'No stack trace available';
+
+    console.log(`[apiClient.search] Initiating search request${requestIdStr}${sourceStr}:`, JSON.stringify(params));
+    console.log(`[apiClient.search Call Stack${requestIdStr}]:\n${callStack}`);
 
     let capturedError: string | null = null;
     let errorType: 'network' | 'server' | 'api' | null = null;

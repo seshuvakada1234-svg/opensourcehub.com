@@ -633,6 +633,11 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
               type="text"
               value={qLocal}
               onChange={(e) => handleInputChange(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && searchCtx) {
+                  searchCtx.executeSearch(qLocal, true, 'UniversalSearchPage:PressEnter');
+                }
+              }}
               placeholder="Search GitHub repositories & Hugging Face models (e.g. AI voice agent, trading agent, RAG, MCP)..."
               className="w-full pl-11 pr-24 py-3 bg-slate-950 border border-slate-800 rounded-xl text-white placeholder-slate-500 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-indigo-500 min-h-[48px]"
             />

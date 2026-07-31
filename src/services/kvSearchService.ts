@@ -62,39 +62,14 @@ export class KVSearchService {
       };
     }
 
-    // 1. First, attempt to call the production deployed Cloudflare Worker Backend API endpoints
-    const WORKER_ENDPOINTS = [
-      'https://opensourcehub-api.living-spatula.workers.dev/search',
-      'https://opensourcehub-api.coconut-engineer.workers.dev/search'
-    ];
+    // 1. Single production Cloudflare Worker Backend API endpoint (no fallback URLs)
+    const WORKER_ENDPOINT = 'https://opensourcehub-api.living-spatula.workers.dev/search';
 
-    for (const WORKER_ENDPOINT of WORKER_ENDPOINTS) {
-      if (options?.signal?.aborted) {
-        return {
-          items: [],
-          total: 0,
-          githubCount: 0,
-          huggingFaceCount: 0,
-          fromCache: false,
-          error: 'Aborted'
-        };
-      }
-      try {
-        const workerUrl = `${WORKER_ENDPOINT}?q=${encodeURIComponent(query)}`;
-        console.log(`[kvSearchService] Fetching production Cloudflare Worker: ${workerUrl}`);
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 8000);
+    try {
+      const workerUrl = `${WORKER_ENDPOINT}?q=${encodeURIComponent(query)}`;
+      console.log(`[kvSearchService] Fetching Cloudflare Worker: ${workerUrl} (Req ID: ${options?.requestId || 'N/A'})`);
 
-        const onParentAbort = () => controller.abort();
-        if (options?.signal) {
-          options.signal.addEventListener('abort', onParentAbort, { once: true });
-        }
-
-        const workerRes = await fetch(workerUrl, { signal: controller.signal });
-        clearTimeout(timer);
-        if (options?.signal) {
-          options.signal.removeEventListener('abort', onParentAbort);
-        }
+      const workerRes = await fetch(workerUrl, { signal: options?.signal });
 
         if (workerRes.ok) {
           const data = await workerRes.json();
@@ -232,7 +207,7 @@ export class KVSearchService {
         }
       } catch (workerErr: any) {
         if (workerErr?.name === 'AbortError' || options?.signal?.aborted) {
-          console.log(`[kvSearchService] Worker request cancelled for query "${query}"`);
+          console.log(`[kvSearchService] Worker request cancelled for query "${query}" (Req ID: ${options?.requestId || 'N/A'}) because a newer search request was launched.`);
           return {
             items: [],
             total: 0,
@@ -245,7 +220,6 @@ export class KVSearchService {
         lastError = `Cloudflare Worker fetch failed: ${workerErr?.message || 'Network / CORS Error'}`;
         console.warn(`[kvSearchService Exception] ${lastError}`);
       }
-    }
 
     // 2. Local Fallback: Check local KV Cache
     const cached = this.kvStore.get(cacheKey);

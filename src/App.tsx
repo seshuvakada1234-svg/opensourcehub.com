@@ -61,22 +61,18 @@ function AppContent() {
 
   const searchCtx = useSearch();
 
-  // Fetch initial dataset from backend API
+  // Refresh database manually via SearchContext
   const refreshDatabase = async () => {
     setIsLoadingData(true);
     console.log('[App] Refreshing database via SearchContext...');
     try {
-      await searchCtx.executeSearch('', true);
+      await searchCtx.executeSearch('', true, 'App:ManualRefreshButton');
     } catch (e: any) {
       console.warn('[App] API error during database refresh', e);
     } finally {
       setIsLoadingData(false);
     }
   };
-
-  useEffect(() => {
-    refreshDatabase();
-  }, []);
 
   const showToast = (msg: string) => {
     setNotification(msg);

@@ -30,7 +30,7 @@ export interface SearchContextType {
   setIsOpenSourceOnly: (os: boolean) => void;
   setSortBy: (sort: 'relevance' | 'trending' | 'stars' | 'downloads' | 'updated') => void;
 
-  executeSearch: (searchQ?: string, force?: boolean) => Promise<void>;
+  executeSearch: (searchQ?: string, force?: boolean, sourceComponent?: string) => Promise<void>;
   resetFilters: () => void;
   retrySearch: () => void;
 }
@@ -59,6 +59,18 @@ export const SearchProvider: React.FC<{ children: ReactNode; initialItems?: AnyI
   const [errorType, setErrorType] = useState<'network' | 'server' | 'api' | null>(null);
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(new Date().toISOString());
 
+  // Refs to avoid unnecessaryCallback re-creations and duplicate re-renders
+  const itemsRef = useRef(items);
+  itemsRef.current = items;
+  const apiErrorRef = useRef(apiError);
+  apiErrorRef.current = apiError;
+  const isLoadingRef = useRef(isLoading);
+  isLoadingRef.current = isLoading;
+  const queryRef = useRef(query);
+  queryRef.current = query;
+  const debouncedQueryRef = useRef(debouncedQuery);
+  debouncedQueryRef.current = debouncedQuery;
+
   // Race condition management & Request cancellation refs
   const requestCounter = useRef<number>(0);
   const latestRequestId = useRef<string>('');
@@ -75,37 +87,33 @@ export const SearchProvider: React.FC<{ children: ReactNode; initialItems?: AnyI
     }
   }, [initialItems]);
 
-  // Debounce search input by 500ms
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedQuery(query);
-    }, 500);
-
-    return () => clearTimeout(timer);
-  }, [query]);
-
-  // Execute Search Function with cancellation, stale response prevention, and logging
+  // Execute Search Function with cancellation, stale response prevention, component source logging, and call stack trace
   const executeSearch = useCallback(
-    async (searchQ?: string, force: boolean = false) => {
-      const targetQ = searchQ !== undefined ? searchQ : debouncedQuery;
+    async (searchQ?: string, force: boolean = false, sourceComponent: string = 'SearchContext:Default') => {
+      const targetQ = searchQ !== undefined ? searchQ : debouncedQueryRef.current;
       const normalizedQ = targetQ.trim();
       const searchKey = `${normalizedQ}`;
 
-      // Prevent duplicate searches from useEffect, auto-sync, refresh timers, or multiple event handlers
+      const callStack = new Error().stack || 'No stack trace available';
+      console.log(`[Search Trigger] Initiated by [${sourceComponent}] for query: "${normalizedQ}". Call stack:\n${callStack}`);
+
+      // Prevent duplicate searches from useEffect, auto-sync, or multiple event handlers
       if (
         !force &&
         searchKey === lastExecutedSearchKey.current &&
-        items.length > 0 &&
-        !apiError &&
-        !isLoading
+        itemsRef.current.length > 0 &&
+        !apiErrorRef.current &&
+        !isLoadingRef.current
       ) {
-        console.log(`[Search] Skipping duplicate search for query: "${normalizedQ}"`);
+        console.log(`[Search] Skipping duplicate search for query: "${normalizedQ}" (by [${sourceComponent}])`);
         return;
       }
 
       // Cancel older active requests if multiple requests are running
       if (activeAbortController.current) {
-        console.log(`[Search] Cancelling older in-flight request before launching new search for "${normalizedQ}"`);
+        console.log(
+          `[Search] Cancelling older in-flight request (${latestRequestId.current}) before launching new request for "${normalizedQ}" (by [${sourceComponent}])`
+        );
         activeAbortController.current.abort();
       }
 
@@ -113,7 +121,7 @@ export const SearchProvider: React.FC<{ children: ReactNode; initialItems?: AnyI
       activeAbortController.current = controller;
 
       requestCounter.current += 1;
-      const requestId = `req_${Date.now()}_${requestCounter.current}`;
+      const requestId = `req_${requestCounter.current}`;
       latestRequestId.current = requestId;
 
       const startTime = new Date().toISOString();
@@ -130,7 +138,7 @@ export const SearchProvider: React.FC<{ children: ReactNode; initialItems?: AnyI
       try {
         const res = await apiClient.search(
           { q: normalizedQ },
-          { signal: controller.signal, requestId }
+          { signal: controller.signal, requestId, source: sourceComponent }
         );
 
         const finishTime = new Date().toISOString();
@@ -141,7 +149,7 @@ export const SearchProvider: React.FC<{ children: ReactNode; initialItems?: AnyI
 
         if (isCancelled || isStale) {
           console.log(
-            `[Search Log] Request ID: ${requestId} | Query: "${normalizedQ}" | Start: ${startTime} | Finish: ${finishTime} (${duration}ms) | Cancelled: ${isCancelled} | Ignored (stale): ${isStale} | Success: false | Failure: ${isCancelled ? 'Aborted' : 'Stale response'}`
+            `[Search Log] Request ID: ${requestId} | Initiated by: [${sourceComponent}] | Query: "${normalizedQ}" | Start: ${startTime} | Finish: ${finishTime} (${duration}ms) | Cancelled: ${isCancelled} | Ignored (stale): ${isStale} | Success: false | Failure: ${isCancelled ? 'Aborted for newer request' : 'Stale response'}`
           );
           return;
         }
@@ -167,27 +175,27 @@ export const SearchProvider: React.FC<{ children: ReactNode; initialItems?: AnyI
             if (res.lastSyncedAt) setLastSyncedAt(res.lastSyncedAt);
 
             console.log(
-              `[Search Log] Request ID: ${requestId} | Query: "${normalizedQ}" | Start: ${startTime} | Finish: ${finishTime} (${duration}ms) | Cancelled: false | Ignored (stale): false | Success: true | Failure: false`
+              `[Search Log] Request ID: ${requestId} | Initiated by: [${sourceComponent}] | Query: "${normalizedQ}" | Start: ${startTime} | Finish: ${finishTime} (${duration}ms) | Cancelled: false | Ignored (stale): false | Success: true | Failure: false`
             );
           } else if (!isSuccess) {
             // Never overwrite successful results with failed requests!
             console.log(
-              `[Search Log] Request ID: ${requestId} | Query: "${normalizedQ}" | Start: ${startTime} | Finish: ${finishTime} (${duration}ms) | Cancelled: false | Ignored (stale): false | Success: false | Failure: ${failureReason}`
+              `[Search Log] Request ID: ${requestId} | Initiated by: [${sourceComponent}] | Query: "${normalizedQ}" | Start: ${startTime} | Finish: ${finishTime} (${duration}ms) | Cancelled: false | Ignored (stale): false | Success: false | Failure: ${failureReason}`
             );
 
             // Only display the network error if every retry fails or there are zero items
-            if (items.length === 0) {
+            if (itemsRef.current.length === 0) {
               setApiError(res.apiError || 'Search request failed');
               setErrorType(res.errorType || 'network');
             } else {
               console.warn(
-                `[Search] Retaining ${items.length} previous items on UI despite search error: ${failureReason}`
+                `[Search] Retaining ${itemsRef.current.length} previous items on UI despite search error: ${failureReason}`
               );
             }
           }
         } else {
           console.log(
-            `[Search Log] Request ID: ${requestId} | Query: "${normalizedQ}" | Start: ${startTime} | Finish: ${finishTime} (${duration}ms) | Cancelled: ${isCancelled} | Ignored (stale): true | Success: ${isSuccess} | Failure: ${failureReason}`
+            `[Search Log] Request ID: ${requestId} | Initiated by: [${sourceComponent}] | Query: "${normalizedQ}" | Start: ${startTime} | Finish: ${finishTime} (${duration}ms) | Cancelled: ${isCancelled} | Ignored (stale): true | Success: ${isSuccess} | Failure: ${failureReason}`
           );
         }
       } catch (err: any) {
@@ -200,27 +208,37 @@ export const SearchProvider: React.FC<{ children: ReactNode; initialItems?: AnyI
         failureReason = isAbort ? 'Aborted' : err?.message || 'Unexpected search error';
 
         console.log(
-          `[Search Log] Request ID: ${requestId} | Query: "${normalizedQ}" | Start: ${startTime} | Finish: ${finishTime} (${duration}ms) | Cancelled: ${isCancelled} | Ignored (stale): ${isStale} | Success: false | Failure: ${failureReason}`
+          `[Search Log] Request ID: ${requestId} | Initiated by: [${sourceComponent}] | Query: "${normalizedQ}" | Start: ${startTime} | Finish: ${finishTime} (${duration}ms) | Cancelled: ${isCancelled} | Ignored (stale): ${isStale} | Success: false | Failure: ${failureReason}`
         );
       } finally {
         if (requestId === latestRequestId.current) {
           setIsLoading(false);
           setIsSearching(false);
+          activeAbortController.current = null;
         }
       }
     },
-    [debouncedQuery, items.length, apiError, isLoading]
+    []
   );
 
-  // Trigger search when debouncedQuery changes
+  // Debounce search input by 500ms when query changes
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedQuery(query);
+    }, 500);
+
+    return () => clearTimeout(timer);
+  }, [query]);
+
+  // Trigger search when debouncedQuery changes or on initial mount ONCE
   useEffect(() => {
     if (isInitialMount.current) {
       isInitialMount.current = false;
-      executeSearch(debouncedQuery, true);
+      executeSearch(debouncedQuery, true, 'SearchContext:InitialMount');
       return;
     }
-    executeSearch(debouncedQuery, false);
-  }, [debouncedQuery]);
+    executeSearch(debouncedQuery, false, 'SearchContext:DebouncedQueryChange');
+  }, [debouncedQuery, executeSearch]);
 
   const setQuery = useCallback((q: string) => {
     setQueryState(q);
@@ -236,12 +254,12 @@ export const SearchProvider: React.FC<{ children: ReactNode; initialItems?: AnyI
     setCompanyFilter('');
     setIsOpenSourceOnly(false);
     setSortBy('relevance');
-    executeSearch('', true);
+    executeSearch('', true, 'SearchContext:ResetFilters');
   }, [executeSearch]);
 
   const retrySearch = useCallback(() => {
-    executeSearch(debouncedQuery, true);
-  }, [debouncedQuery, executeSearch]);
+    executeSearch(debouncedQueryRef.current, true, 'SearchContext:RetrySearch');
+  }, [executeSearch]);
 
   return (
     <SearchContext.Provider
