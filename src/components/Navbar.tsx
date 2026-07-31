@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   Code2,
-  Search,
   PlusCircle,
   BarChart3,
   User,
@@ -11,7 +10,6 @@ import {
   FolderGit2,
   Building2,
   RefreshCw,
-  Sparkles,
   Bookmark,
   Menu,
   X
@@ -20,12 +18,11 @@ import { UserUser } from '../types';
 
 interface NavbarProps {
   currentTab: string;
+  searchTypeParam?: string;
   onSelectTab: (tab: string, param?: string) => void;
   onOpenSubmitModal: () => void;
   onOpenAuthModal: () => void;
   user: UserUser | null;
-  searchQuery: string;
-  onSearchChange: (q: string) => void;
   onTriggerSync: () => void;
   isSyncing: boolean;
   lastSyncedAt: string;
@@ -33,12 +30,11 @@ interface NavbarProps {
 
 export const Navbar: React.FC<NavbarProps> = ({
   currentTab,
+  searchTypeParam = 'all',
   onSelectTab,
   onOpenSubmitModal,
   onOpenAuthModal,
   user,
-  searchQuery,
-  onSearchChange,
   onTriggerSync,
   isSyncing,
   lastSyncedAt
@@ -78,29 +74,13 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
         </button>
 
-        {/* Search input in desktop navbar */}
-        <div className="hidden md:flex flex-1 max-w-md relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-          <input
-            id="nav-search-input"
-            type="text"
-            placeholder="Search DeepSeek, OpenHands, PyTorch, Lovable..."
-            value={searchQuery}
-            onChange={(e) => onSearchChange(e.target.value)}
-            onFocus={() => {
-              if (currentTab !== 'search') onSelectTab('search');
-            }}
-            className="w-full pl-9 pr-4 py-2 text-sm bg-slate-900/90 border border-slate-800 rounded-xl text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all min-h-[44px]"
-          />
-        </div>
-
         {/* Desktop Navigation Links */}
         <nav className="hidden lg:flex items-center gap-1 text-sm font-medium">
           <button
             id="nav-tab-models"
             onClick={() => handleNavClick('search', 'type=model')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
-              currentTab === 'search' && searchQuery.includes('type=model')
+              currentTab === 'search' && searchTypeParam === 'model'
                 ? 'bg-indigo-600/20 text-indigo-300 border border-indigo-500/30'
                 : 'text-slate-300 hover:text-white hover:bg-slate-900'
             }`}
@@ -126,7 +106,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             id="nav-tab-projects"
             onClick={() => handleNavClick('search', 'type=project')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
-              currentTab === 'search' && searchQuery.includes('type=project')
+              currentTab === 'search' && searchTypeParam === 'project'
                 ? 'bg-indigo-600/20 text-indigo-300 border border-indigo-500/30'
                 : 'text-slate-300 hover:text-white hover:bg-slate-900'
             }`}
@@ -294,28 +274,12 @@ export const Navbar: React.FC<NavbarProps> = ({
       {/* Mobile Slide-down Menu Drawer */}
       {isMobileMenuOpen && (
         <div className="lg:hidden border-t border-slate-800 bg-slate-950 p-4 space-y-4 animate-in slide-in-from-top duration-200">
-          {/* Mobile Full-width Search Bar */}
-          <div className="relative w-full">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-indigo-400" />
-            <input
-              id="mobile-drawer-search-input"
-              type="text"
-              placeholder="Search DeepSeek, OpenHands, PyTorch..."
-              value={searchQuery}
-              onChange={(e) => onSearchChange(e.target.value)}
-              onFocus={() => {
-                if (currentTab !== 'search') onSelectTab('search');
-              }}
-              className="w-full pl-11 pr-4 py-3 text-base bg-slate-900 border border-slate-800 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 min-h-[48px]"
-            />
-          </div>
-
           {/* Navigation Links */}
           <div className="grid grid-cols-2 gap-2 text-sm font-semibold pt-2">
             <button
               onClick={() => handleNavClick('search', 'type=model')}
               className={`flex items-center gap-2 p-3 rounded-xl border text-left min-h-[48px] ${
-                currentTab === 'search' && searchQuery.includes('type=model')
+                currentTab === 'search' && searchTypeParam === 'model'
                   ? 'bg-indigo-600/20 text-indigo-300 border-indigo-500/40'
                   : 'bg-slate-900/80 text-slate-200 border-slate-800'
               }`}
@@ -339,7 +303,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               onClick={() => handleNavClick('search', 'type=project')}
               className={`flex items-center gap-2 p-3 rounded-xl border text-left min-h-[48px] ${
-                currentTab === 'search' && searchQuery.includes('type=project')
+                currentTab === 'search' && searchTypeParam === 'project'
                   ? 'bg-emerald-600/20 text-emerald-300 border-emerald-500/40'
                   : 'bg-slate-900/80 text-slate-200 border-slate-800'
               }`}

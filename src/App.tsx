@@ -241,15 +241,11 @@ function AppContent() {
       {/* Navbar */}
       <Navbar
         currentTab={currentTab}
+        searchTypeParam={searchTypeParam}
         onSelectTab={handleSelectTab}
         onOpenSubmitModal={() => setIsSubmitModalOpen(true)}
         onOpenAuthModal={() => setIsAuthModalOpen(true)}
         user={user}
-        searchQuery={searchQuery}
-        onSearchChange={(q) => {
-          setSearchQuery(q);
-          if (currentTab !== 'search') setCurrentTab('search');
-        }}
         onTriggerSync={handleTriggerSync}
         isSyncing={isSyncing}
         lastSyncedAt={lastSyncedAt}
