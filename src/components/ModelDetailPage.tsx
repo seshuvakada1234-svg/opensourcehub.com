@@ -450,7 +450,7 @@ export const ModelDetailPage: React.FC<ModelDetailProps> = ({
         </div>
 
         <div className="bg-slate-950 border border-slate-800 rounded-xl p-6 font-mono text-xs leading-relaxed text-slate-300 whitespace-pre-wrap max-h-[500px] overflow-y-auto">
-          {liveCard || model.fullDescription || `${model.name} (${model.company})\nCategory: ${model.category}\nTags: ${model.tags.join(', ')}`}
+          {liveCard || model.fullDescription || `${model.name} (${model.company})\nCategory: ${model.category}\nTags: ${(model.tags || []).join(', ')}`}
         </div>
       </div>
 

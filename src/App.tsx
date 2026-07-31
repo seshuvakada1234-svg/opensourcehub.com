@@ -20,7 +20,6 @@ import { AgentCategoriesExplorer } from './components/AgentCategoriesExplorer';
 import { SEOHead } from './components/SEOHead';
 
 import { AnyItem, ModelItem, AgentItem, ProjectItem, CompanyItem, UserUser } from './types';
-import { INITIAL_USER, INITIAL_MODELS, INITIAL_AGENTS, INITIAL_PROJECTS, INITIAL_COMPANIES } from './data/mockDatabase';
 import { apiClient } from './services/apiClient';
 
 export default function App() {
@@ -37,13 +36,21 @@ export default function App() {
     projects: ProjectItem[];
   } | null>(null);
 
-  const [models, setModels] = useState<ModelItem[]>(INITIAL_MODELS);
-  const [agents, setAgents] = useState<AgentItem[]>(INITIAL_AGENTS);
-  const [projects, setProjects] = useState<ProjectItem[]>(INITIAL_PROJECTS);
-  const [companies, setCompanies] = useState<CompanyItem[]>(INITIAL_COMPANIES);
+  const [models, setModels] = useState<ModelItem[]>([]);
+  const [agents, setAgents] = useState<AgentItem[]>([]);
+  const [projects, setProjects] = useState<ProjectItem[]>([]);
+  const [companies, setCompanies] = useState<CompanyItem[]>([]);
   const [isLoadingData, setIsLoadingData] = useState<boolean>(true);
 
-  const [user, setUser] = useState<UserUser | null>(INITIAL_USER);
+  const [user, setUser] = useState<UserUser | null>({
+    id: 'user-guest',
+    name: 'Developer',
+    avatar: 'https://avatars.githubusercontent.com/u/100000',
+    email: 'dev@opensourcehub.io',
+    role: 'user',
+    favorites: [],
+    submittedProjectIds: []
+  });
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isSubmitModalOpen, setIsSubmitModalOpen] = useState(false);
 
@@ -87,11 +94,10 @@ export default function App() {
       console.warn('[App] API error during database refresh', e);
       setApiError(`API Error: ${e?.message || 'Failed to fetch search index from Cloudflare Worker backend.'}`);
       setApiErrorType('network');
-      // Fallback to static seeds if server offline
-      setModels(INITIAL_MODELS);
-      setAgents(INITIAL_AGENTS);
-      setProjects(INITIAL_PROJECTS);
-      setCompanies(INITIAL_COMPANIES);
+      setModels([]);
+      setAgents([]);
+      setProjects([]);
+      setCompanies([]);
     } finally {
       setIsLoadingData(false);
     }
@@ -267,10 +273,11 @@ export default function App() {
       return;
     }
 
-    const exists = user.favorites.includes(id);
+    const currentFavs = user.favorites || [];
+    const exists = currentFavs.includes(id);
     const updatedFavs = exists
-      ? user.favorites.filter((f) => f !== id)
-      : [...user.favorites, id];
+      ? currentFavs.filter((f) => f !== id)
+      : [...currentFavs, id];
 
     setUser({ ...user, favorites: updatedFavs });
     showToast(exists ? 'Removed from favorites' : 'Saved to your favorites!');
@@ -291,7 +298,7 @@ export default function App() {
   };
 
   const allItems: AnyItem[] = [...models, ...agents, ...projects, ...companies];
-  const bookmarkedItems = allItems.filter((item) => user?.favorites.includes(item.id));
+  const bookmarkedItems = allItems.filter((item) => (user?.favorites || []).includes(item.id));
 
   // Dynamic SEO details
   let pageTitle = 'OpenSourceHub — Discover Open Source AI Models, Agents & Developer Tools';
@@ -397,7 +404,7 @@ export default function App() {
                 model={selectedItem as ModelItem}
                 onBack={() => setCurrentTab('home')}
                 onBookmark={handleToggleBookmark}
-                isBookmarked={user?.favorites.includes(selectedItem.id) || false}
+                isBookmarked={(user?.favorites || []).includes(selectedItem.id)}
                 onSelectTab={handleSelectTab}
               />
             )}
@@ -406,7 +413,7 @@ export default function App() {
                 agent={selectedItem as AgentItem}
                 onBack={() => setCurrentTab('home')}
                 onBookmark={handleToggleBookmark}
-                isBookmarked={user?.favorites.includes(selectedItem.id) || false}
+                isBookmarked={(user?.favorites || []).includes(selectedItem.id)}
                 onSelectTab={handleSelectTab}
               />
             )}
@@ -415,7 +422,7 @@ export default function App() {
                 project={selectedItem as ProjectItem}
                 onBack={() => setCurrentTab('home')}
                 onBookmark={handleToggleBookmark}
-                isBookmarked={user?.favorites.includes(selectedItem.id) || false}
+                isBookmarked={(user?.favorites || []).includes(selectedItem.id)}
                 onSelectTab={handleSelectTab}
                 allProjects={projects}
                 onSelectProject={(slug) => {

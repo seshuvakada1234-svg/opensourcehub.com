@@ -195,7 +195,9 @@ export const ProjectDetailPage: React.FC<ProjectDetailProps> = ({
         if (p.language === project.language) matchScore += 3;
         if (p.companyId === project.companyId) matchScore += 4;
         if (p.category === project.category) matchScore += 2;
-        const sharedTags = p.tags.filter((t) => project.tags.includes(t));
+        const pTags = p.tags || [];
+        const projTags = project.tags || [];
+        const sharedTags = pTags.filter((t) => projTags.includes(t));
         matchScore += sharedTags.length * 2;
         return { project: p, score: matchScore };
       });
@@ -367,7 +369,7 @@ export const ProjectDetailPage: React.FC<ProjectDetailProps> = ({
 
                 {/* Tags / Topics pills */}
                 <div className="flex flex-wrap gap-1.5 pt-2">
-                  {project.tags.map((tag) => (
+                  {(project.tags || []).map((tag) => (
                     <button
                       key={tag}
                       onClick={() => onSelectTab('search', `q=${encodeURIComponent(tag)}`)}

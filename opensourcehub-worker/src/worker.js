@@ -19,33 +19,29 @@ const QUERY_EXPANSION_MAP = {
   'deepseek r1': ['DeepSeek-R1', 'DeepSeek R1', 'DeepSeek-V3', 'DeepSeek'],
   'qwen': ['Qwen', 'Qwen2.5', 'Qwen-Coder', 'Qwen-VL'],
   'llama': ['Llama', 'Llama-3.3', 'Llama3', 'Meta-Llama'],
-  'ocr': ['OCR', '"Optical Character Recognition"', '"Text Recognition"', '"Document OCR"', 'PaddleOCR', 'EasyOCR', 'Tesseract', 'docTR', 'TrOCR'],
-  'text to video': ['"text-to-video"', '"text to video"', '"video generation"', 'Sora', 'AnimateDiff', 'CogVideo', 'Open-Sora', 'HunYuanVideo'],
+  'ocr': ['OCR', '"Optical Character Recognition"', '"Text Recognition"', 'PaddleOCR', 'EasyOCR', 'Tesseract'],
+  'text to video': ['"text-to-video"', '"video generation"', 'CogVideoX', 'Open-Sora', 'LTX Video', 'HunyuanVideo', 'Wan 2.2', 'AnimateDiff', 'Stable Video Diffusion', 'Mochi', 'Pyramid Flow'],
   'image generation': ['"image generation"', '"text-to-image"', '"stable diffusion"', 'FLUX.1', 'Midjourney', 'SDXL'],
-  'image editing': ['"image editing"', 'Inpainting', 'ControlNet', 'InstructPix2Pix', '"image to image"', 'DragGAN'],
-  'speech': ['"speech recognition"', '"automatic speech recognition"', 'ASR', 'Whisper'],
+  'image editing': ['"image editing"', 'Inpainting', 'ControlNet', 'InstructPix2Pix', '"image to image"'],
+  'speech': ['"speech recognition"', 'Whisper', 'ASR', '"Speech-to-Text"', '"Text-to-Speech"'],
   'tts': ['TTS', '"text to speech"', '"voice synthesis"', 'Bark', 'Coqui', 'ChatTTS', 'Kokoro'],
   'stt': ['STT', '"speech to text"', 'Whisper', 'Faster-Whisper'],
   'llm': ['LLM', '"large language model"', 'Llama', 'Mistral', 'Qwen', 'DeepSeek', 'Gemma'],
   'chat': ['Chatbot', 'ChatGPT', 'Open-WebUI', 'ChatUI'],
   'rag': ['RAG', '"retrieval augmented generation"', 'LlamaIndex', 'LangChain'],
-  'agent': ['"AI Agent"', '"Autonomous Agent"', 'AutoGPT', 'CrewAI'],
-  'coding agent': ['"coding agent"', '"AI software engineer"', 'Aider', 'OpenDevin', 'Devin'],
+  'ai agent': ['"AI Agent"', '"Autonomous Agent"', 'AutoGPT', 'CrewAI'],
+  'coding agent': ['"coding agent"', '"AI software engineer"', 'Aider', 'OpenDevin', 'Devin', 'SWE-bench'],
   'browser agent': ['"browser agent"', '"web automation agent"', 'WebArena'],
   'research agent': ['"research agent"', '"deep research"', 'GPT-Researcher'],
   'trading agent': ['"trading agent"', 'Freqtrade', 'FinRL'],
   'finance agent': ['"finance agent"', 'FinGPT'],
-  'workflow agent': ['"workflow agent"', 'n8n', 'Flowise', 'Langflow'],
-  'email agent': ['"email agent"', 'Email Automation'],
-  'calendar agent': ['"calendar agent"', 'Scheduling Agent'],
+  'voice agent': ['"voice agent"', '"speech agent"', 'Ultravox', 'Pipecat'],
   'mcp': ['MCP', '"model context protocol"', 'Anthropic MCP'],
   'developer tools': ['"developer tools"', 'DevTools', 'CLI'],
-  'cli': ['CLI', 'Terminal', 'Shell'],
-  'security': ['"AI Security"', '"Vulnerability Scanner"'],
-  'database': ['"vector database"', 'Pgvector', 'PostgreSQL'],
-  'vector database': ['"vector database"', 'Pinecone', 'Qdrant', 'ChromaDB', 'Milvus', 'Weaviate'],
+  'security': ['"AI Security"', '"Vulnerability Scanner"', 'LLM Guard'],
+  'vector database': ['"vector database"', 'Pinecone', 'Qdrant', 'ChromaDB', 'Milvus', 'Weaviate', 'Pgvector'],
   'framework': ['LangChain', 'LlamaIndex', 'Haystack', 'DSPy', 'Smolagents'],
-  'sdk': ['"Vercel AI SDK"', 'OpenAI', 'Anthropic']
+  'sdk': ['"Vercel AI SDK"', 'OpenAI-SDK', 'Anthropic-SDK']
 };
 
 /**
@@ -114,7 +110,7 @@ async function fetchGitHub(query, token, fallbackQuery = null) {
         console.log(`[GitHub API Fallback] Retrying with fallback query: "${fallbackQuery}"`);
         return await fetchGitHub(fallbackQuery, token, null);
       }
-      return [];
+      return { success: false, items: [] };
     }
 
     const data = await res.json();
@@ -126,13 +122,13 @@ async function fetchGitHub(query, token, fallbackQuery = null) {
       return await fetchGitHub(fallbackQuery, token, null);
     }
 
-    return items;
+    return { success: true, items };
   } catch (err) {
     console.error(`[GitHub API Error] ${err.message}`);
     if (fallbackQuery && fallbackQuery !== query) {
       return await fetchGitHub(fallbackQuery, token, null);
     }
-    return [];
+    return { success: false, items: [] };
   }
 }
 
@@ -158,14 +154,14 @@ async function fetchHuggingFace(query, token) {
 
     if (!res.ok) {
       console.warn(`[Hugging Face API Warning] Status ${res.status} for query "${cleanSearch}"`);
-      return [];
+      return { success: false, items: [] };
     }
 
     const data = await res.json();
-    return Array.isArray(data) ? data : [];
+    return { success: true, items: Array.isArray(data) ? data : [] };
   } catch (err) {
     console.error(`[Hugging Face API Error] ${err.message}`);
-    return [];
+    return { success: false, items: [] };
   }
 }
 
@@ -289,16 +285,27 @@ export default {
 
     // 3. Parallel live API requests with fallback resilience
     const simpleFallbackQuery = normalizedKey.replace(/-/g, ' ');
-    const [ghRepos, hfModels] = await Promise.all([
+    const [ghRes, hfRes] = await Promise.all([
       fetchGitHub(expandedSearchQuery, env.GITHUB_TOKEN, simpleFallbackQuery),
       fetchHuggingFace(simpleFallbackQuery, env.HUGGINGFACE_TOKEN)
     ]);
 
-    // 4. Format items
-    const formattedGitHub = ghRepos.map(formatGitHubItem);
-    const formattedHF = hfModels.map(formatHuggingFaceItem);
+    // Check if both APIs completely failed
+    if (!ghRes.success && !hfRes.success) {
+      return new Response(JSON.stringify({
+        success: false,
+        error: 'Live search unavailable'
+      }), {
+        status: 503,
+        headers: corsHeaders
+      });
+    }
 
-    // 5. Merge & Deduplicate (Prefer GitHub repo if duplicate name/repo exists)
+    // 4. Format items
+    const formattedGitHub = (ghRes.items || []).map(formatGitHubItem);
+    const formattedHF = (hfRes.items || []).map(formatHuggingFaceItem);
+
+    // 5. Merge & Deduplicate (Prefer GitHub repo if duplicate repository exists)
     const mergedMap = new Map();
 
     // Insert GitHub items first
@@ -317,24 +324,47 @@ export default {
 
     let results = Array.from(mergedMap.values());
 
-    // 6. Sort according to specification:
-    // 1. GitHub Stars / Likes descending
-    // 2. Recently updated
-    // 3. Repository quality (description length + license)
+    // 6. Ranking Specification:
+    // 1. GitHub Stars (descending)
+    // 2. Repository Quality (Description exists, License exists, Verified organization)
+    // 3. Recently Updated (descending)
+    // 4. Hugging Face Likes (descending)
     results.sort((a, b) => {
-      if (b.stars !== a.stars) {
-        return b.stars - a.stars;
+      // 1. GitHub Stars
+      if ((b.stars || 0) !== (a.stars || 0)) {
+        return (b.stars || 0) - (a.stars || 0);
       }
 
-      const qualityA = (a.description && a.description.length > 20 ? 2 : 0) + (a.license !== 'MIT' ? 1 : 0);
-      const qualityB = (b.description && b.description.length > 20 ? 2 : 0) + (b.license !== 'MIT' ? 1 : 0);
+      // 2. Repository Quality
+      const getQualityScore = (item) => {
+        let score = 0;
+        if (item.description && item.description.length > 5 && item.description !== 'No official description provided.') {
+          score += 1;
+        }
+        if (item.license && item.license !== 'Unknown' && item.license !== 'None') {
+          score += 1;
+        }
+        if (item.verified) {
+          score += 1;
+        }
+        return score;
+      };
+
+      const qualityA = getQualityScore(a);
+      const qualityB = getQualityScore(b);
       if (qualityB !== qualityA) {
         return qualityB - qualityA;
       }
 
+      // 3. Recently Updated
       const dateA = new Date(a.updatedAt).getTime() || 0;
       const dateB = new Date(b.updatedAt).getTime() || 0;
-      return dateB - dateA;
+      if (dateB !== dateA) {
+        return dateB - dateA;
+      }
+
+      // 4. Hugging Face Likes
+      return (b.likes || 0) - (a.likes || 0);
     });
 
     // 7. Top 100 limit

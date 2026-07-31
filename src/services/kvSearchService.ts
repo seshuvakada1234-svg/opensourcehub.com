@@ -2,7 +2,6 @@ import { githubService } from './github.service';
 import { huggingFaceService } from './huggingface.service';
 import { AnyItem, ModelItem, AgentItem, ProjectItem } from '../types';
 import { classifyItem } from './classifier';
-import { INITIAL_MODELS, INITIAL_AGENTS, INITIAL_PROJECTS, INITIAL_COMPANIES } from '../data/mockDatabase';
 
 export interface KVCacheEntry {
   query: string;
@@ -50,7 +49,7 @@ export class KVSearchService {
     let lastError: string | undefined;
 
     // 1. First, attempt to call the production deployed Cloudflare Worker Backend API
-    const WORKER_ENDPOINT = 'https://opensourcehub-api.seshuvakada1234.workers.dev/search';
+    const WORKER_ENDPOINT = 'https://opensourcehub-api.coconut-engineer.workers.dev/search';
     try {
       const workerUrl = `${WORKER_ENDPOINT}?q=${encodeURIComponent(query)}`;
       console.log(`[kvSearchService] Fetching production Cloudflare Worker: ${workerUrl}`);
@@ -63,7 +62,7 @@ export class KVSearchService {
         const data = await workerRes.json();
         console.log(`[Cloudflare Worker Backend Response] Query: "${query}" | Status: ${workerRes.status} | Count: ${data.count} | Cached: ${data.cached}`);
         
-        if (data.success && Array.isArray(data.results) && data.results.length > 0) {
+        if (data.success && Array.isArray(data.results)) {
           const mappedItems: AnyItem[] = data.results.map((r: any) => {
             const category = classifyItem(r.name, r.description || '', r.topics, r.topics);
             const owner = r.owner || 'OpenSource';
@@ -168,7 +167,7 @@ export class KVSearchService {
           const githubCount = mappedItems.filter((i) => (i as any).source === 'github').length;
           const hfCount = mappedItems.filter((i) => (i as any).source === 'huggingface').length;
 
-          // Cache in local memory as well
+          // Cache in local memory
           this.kvStore.set(cacheKey, {
             query,
             items: mappedItems,
@@ -186,9 +185,8 @@ export class KVSearchService {
             fromCache: Boolean(data.cached),
             cachedAt: new Date().toISOString()
           };
-        } else {
-          lastError = `Cloudflare Worker API returned 0 results for query "${query}". Using client seed data fallback.`;
-          console.warn(`[kvSearchService] ${lastError}`);
+        } else if (data.error) {
+          lastError = data.error;
         }
       } else {
         lastError = `Cloudflare Worker API returned HTTP Status ${workerRes.status} (${workerRes.statusText})`;
@@ -380,24 +378,6 @@ export class KVSearchService {
     });
 
     let merged = Array.from(mergedMap.values());
-
-    // 3.5 Fallback to curated mock database if live API returned 0 items
-    if (merged.length === 0) {
-      const qLower = rawQuery.toLowerCase();
-      const qClean = qLower.replace(/[^a-z0-9]+/g, '');
-      const allLocal: AnyItem[] = [...INITIAL_MODELS, ...INITIAL_AGENTS, ...INITIAL_PROJECTS, ...INITIAL_COMPANIES];
-      const matched = allLocal.filter((item) => {
-        const nameLower = item.name.toLowerCase();
-        const nameClean = nameLower.replace(/[^a-z0-9]+/g, '');
-        const nameMatch = nameLower.includes(qLower) || (qClean.length > 2 && nameClean.includes(qClean));
-        const descMatch = item.description.toLowerCase().includes(qLower);
-        const catMatch = 'category' in item && typeof item.category === 'string' ? item.category.toLowerCase().includes(qLower) : false;
-        const tagMatch = item.tags && item.tags.some((t) => t.toLowerCase().includes(qLower));
-        const compMatch = 'company' in item && typeof item.company === 'string' ? item.company.toLowerCase().includes(qLower) : false;
-        return nameMatch || descMatch || catMatch || tagMatch || compMatch;
-      });
-      merged = matched.length > 0 ? matched : allLocal;
-    }
 
     // 4. Sort by Ranking Specification:
     // 1. GitHub Stars (Highest -> Lowest)

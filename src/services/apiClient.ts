@@ -1,6 +1,5 @@
 import { AnyItem, ModelItem, AgentItem, ProjectItem, CompanyItem, SubmissionItem, ReviewItem, CommentItem } from '../types';
 import { kvSearchService } from './kvSearchService';
-import { INITIAL_MODELS, INITIAL_AGENTS, INITIAL_PROJECTS, INITIAL_COMPANIES } from '../data/mockDatabase';
 
 export const apiClient = {
   async search(params: {
@@ -54,7 +53,7 @@ export const apiClient = {
         errorType = 'server';
       }
     } catch (e: any) {
-      console.warn('[apiClient.search] Backend server /api/search not available (normal in Vercel static deployments). Querying Cloudflare Worker API directly:', e?.message || e);
+      console.warn('[apiClient.search] Backend server /api/search not available. Querying Cloudflare Worker API directly:', e?.message || e);
     }
 
     // 2. Direct Client-Side Fallback via Cloudflare Worker API / KV Search
@@ -93,10 +92,9 @@ export const apiClient = {
       };
     } catch (kvErr: any) {
       console.error('[apiClient.search] Client KV search error:', kvErr);
-      const allLocal: AnyItem[] = [...INITIAL_MODELS, ...INITIAL_AGENTS, ...INITIAL_PROJECTS, ...INITIAL_COMPANIES];
       return {
-        total: allLocal.length,
-        items: allLocal,
+        total: 0,
+        items: [],
         apiError: `Network Error: ${kvErr?.message || 'Failed to connect to backend search worker.'}`,
         errorType: 'network'
       };
@@ -113,11 +111,12 @@ export const apiClient = {
         }
       }
     } catch (e) {
-      console.warn('Backend model endpoint offline, using local lookup');
+      console.warn('Backend model endpoint offline or failed:', e);
     }
-    const found = INITIAL_MODELS.find((m) => m.slug === idOrSlug || m.id === idOrSlug);
+    const searchRes = await kvSearchService.searchWithKVCache(idOrSlug);
+    const found = searchRes.items.find((m) => m.type === 'model' && (m.slug === idOrSlug || m.id === idOrSlug)) as ModelItem | undefined;
     if (found) return found;
-    throw new Error('Model not found');
+    throw new Error(`Model "${idOrSlug}" not found in live registry.`);
   },
 
   async getAgent(idOrSlug: string): Promise<AgentItem> {
@@ -130,11 +129,12 @@ export const apiClient = {
         }
       }
     } catch (e) {
-      console.warn('Backend agent endpoint offline, using local lookup');
+      console.warn('Backend agent endpoint offline or failed:', e);
     }
-    const found = INITIAL_AGENTS.find((a) => a.slug === idOrSlug || a.id === idOrSlug);
+    const searchRes = await kvSearchService.searchWithKVCache(idOrSlug);
+    const found = searchRes.items.find((a) => a.type === 'agent' && (a.slug === idOrSlug || a.id === idOrSlug)) as AgentItem | undefined;
     if (found) return found;
-    throw new Error('Agent not found');
+    throw new Error(`Agent "${idOrSlug}" not found in live registry.`);
   },
 
   async getProject(idOrSlug: string): Promise<ProjectItem> {
@@ -147,11 +147,12 @@ export const apiClient = {
         }
       }
     } catch (e) {
-      console.warn('Backend project endpoint offline, using local lookup');
+      console.warn('Backend project endpoint offline or failed:', e);
     }
-    const found = INITIAL_PROJECTS.find((p) => p.slug === idOrSlug || p.id === idOrSlug);
+    const searchRes = await kvSearchService.searchWithKVCache(idOrSlug);
+    const found = searchRes.items.find((p) => p.type === 'project' && (p.slug === idOrSlug || p.id === idOrSlug)) as ProjectItem | undefined;
     if (found) return found;
-    throw new Error('Project not found');
+    throw new Error(`Project "${idOrSlug}" not found in live registry.`);
   },
 
   async getCompany(idOrSlug: string): Promise<{
@@ -169,18 +170,33 @@ export const apiClient = {
         }
       }
     } catch (e) {
-      console.warn('Backend company endpoint offline, using local lookup');
+      console.warn('Backend company endpoint offline or failed:', e);
     }
-    const comp = INITIAL_COMPANIES.find((c) => c.slug === idOrSlug || c.id === idOrSlug);
-    if (comp) {
-      return {
-        company: comp,
-        models: INITIAL_MODELS.filter((m) => m.companyId === comp.id || m.company.toLowerCase() === comp.name.toLowerCase()),
-        agents: INITIAL_AGENTS.filter((a) => a.companyId === comp.id || a.company.toLowerCase() === comp.name.toLowerCase()),
-        projects: INITIAL_PROJECTS.filter((p) => p.companyId === comp.id || p.company.toLowerCase() === comp.name.toLowerCase())
-      };
-    }
-    throw new Error('Company not found');
+    const searchRes = await kvSearchService.searchWithKVCache(idOrSlug);
+    const companyItem = searchRes.items.find((c) => c.type === 'company' && (c.slug === idOrSlug || c.id === idOrSlug)) as CompanyItem | undefined;
+    const companyName = companyItem ? companyItem.name : idOrSlug;
+    const comp: CompanyItem = companyItem || {
+      id: `comp-${idOrSlug}`,
+      type: 'company',
+      name: companyName,
+      slug: idOrSlug,
+      logo: `https://avatars.githubusercontent.com/${encodeURIComponent(idOrSlug)}`,
+      description: `Official repositories and models for ${companyName}`,
+      websiteUrl: `https://github.com/${idOrSlug}`,
+      githubUrl: `https://github.com/${idOrSlug}`,
+      location: 'Global',
+      verified: true,
+      featuredProjectsCount: 0,
+      featuredModelsCount: 0,
+      featuredAgentsCount: 0,
+      totalStars: 0,
+      tags: [companyName]
+    };
+    const models = searchRes.items.filter((m) => m.type === 'model' && (m.company.toLowerCase() === companyName.toLowerCase() || m.companyId === idOrSlug)) as ModelItem[];
+    const agents = searchRes.items.filter((a) => a.type === 'agent' && (a.company.toLowerCase() === companyName.toLowerCase() || a.companyId === idOrSlug)) as AgentItem[];
+    const projects = searchRes.items.filter((p) => p.type === 'project' && (p.company.toLowerCase() === companyName.toLowerCase() || p.companyId === idOrSlug)) as ProjectItem[];
+
+    return { company: comp, models, agents, projects };
   },
 
   async compareItems(ids: string[]): Promise<{ count: number; items: AnyItem[] }> {

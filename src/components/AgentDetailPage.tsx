@@ -202,7 +202,7 @@ export const AgentDetailPage: React.FC<AgentDetailProps> = ({
           </h3>
 
           <ul className="space-y-2.5 text-xs text-slate-300">
-            {agent.features.map((feat, idx) => (
+            {(agent.features || []).map((feat, idx) => (
               <li key={idx} className="flex items-start gap-2">
                 <CheckCircle2 className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
                 <span>{feat}</span>

@@ -237,7 +237,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     className="w-full text-left flex items-center gap-2 px-3 py-2.5 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer min-h-[44px]"
                   >
                     <Bookmark className="w-4 h-4 text-indigo-400" />
-                    <span>My Favorites ({user.favorites.length})</span>
+                    <span>My Favorites ({(user.favorites || []).length})</span>
                   </button>
 
                   {user.role === 'admin' && (

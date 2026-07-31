@@ -9,11 +9,9 @@ interface ComparePageProps {
 }
 
 export const ComparePage: React.FC<ComparePageProps> = ({ allModels, onSelectTab }) => {
-  const [selectedIds, setSelectedIds] = useState<string[]>([
-    'mod-deepseek-r1',
-    'mod-qwen-25',
-    'mod-llama-33'
-  ]);
+  const [selectedIds, setSelectedIds] = useState<string[]>(() =>
+    allModels.slice(0, 3).map((m) => m.id)
+  );
 
   const selectedModels = selectedIds
     .map((id) => allModels.find((m) => m.id === id))
