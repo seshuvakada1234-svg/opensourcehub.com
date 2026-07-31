@@ -57,8 +57,8 @@ export class GitHubService {
       'User-Agent': 'OpenSourceHub-Live-Data-Platform'
     };
 
-    const token = process.env.GITHUB_TOKEN;
-    if (token && token.trim() !== '' && token !== 'GITHUB_TOKEN=') {
+    const token = typeof process !== 'undefined' ? process.env?.GITHUB_TOKEN : ((import.meta as any).env?.VITE_GITHUB_TOKEN || (import.meta as any).env?.GITHUB_TOKEN);
+    if (token && typeof token === 'string' && token.trim() !== '' && token !== 'GITHUB_TOKEN=') {
       headers['Authorization'] = `Bearer ${token.trim()}`;
     }
 
