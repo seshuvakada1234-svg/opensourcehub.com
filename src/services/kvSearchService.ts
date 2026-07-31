@@ -203,7 +203,7 @@ export class KVSearchService {
           }
         } else {
           lastError = `Cloudflare Worker API returned HTTP Status ${workerRes.status} (${workerRes.statusText})`;
-          console.error(`[kvSearchService Error] ${lastError}`);
+          console.info(`[kvSearchService] Cloudflare Worker status ${workerRes.status}, switching to live APIs / KV fallback.`);
         }
       } catch (workerErr: any) {
         if (workerErr?.name === 'AbortError' || options?.signal?.aborted) {
@@ -217,8 +217,8 @@ export class KVSearchService {
             error: 'Aborted'
           };
         }
-        lastError = `Cloudflare Worker fetch failed: ${workerErr?.message || 'Network / CORS Error'}`;
-        console.warn(`[kvSearchService Exception] ${lastError}`);
+        lastError = 'Cloudflare Worker unavailable, falling back to live search.';
+        console.log('[kvSearchService] Cloudflare Worker unavailable, falling back to live search.');
       }
 
     // 2. Local Fallback: Check local KV Cache
@@ -464,7 +464,7 @@ export class KVSearchService {
       huggingFaceCount: hfItems.length,
       fromCache: false,
       isRateLimited,
-      error: lastError
+      error: merged.length === 0 && isRateLimited ? (lastError || 'Rate limit reached on GitHub & Hugging Face APIs. Please try again in a few minutes.') : undefined
     };
   }
 }
