@@ -14,6 +14,11 @@ const ALLOWED_ORIGINS = [
 
 // Query expansion mapping for domain categories with proper quote escaping for GitHub API search
 const QUERY_EXPANSION_MAP = {
+  'deepseek': ['DeepSeek', 'DeepSeek-R1', 'DeepSeek-V3', 'DeepSeek-Coder'],
+  'deepseek-r1': ['DeepSeek-R1', 'DeepSeek R1', 'DeepSeek-V3', 'DeepSeek'],
+  'deepseek r1': ['DeepSeek-R1', 'DeepSeek R1', 'DeepSeek-V3', 'DeepSeek'],
+  'qwen': ['Qwen', 'Qwen2.5', 'Qwen-Coder', 'Qwen-VL'],
+  'llama': ['Llama', 'Llama-3.3', 'Llama3', 'Meta-Llama'],
   'ocr': ['OCR', '"Optical Character Recognition"', '"Text Recognition"', '"Document OCR"', 'PaddleOCR', 'EasyOCR', 'Tesseract', 'docTR', 'TrOCR'],
   'text to video': ['"text-to-video"', '"text to video"', '"video generation"', 'Sora', 'AnimateDiff', 'CogVideo', 'Open-Sora', 'HunYuanVideo'],
   'image generation': ['"image generation"', '"text-to-image"', '"stable diffusion"', 'FLUX.1', 'Midjourney', 'SDXL'],
@@ -48,12 +53,12 @@ const QUERY_EXPANSION_MAP = {
  */
 function getCorsHeaders(request) {
   const origin = request.headers.get('Origin') || '';
-  const isAllowed = ALLOWED_ORIGINS.includes(origin) || origin.endsWith('.vercel.app') || origin.includes('localhost');
-  const allowedOrigin = isAllowed ? origin : ALLOWED_ORIGINS[0];
+  const isAllowed = !origin || ALLOWED_ORIGINS.includes(origin) || origin.endsWith('.vercel.app') || origin.includes('localhost') || origin.includes('127.0.0.1');
+  const allowedOrigin = isAllowed && origin ? origin : '*';
 
   return {
     'Access-Control-Allow-Origin': allowedOrigin,
-    'Access-Control-Allow-Methods': 'GET, OPTIONS',
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Requested-With',
     'Access-Control-Max-Age': '86400',
     'Content-Type': 'application/json; charset=utf-8'

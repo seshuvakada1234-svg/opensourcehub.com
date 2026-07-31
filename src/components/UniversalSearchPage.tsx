@@ -50,6 +50,9 @@ interface UniversalSearchProps {
   items: AnyItem[];
   onSelectItem: (item: AnyItem) => void;
   onSelectTab: (tab: string, param?: string) => void;
+  apiError?: string | null;
+  errorType?: 'network' | 'server' | 'api' | null;
+  onRetrySearch?: () => void;
 }
 
 const PRESET_SEARCH_TOPICS = [
@@ -141,7 +144,10 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
   initialType = 'all',
   initialCompany = '',
   items,
-  onSelectItem
+  onSelectItem,
+  apiError = null,
+  errorType = null,
+  onRetrySearch
 }) => {
   const [q, setQ] = useState(initialQuery);
   const [typeFilter, setTypeFilter] = useState<'all' | 'model' | 'agent' | 'project' | 'company'>(
@@ -564,6 +570,30 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
       {/* Universal Search Input Header */}
       <div className="space-y-4">
+        {/* API Error / Warning Banner */}
+        {apiError && (
+          <div className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-amber-200 shadow-lg animate-fade-in">
+            <div className="flex items-center gap-2.5">
+              <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0" />
+              <div>
+                <p className="font-bold text-amber-300">
+                  {errorType === 'network' ? 'Network Error' : errorType === 'server' ? 'Server Error' : 'API Error'}
+                </p>
+                <p className="text-amber-200/80 font-mono text-[11px] mt-0.5">{apiError}</p>
+              </div>
+            </div>
+            {onRetrySearch && (
+              <button
+                onClick={onRetrySearch}
+                className="px-3 py-1.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 rounded-xl font-semibold flex items-center gap-1.5 shrink-0 transition-colors"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span>Retry API</span>
+              </button>
+            )}
+          </div>
+        )}
+
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-xl">
           {/* Main Search Input */}
           <div className="relative flex-1 w-full">
@@ -866,28 +896,69 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
         </div>
       </div>
 
-      {/* No Results Fallback */}
+      {/* No Results Fallback or API Error State */}
       {filteredAndSortedItems.length === 0 ? (
-        <div className="text-center py-16 bg-slate-900/40 border border-slate-800 rounded-2xl p-8 space-y-3">
-          <Search className="w-10 h-10 text-slate-600 mx-auto" />
-          <h3 className="text-lg font-bold text-slate-200">No matching repositories or models found</h3>
-          <p className="text-xs text-slate-400 max-w-md mx-auto">
-            Try broadening your search query or clearing category, language, and license filters.
-          </p>
-          <button
-            onClick={() => {
-              setQ('');
-              setTypeFilter('all');
-              setCategoryFilter('all');
-              setLanguageFilter('All Languages');
-              setLicenseFilter('All Licenses');
-              setCompanyFilter('');
-              setIsOpenSourceOnly(false);
-            }}
-            className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold min-h-[44px]"
-          >
-            Reset All Filters
-          </button>
+        <div className="text-center py-16 bg-slate-900/40 border border-slate-800 rounded-2xl p-8 space-y-4">
+          {apiError ? (
+            <>
+              <div className="w-12 h-12 rounded-full bg-rose-500/10 border border-rose-500/30 flex items-center justify-center mx-auto text-rose-400">
+                <AlertTriangle className="w-6 h-6" />
+              </div>
+              <h3 className="text-xl font-bold text-rose-300">
+                {errorType === 'network' ? 'Network Error' : errorType === 'server' ? 'Server Error' : 'API Error'}
+              </h3>
+              <p className="text-xs text-slate-300 max-w-lg mx-auto font-mono bg-slate-950 p-3 rounded-xl border border-slate-800 text-left">
+                {apiError}
+              </p>
+              <div className="flex items-center justify-center gap-3 pt-2">
+                {onRetrySearch && (
+                  <button
+                    onClick={onRetrySearch}
+                    className="px-4 py-2.5 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-semibold min-h-[44px] flex items-center gap-2"
+                  >
+                    <RefreshCw className="w-4 h-4" />
+                    <span>Retry Request</span>
+                  </button>
+                )}
+                <button
+                  onClick={() => {
+                    setQ('');
+                    setTypeFilter('all');
+                    setCategoryFilter('all');
+                    setLanguageFilter('All Languages');
+                    setLicenseFilter('All Licenses');
+                    setCompanyFilter('');
+                    setIsOpenSourceOnly(false);
+                  }}
+                  className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold min-h-[44px]"
+                >
+                  Reset All Filters
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <Search className="w-10 h-10 text-slate-600 mx-auto" />
+              <h3 className="text-lg font-bold text-slate-200">No matching repositories or models found</h3>
+              <p className="text-xs text-slate-400 max-w-md mx-auto">
+                Try broadening your search query or clearing category, language, and license filters.
+              </p>
+              <button
+                onClick={() => {
+                  setQ('');
+                  setTypeFilter('all');
+                  setCategoryFilter('all');
+                  setLanguageFilter('All Languages');
+                  setLicenseFilter('All Licenses');
+                  setCompanyFilter('');
+                  setIsOpenSourceOnly(false);
+                }}
+                className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold min-h-[44px]"
+              >
+                Reset All Filters
+              </button>
+            </>
+          )}
         </div>
       ) : showGroupedView ? (
         /* Grouped View: Voice Categories */

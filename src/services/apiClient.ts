@@ -10,7 +10,23 @@ export const apiClient = {
     company?: string;
     isOpenSourceOnly?: boolean;
     sortBy?: string;
-  }): Promise<{ total: number; items: AnyItem[]; isLiveData?: boolean; fromCache?: boolean; isRateLimited?: boolean; lastSyncedAt?: string }> {
+  }): Promise<{
+    total: number;
+    items: AnyItem[];
+    isLiveData?: boolean;
+    fromCache?: boolean;
+    isRateLimited?: boolean;
+    lastSyncedAt?: string;
+    apiError?: string | null;
+    errorType?: 'network' | 'server' | 'api' | null;
+  }> {
+    const startTime = Date.now();
+    console.log(`[apiClient.search] Initiating search request:`, JSON.stringify(params));
+
+    let capturedError: string | null = null;
+    let errorType: 'network' | 'server' | 'api' | null = null;
+
+    // 1. Try local Express backend API (if running fullstack)
     try {
       const query = new URLSearchParams();
       if (params.q) query.set('q', params.q);
@@ -21,23 +37,35 @@ export const apiClient = {
       if (params.sortBy) query.set('sortBy', params.sortBy);
 
       const res = await fetch(`/api/search?${query.toString()}`);
+      const duration = Date.now() - startTime;
+      console.log(`[apiClient.search] Local /api/search response status: ${res.status} (${duration}ms)`);
+
       if (res.ok) {
         const contentType = res.headers.get('content-type');
         if (contentType && contentType.includes('application/json')) {
           const json = await res.json();
-          if (json.items && json.items.length > 0) {
+          if (json.items && Array.isArray(json.items) && json.items.length > 0) {
+            console.log(`[apiClient.search] Local Express API returned ${json.items.length} items`);
             return json;
           }
         }
+      } else if (res.status >= 500) {
+        capturedError = `Server Error HTTP ${res.status}: Failed to process search request on backend server.`;
+        errorType = 'server';
       }
-    } catch (e) {
-      console.warn('[apiClient] Backend server /api/search not available, falling back to Cloudflare Worker client search:', e);
+    } catch (e: any) {
+      console.warn('[apiClient.search] Backend server /api/search not available (normal in Vercel static deployments). Querying Cloudflare Worker API directly:', e?.message || e);
     }
 
-    // Direct Client-Side Fallback for Vercel / Static Deployments
+    // 2. Direct Client-Side Fallback via Cloudflare Worker API / KV Search
     try {
       const kvResult = await kvSearchService.searchWithKVCache(params.q || '');
       let items = kvResult.items;
+
+      if (kvResult.error) {
+        capturedError = kvResult.error;
+        errorType = kvResult.error.includes('HTTP Status') ? 'server' : 'network';
+      }
 
       if (params.type && params.type !== 'all') {
         items = items.filter((i) => i.type === params.type);
@@ -52,19 +80,25 @@ export const apiClient = {
         items = items.filter((i) => i.type === 'company' || (i as any).isOpenSource);
       }
 
+      console.log(`[apiClient.search] Search resolved with ${items.length} items in ${Date.now() - startTime}ms. LiveData: ${!kvResult.fromCache}`);
+
       return {
         total: items.length,
         items,
         isLiveData: !kvResult.fromCache,
         fromCache: kvResult.fromCache,
-        lastSyncedAt: kvResult.cachedAt || new Date().toISOString()
+        lastSyncedAt: kvResult.cachedAt || new Date().toISOString(),
+        apiError: capturedError,
+        errorType
       };
-    } catch (kvErr) {
-      console.error('[apiClient] Client KV search error:', kvErr);
+    } catch (kvErr: any) {
+      console.error('[apiClient.search] Client KV search error:', kvErr);
       const allLocal: AnyItem[] = [...INITIAL_MODELS, ...INITIAL_AGENTS, ...INITIAL_PROJECTS, ...INITIAL_COMPANIES];
       return {
         total: allLocal.length,
-        items: allLocal
+        items: allLocal,
+        apiError: `Network Error: ${kvErr?.message || 'Failed to connect to backend search worker.'}`,
+        errorType: 'network'
       };
     }
   },
