@@ -24,10 +24,21 @@ import { AnyItem, ModelItem, AgentItem, ProjectItem, CompanyItem, UserUser } fro
 import { apiClient } from './services/apiClient';
 
 function AppContent() {
-  const [currentTab, setCurrentTab] = useState<string>('home');
-  const [searchQuery, setSearchQuery] = useState<string>('');
-  const [searchTypeParam, setSearchTypeParam] = useState<string>('all');
-  const [searchCompanyParam, setSearchCompanyParam] = useState<string>('');
+  const searchCtx = useSearch();
+
+  const [currentTab, setCurrentTab] = useState<string>(() => {
+    if (typeof window === 'undefined') return 'home';
+    const path = window.location.pathname;
+    const search = window.location.search;
+    if (path === '/search' || search.includes('q=') || search.includes('type=') || search.includes('company=')) {
+      return 'search';
+    }
+    if (path === '/agents') return 'agents';
+    if (path === '/companies') return 'companies';
+    if (path === '/compare') return 'compare';
+    if (path === '/admin') return 'admin';
+    return 'home';
+  });
 
   const [selectedItem, setSelectedItem] = useState<AnyItem | null>(null);
   const [selectedCompanyData, setSelectedCompanyData] = useState<{
@@ -59,8 +70,6 @@ function AppContent() {
   const [lastSyncedAt, setLastSyncedAt] = useState<string>(new Date().toISOString());
   const [notification, setNotification] = useState<string | null>(null);
 
-  const searchCtx = useSearch();
-
   // Refresh database manually via SearchContext
   const refreshDatabase = async () => {
     setIsLoadingData(true);
@@ -86,15 +95,22 @@ function AppContent() {
 
     if (param) {
       if (param.startsWith('type=')) {
-        setSearchTypeParam(param.replace('type=', ''));
+        const typeVal = param.replace('type=', '') as any;
+        searchCtx.setTypeFilter(typeVal);
         setCurrentTab('search');
+        searchCtx.executeSearch(searchCtx.query, true, 'App:NavParamType');
       } else if (param.startsWith('company=')) {
-        setSearchCompanyParam(param.replace('company=', ''));
+        const compVal = param.replace('company=', '');
+        searchCtx.setCompanyFilter(compVal);
         setCurrentTab('search');
+        searchCtx.executeSearch(searchCtx.query, true, 'App:NavParamCompany');
       } else {
-        setSearchQuery(param);
+        searchCtx.setQuery(param);
         setCurrentTab('search');
+        searchCtx.executeSearch(param, true, 'App:NavParamQuery');
       }
+    } else if (tab === 'search') {
+      searchCtx.executeSearch(searchCtx.query, true, 'App:SelectSearchTab');
     }
   };
 
@@ -241,7 +257,7 @@ function AppContent() {
       {/* Navbar */}
       <Navbar
         currentTab={currentTab}
-        searchTypeParam={searchTypeParam}
+        searchTypeParam={searchCtx.typeFilter}
         onSelectTab={handleSelectTab}
         onOpenSubmitModal={() => setIsSubmitModalOpen(true)}
         onOpenAuthModal={() => setIsAuthModalOpen(true)}
@@ -256,8 +272,6 @@ function AppContent() {
         {currentTab === 'home' && (
           <>
             <HeroSection
-              searchQuery={searchQuery}
-              onSearchChange={setSearchQuery}
               onSelectTab={handleSelectTab}
               trendingTags={['DeepSeek-R1', 'OpenHands', 'Pingora', 'Qwen 2.5', 'Claude Code', 'Lovable', 'PyTorch']}
             />
@@ -286,9 +300,6 @@ function AppContent() {
 
         {currentTab === 'search' && (
           <UniversalSearchPage
-            initialQuery={searchQuery}
-            initialType={searchTypeParam}
-            initialCompany={searchCompanyParam}
             items={allItems}
             onSelectItem={handleSelectItem}
             onSelectTab={handleSelectTab}
@@ -302,7 +313,7 @@ function AppContent() {
           <AgentCategoriesExplorer
             onSelectItem={handleSelectItem}
             onSelectTab={handleSelectTab}
-            initialCategorySlug={searchQuery.startsWith('category=') ? searchQuery.replace('category=', '') : undefined}
+            initialCategorySlug={searchCtx.query.startsWith('category=') ? searchCtx.query.replace('category=', '') : undefined}
           />
         )}
 
@@ -400,7 +411,7 @@ function AppContent() {
       {/* Mobile Bottom Navigation Bar */}
       <MobileBottomNav
         currentTab={currentTab}
-        searchTypeParam={searchTypeParam}
+        searchTypeParam={searchCtx.typeFilter}
         onSelectTab={handleSelectTab}
         onOpenAuthModal={() => setIsAuthModalOpen(true)}
         user={user}

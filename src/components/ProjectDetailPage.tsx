@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { ProjectItem } from '../types';
-import { formatNumber, formatDate } from '../lib/utils';
+import { formatNumber, formatDate, isValidGithubUrl, isValidHfUrl, isValidWebUrl } from '../lib/utils';
 import {
   FolderGit2,
   Star,
@@ -273,7 +273,7 @@ export const ProjectDetailPage: React.FC<ProjectDetailProps> = ({
               {copiedUrl ? <Check className="w-4 h-4 text-emerald-400" /> : <Share2 className="w-4 h-4" />}
             </button>
 
-            {project.repoUrl && (
+            {isValidGithubUrl(project.repoUrl) && (
               <a
                 href={project.repoUrl}
                 target="_blank"
@@ -322,6 +322,20 @@ export const ProjectDetailPage: React.FC<ProjectDetailProps> = ({
                   >
                     {project.isOpenSource ? 'Open Source' : 'Closed Source'}
                   </span>
+
+                  {/* Source Badges */}
+                  {isValidHfUrl((project as any).hfUrl || (project as any).huggingFaceUrl) && (
+                    <span className="px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/30 text-xs font-bold flex items-center gap-1">
+                      <span>🤗 Hugging Face Model</span>
+                    </span>
+                  )}
+
+                  {isValidGithubUrl(project.repoUrl) && (
+                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-xs font-bold flex items-center gap-1">
+                      <FolderGit2 className="w-3.5 h-3.5" />
+                      <span>GitHub Repository</span>
+                    </span>
+                  )}
 
                   {isLoadingLive && (
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 text-xs font-medium animate-pulse">
@@ -384,39 +398,44 @@ export const ProjectDetailPage: React.FC<ProjectDetailProps> = ({
 
             {/* Quick Actions Buttons */}
             <div className="flex flex-wrap items-center gap-2.5 shrink-0 w-full lg:w-auto">
-              {project.repoUrl && (
+              {/* Hugging Face Model Button */}
+              {isValidHfUrl((project as any).hfUrl || (project as any).huggingFaceUrl) && (
                 <a
-                  href={project.repoUrl}
+                  href={((project as any).hfUrl || (project as any).huggingFaceUrl)!}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex-1 lg:flex-none flex items-center justify-center gap-2 px-4 py-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold transition-all shadow-lg shadow-emerald-600/20 min-h-[48px]"
+                  className="flex-1 lg:flex-none flex items-center justify-center gap-2 px-4 py-3 bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 rounded-xl text-xs font-semibold text-amber-300 transition-colors min-h-[48px] cursor-pointer"
+                >
+                  <Cpu className="w-4 h-4 text-amber-400" />
+                  <span>🤗 Hugging Face Model</span>
+                </a>
+              )}
+
+              {/* GitHub Repository Button */}
+              {isValidGithubUrl(project.repoUrl) && (
+                <a
+                  href={project.repoUrl!}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex-1 lg:flex-none flex items-center justify-center gap-2 px-4 py-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold transition-all shadow-lg shadow-emerald-600/20 min-h-[48px] cursor-pointer"
                 >
                   <ExternalLink className="w-4 h-4" />
                   <span>GitHub Repository</span>
                 </a>
               )}
 
-              {project.websiteUrl && (
+              {/* Official Documentation Button */}
+              {isValidWebUrl(project.websiteUrl) &&
+               !isValidGithubUrl(project.websiteUrl) &&
+               !isValidHfUrl(project.websiteUrl) && (
                 <a
-                  href={project.websiteUrl}
+                  href={project.websiteUrl!}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex-1 lg:flex-none flex items-center justify-center gap-2 px-4 py-3 bg-slate-950 border border-slate-800 hover:border-slate-700 rounded-xl text-xs font-semibold text-slate-200 hover:text-white transition-colors min-h-[48px]"
+                  className="flex-1 lg:flex-none flex items-center justify-center gap-2 px-4 py-3 bg-slate-950 border border-slate-800 hover:border-slate-700 rounded-xl text-xs font-semibold text-slate-200 hover:text-white transition-colors min-h-[48px] cursor-pointer"
                 >
                   <BookOpen className="w-4 h-4 text-indigo-400" />
                   <span>Official Docs</span>
-                </a>
-              )}
-
-              {(project as any).huggingFaceUrl && (
-                <a
-                  href={(project as any).huggingFaceUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex-1 lg:flex-none flex items-center justify-center gap-2 px-4 py-3 bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 rounded-xl text-xs font-semibold text-amber-300 transition-colors min-h-[48px]"
-                >
-                  <Cpu className="w-4 h-4 text-amber-400" />
-                  <span>Hugging Face</span>
                 </a>
               )}
             </div>

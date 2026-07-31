@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { apiClient } from '../services/apiClient';
 import { AGENT_CATEGORIES, CategoryDef, LiveAgentItem } from '../services/agentCategoryService';
-import { formatNumber, formatDate } from '../lib/utils';
+import { formatNumber, formatDate, isValidGithubUrl, isValidHfUrl } from '../lib/utils';
 import {
   Bot,
   Search,
@@ -708,15 +708,26 @@ export const AgentCategoriesExplorer: React.FC<AgentCategoriesExplorerProps> = (
                         )}
                       </div>
 
-                      <a
-                        href={item.repoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="px-2.5 py-1 rounded bg-slate-950 hover:bg-slate-800 border border-slate-800 text-cyan-400 font-semibold text-[11px] flex items-center gap-1 transition-colors"
-                      >
-                        <span>View Repo</span>
-                        <ExternalLink className="w-3 h-3 text-slate-400" />
-                      </a>
+                      {isValidHfUrl(item.hfUrl || (item as any).huggingFaceUrl) ? (
+                        <a
+                          href={(item.hfUrl || (item as any).huggingFaceUrl)!}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-2.5 py-1 rounded bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-300 font-semibold text-[11px] flex items-center gap-1 transition-colors"
+                        >
+                          <span>🤗 HF Model</span>
+                        </a>
+                      ) : isValidGithubUrl(item.repoUrl) ? (
+                        <a
+                          href={item.repoUrl!}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-2.5 py-1 rounded bg-slate-950 hover:bg-slate-800 border border-slate-800 text-cyan-400 font-semibold text-[11px] flex items-center gap-1 transition-colors"
+                        >
+                          <span>View Repo</span>
+                          <ExternalLink className="w-3 h-3 text-slate-400" />
+                        </a>
+                      ) : null}
                     </div>
                   </div>
                 ))}

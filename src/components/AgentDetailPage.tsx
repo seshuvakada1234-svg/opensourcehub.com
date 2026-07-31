@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { AgentItem } from '../types';
-import { formatNumber, formatDate } from '../lib/utils';
+import { formatNumber, formatDate, isValidGithubUrl, isValidHfUrl, isValidWebUrl } from '../lib/utils';
 import {
   Bot,
   Star,
@@ -17,7 +17,10 @@ import {
   Image,
   MessageSquare,
   ShieldCheck,
-  CheckCircle2
+  CheckCircle2,
+  FolderGit2,
+  Cpu,
+  Globe
 } from 'lucide-react';
 import { apiClient } from '../services/apiClient';
 
@@ -110,6 +113,20 @@ export const AgentDetailPage: React.FC<AgentDetailProps> = ({
                 >
                   {agent.isOpenSource ? 'Open Source Agent' : 'Closed Source'}
                 </span>
+
+                {/* Source Badges */}
+                {isValidHfUrl((agent as any).hfUrl || (agent as any).huggingFaceUrl) && (
+                  <span className="px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/30 text-xs font-bold flex items-center gap-1">
+                    <span>🤗 Hugging Face Model</span>
+                  </span>
+                )}
+
+                {isValidGithubUrl(agent.repoUrl) && (
+                  <span className="px-2.5 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 text-xs font-bold flex items-center gap-1">
+                    <FolderGit2 className="w-3.5 h-3.5" />
+                    <span>GitHub Repository</span>
+                  </span>
+                )}
               </div>
 
               <p className="text-sm text-cyan-300 font-medium">
@@ -133,7 +150,7 @@ export const AgentDetailPage: React.FC<AgentDetailProps> = ({
             <button
               id={`btn-bookmark-agent-${agent.id}`}
               onClick={() => onBookmark(agent.id)}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
                 isBookmarked
                   ? 'bg-cyan-600/30 text-cyan-300 border-cyan-500'
                   : 'bg-slate-950 border-slate-800 text-slate-300 hover:text-white'
@@ -143,26 +160,56 @@ export const AgentDetailPage: React.FC<AgentDetailProps> = ({
               <span>{isBookmarked ? 'Bookmarked' : 'Save Favorite'}</span>
             </button>
 
-            {agent.repoUrl && (
+            {/* Hugging Face Button */}
+            {isValidHfUrl((agent as any).hfUrl || (agent as any).huggingFaceUrl) && (
               <a
-                href={agent.repoUrl}
+                href={((agent as any).hfUrl || (agent as any).huggingFaceUrl)!}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-2 px-4 py-2 bg-slate-950 border border-slate-800 hover:border-slate-700 rounded-xl text-xs font-semibold text-slate-200 hover:text-white transition-colors"
+                className="flex items-center gap-2 px-4 py-2.5 bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 text-amber-300 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
               >
-                <ExternalLink className="w-4 h-4 text-cyan-400" />
-                <span>GitHub Repo</span>
+                <Cpu className="w-4 h-4 text-amber-400" />
+                <span>🤗 Hugging Face Model</span>
               </a>
             )}
 
-            {agent.demoUrl && (
+            {/* GitHub Repository Button */}
+            {isValidGithubUrl(agent.repoUrl) && (
               <a
-                href={agent.demoUrl}
+                href={agent.repoUrl!}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-2 px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded-xl text-xs font-semibold transition-colors shadow-md shadow-cyan-600/20"
+                className="flex items-center gap-2 px-4 py-2.5 bg-cyan-600 hover:bg-cyan-500 text-white rounded-xl text-xs font-semibold transition-colors shadow-md shadow-cyan-600/20 cursor-pointer"
+              >
+                <ExternalLink className="w-4 h-4" />
+                <span>GitHub Repository</span>
+              </a>
+            )}
+
+            {/* Live Demo Button */}
+            {isValidWebUrl(agent.demoUrl) && (
+              <a
+                href={agent.demoUrl!}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold transition-colors shadow-md shadow-indigo-600/20 cursor-pointer"
               >
                 <span>Live Demo</span>
+              </a>
+            )}
+
+            {/* Official Website / Documentation Button */}
+            {isValidWebUrl(agent.websiteUrl) &&
+             !isValidGithubUrl(agent.websiteUrl) &&
+             !isValidHfUrl(agent.websiteUrl) && (
+              <a
+                href={agent.websiteUrl!}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-2 px-4 py-2.5 bg-slate-950 border border-slate-800 hover:border-slate-700 text-slate-200 hover:text-white rounded-xl text-xs font-semibold transition-colors cursor-pointer"
+              >
+                <Globe className="w-4 h-4 text-cyan-400" />
+                <span>Official Website</span>
               </a>
             )}
           </div>

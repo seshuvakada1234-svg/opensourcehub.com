@@ -37,19 +37,47 @@ export interface SearchContextType {
 
 const SearchContext = createContext<SearchContextType | undefined>(undefined);
 
+export function getSearchParamsFromUrl() {
+  if (typeof window === 'undefined') {
+    return {
+      q: '',
+      type: 'all' as const,
+      category: 'all',
+      lang: 'All Languages',
+      license: 'All Licenses',
+      company: '',
+      os: false,
+      sort: 'relevance' as const
+    };
+  }
+  const params = new URLSearchParams(window.location.search);
+  return {
+    q: params.get('q') || '',
+    type: ((params.get('type') as any) || 'all') as 'all' | 'model' | 'agent' | 'project' | 'company',
+    category: params.get('category') || 'all',
+    lang: params.get('lang') || params.get('language') || 'All Languages',
+    license: params.get('license') || params.get('lic') || 'All Licenses',
+    company: params.get('company') || '',
+    os: params.get('os') === 'true',
+    sort: ((params.get('sort') as any) || 'relevance') as 'relevance' | 'trending' | 'stars' | 'downloads' | 'updated'
+  };
+}
+
 export const SearchProvider: React.FC<{ children: ReactNode; initialItems?: AnyItem[] }> = ({
   children,
   initialItems = []
 }) => {
-  const [query, setQueryState] = useState<string>('');
-  const [debouncedQuery, setDebouncedQuery] = useState<string>('');
-  const [typeFilter, setTypeFilter] = useState<'all' | 'model' | 'agent' | 'project' | 'company'>('all');
-  const [categoryFilter, setCategoryFilter] = useState<string>('all');
-  const [languageFilter, setLanguageFilter] = useState<string>('All Languages');
-  const [licenseFilter, setLicenseFilter] = useState<string>('All Licenses');
-  const [companyFilter, setCompanyFilter] = useState<string>('');
-  const [isOpenSourceOnly, setIsOpenSourceOnly] = useState<boolean>(false);
-  const [sortBy, setSortBy] = useState<'relevance' | 'trending' | 'stars' | 'downloads' | 'updated'>('relevance');
+  const urlParams = getSearchParamsFromUrl();
+
+  const [query, setQueryState] = useState<string>(urlParams.q);
+  const [debouncedQuery, setDebouncedQuery] = useState<string>(urlParams.q);
+  const [typeFilter, setTypeFilter] = useState<'all' | 'model' | 'agent' | 'project' | 'company'>(urlParams.type);
+  const [categoryFilter, setCategoryFilter] = useState<string>(urlParams.category);
+  const [languageFilter, setLanguageFilter] = useState<string>(urlParams.lang);
+  const [licenseFilter, setLicenseFilter] = useState<string>(urlParams.license);
+  const [companyFilter, setCompanyFilter] = useState<string>(urlParams.company);
+  const [isOpenSourceOnly, setIsOpenSourceOnly] = useState<boolean>(urlParams.os);
+  const [sortBy, setSortBy] = useState<'relevance' | 'trending' | 'stars' | 'downloads' | 'updated'>(urlParams.sort);
 
   const [items, setItems] = useState<AnyItem[]>(initialItems);
   const [allBaseItems, setAllBaseItems] = useState<AnyItem[]>(initialItems);
@@ -230,6 +258,51 @@ export const SearchProvider: React.FC<{ children: ReactNode; initialItems?: AnyI
     return () => clearTimeout(timer);
   }, [query]);
 
+  // Sync search state to URL parameters
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams();
+    if (query.trim()) params.set('q', query.trim());
+    if (typeFilter !== 'all') params.set('type', typeFilter);
+    if (categoryFilter !== 'all') params.set('category', categoryFilter);
+    if (languageFilter !== 'All Languages') params.set('lang', languageFilter);
+    if (licenseFilter !== 'All Licenses') params.set('license', licenseFilter);
+    if (companyFilter) params.set('company', companyFilter);
+    if (isOpenSourceOnly) params.set('os', 'true');
+    if (sortBy !== 'relevance') params.set('sort', sortBy);
+
+    const searchStr = params.toString();
+    const path = window.location.pathname;
+    const isSearchPath = path === '/search' || searchStr.length > 0;
+    const targetPath = isSearchPath ? '/search' : path;
+    const newUrl = searchStr ? `${targetPath}?${searchStr}` : targetPath;
+    const currentUrl = window.location.pathname + window.location.search;
+
+    if (currentUrl !== newUrl) {
+      window.history.replaceState(null, '', newUrl);
+    }
+  }, [query, typeFilter, categoryFilter, languageFilter, licenseFilter, companyFilter, isOpenSourceOnly, sortBy]);
+
+  // Listen for browser popstate (back/forward) events to sync search state
+  useEffect(() => {
+    const handlePopState = () => {
+      const parsed = getSearchParamsFromUrl();
+      setQueryState(parsed.q);
+      setDebouncedQuery(parsed.q);
+      setTypeFilter(parsed.type);
+      setCategoryFilter(parsed.category);
+      setLanguageFilter(parsed.lang);
+      setLicenseFilter(parsed.license);
+      setCompanyFilter(parsed.company);
+      setIsOpenSourceOnly(parsed.os);
+      setSortBy(parsed.sort);
+      executeSearch(parsed.q, true, 'SearchContext:PopState');
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [executeSearch]);
+
   // Trigger search when debouncedQuery changes or on initial mount ONCE
   useEffect(() => {
     if (isInitialMount.current) {
@@ -254,6 +327,9 @@ export const SearchProvider: React.FC<{ children: ReactNode; initialItems?: AnyI
     setCompanyFilter('');
     setIsOpenSourceOnly(false);
     setSortBy('relevance');
+    if (typeof window !== 'undefined') {
+      window.history.pushState(null, '', '/search');
+    }
     executeSearch('', true, 'SearchContext:ResetFilters');
   }, [executeSearch]);
 

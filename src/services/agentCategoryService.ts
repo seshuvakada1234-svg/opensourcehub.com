@@ -30,7 +30,9 @@ export interface LiveAgentItem {
   company: string;
   companyId: string;
   framework: string;
-  repoUrl: string;
+  repoUrl?: string;
+  hfUrl?: string;
+  websiteUrl?: string;
   type: 'agent';
   tags: string[];
 }
@@ -494,7 +496,9 @@ class AgentCategoryService {
           company: author,
           companyId: author.toLowerCase(),
           framework: model.library_name || 'Transformers',
-          repoUrl: hfUrl,
+          repoUrl: undefined,
+          hfUrl: hfUrl,
+          websiteUrl: hfUrl,
           type: 'agent',
           tags: model.tags || []
         });

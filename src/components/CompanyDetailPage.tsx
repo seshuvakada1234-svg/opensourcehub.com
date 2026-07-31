@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { CompanyItem, ModelItem, AgentItem, ProjectItem, AnyItem } from '../types';
-import { formatNumber } from '../lib/utils';
-import { Building2, ArrowLeft, ExternalLink, Cpu, Bot, FolderGit2, Star, CheckCircle2 } from 'lucide-react';
+import { formatNumber, isValidGithubUrl, isValidWebUrl } from '../lib/utils';
+import { Building2, ArrowLeft, ExternalLink, Cpu, Bot, FolderGit2, Star, CheckCircle2, Globe } from 'lucide-react';
 
 interface CompanyDetailProps {
   company: CompanyItem;
@@ -62,25 +62,26 @@ export const CompanyDetailPage: React.FC<CompanyDetailProps> = ({
           </div>
 
           <div className="flex items-center gap-3">
-            {company.githubUrl && (
+            {isValidGithubUrl(company.githubUrl) && (
               <a
                 href={company.githubUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-1.5 px-4 py-2 bg-slate-950 border border-slate-800 hover:border-slate-700 rounded-xl text-xs font-semibold text-slate-200"
+                className="flex items-center gap-1.5 px-4 py-2 bg-slate-950 border border-slate-800 hover:border-slate-700 rounded-xl text-xs font-semibold text-slate-200 cursor-pointer"
               >
                 <ExternalLink className="w-4 h-4 text-indigo-400" />
                 <span>GitHub Org</span>
               </a>
             )}
 
-            {company.websiteUrl && (
+            {isValidWebUrl(company.websiteUrl) && !isValidGithubUrl(company.websiteUrl) && (
               <a
                 href={company.websiteUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold"
+                className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold cursor-pointer"
               >
+                <Globe className="w-4 h-4" />
                 <span>Website</span>
               </a>
             )}

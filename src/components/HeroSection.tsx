@@ -1,19 +1,41 @@
 import React from 'react';
 import { Search, Sparkles, TrendingUp, Cpu, Bot, FolderGit2, ArrowRight } from 'lucide-react';
+import { useSearch } from '../context/SearchContext';
 
 interface HeroSectionProps {
-  searchQuery: string;
-  onSearchChange: (q: string) => void;
   onSelectTab: (tab: string, param?: string) => void;
   trendingTags: string[];
 }
 
 export const HeroSection: React.FC<HeroSectionProps> = ({
-  searchQuery,
-  onSearchChange,
   onSelectTab,
   trendingTags
 }) => {
+  const searchCtx = useSearch();
+
+  const handleSearchSubmit = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    searchCtx.executeSearch(searchCtx.query, true, 'HeroSection:SubmitSearch');
+    const params = new URLSearchParams();
+    if (searchCtx.query.trim()) params.set('q', searchCtx.query.trim());
+    const searchStr = params.toString();
+    const newUrl = searchStr ? `/search?${searchStr}` : '/search';
+    if (typeof window !== 'undefined') {
+      window.history.pushState(null, '', newUrl);
+    }
+    onSelectTab('search');
+  };
+
+  const handleTagClick = (tag: string) => {
+    searchCtx.setQuery(tag);
+    searchCtx.executeSearch(tag, true, 'HeroSection:ClickTag');
+    const params = new URLSearchParams();
+    params.set('q', tag);
+    if (typeof window !== 'undefined') {
+      window.history.pushState(null, '', `/search?${params.toString()}`);
+    }
+    onSelectTab('search');
+  };
   return (
     <section className="relative overflow-hidden pt-8 pb-12 sm:pt-14 sm:pb-16 px-4 sm:px-6 lg:px-8 border-b border-slate-800/60 bg-gradient-to-b from-slate-950 via-slate-900/80 to-slate-950">
       {/* Background mesh glows */}
@@ -50,10 +72,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 <input
                   id="hero-search-input"
                   type="text"
-                  value={searchQuery}
-                  onChange={(e) => onSearchChange(e.target.value)}
+                  value={searchCtx.query}
+                  onChange={(e) => searchCtx.setQuery(e.target.value)}
                   onKeyDown={(e) => {
-                    if (e.key === 'Enter') onSelectTab('search');
+                    if (e.key === 'Enter') handleSearchSubmit();
                   }}
                   placeholder="Search AI Models, Agents, Projects... (DeepSeek, OpenHands, Lovable)"
                   className="w-full px-3 py-3 bg-transparent text-white placeholder-slate-500 focus:outline-none text-sm sm:text-base min-h-[48px]"
@@ -62,7 +84,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
               <button
                 id="hero-search-button"
-                onClick={() => onSelectTab('search')}
+                onClick={() => handleSearchSubmit()}
                 className="flex items-center justify-center gap-2 px-6 py-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl font-semibold text-sm transition-all cursor-pointer shrink-0 shadow-md shadow-indigo-600/30 min-h-[48px] w-full sm:w-auto"
               >
                 <span>Search</span>
@@ -82,10 +104,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 <button
                   key={tag}
                   id={`hero-tag-${tag.toLowerCase().replace(/[^a-z0-9]/g, '-')}`}
-                  onClick={() => {
-                    onSearchChange(tag);
-                    onSelectTab('search');
-                  }}
+                  onClick={() => handleTagClick(tag)}
                   className="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 text-slate-300 hover:text-white hover:border-indigo-500/50 hover:bg-indigo-950/40 transition-colors cursor-pointer text-xs font-medium whitespace-nowrap min-h-[38px]"
                 >
                   {tag}

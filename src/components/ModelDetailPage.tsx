@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { ModelItem } from '../types';
-import { formatNumber, formatDate } from '../lib/utils';
+import { formatNumber, formatDate, isValidGithubUrl, isValidHfUrl, isValidWebUrl } from '../lib/utils';
 import {
   Cpu,
   Download,
@@ -20,7 +20,9 @@ import {
   ArrowLeft,
   Share2,
   CheckCircle2,
-  AlertCircle
+  AlertCircle,
+  FolderGit2,
+  Globe
 } from 'lucide-react';
 import { apiClient } from '../services/apiClient';
 
@@ -148,6 +150,20 @@ export const ModelDetailPage: React.FC<ModelDetailProps> = ({
                 >
                   {model.isOpenSource ? 'Open Source' : 'Closed Source'}
                 </span>
+
+                {/* Source Badges */}
+                {isValidHfUrl(model.hfUrl || (model as any).huggingFaceUrl) && (
+                  <span className="px-3 py-1 text-xs font-bold rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/30 flex items-center gap-1">
+                    <span>🤗 Hugging Face Model</span>
+                  </span>
+                )}
+
+                {isValidGithubUrl(model.repoUrl) && (
+                  <span className="px-3 py-1 text-xs font-bold rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
+                    <FolderGit2 className="w-3.5 h-3.5" />
+                    <span>GitHub Repository</span>
+                  </span>
+                )}
               </div>
 
               <p className="text-sm text-indigo-300 font-medium">
@@ -171,7 +187,7 @@ export const ModelDetailPage: React.FC<ModelDetailProps> = ({
             <button
               id={`btn-bookmark-${model.id}`}
               onClick={() => onBookmark(model.id)}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
                 isBookmarked
                   ? 'bg-indigo-600/30 text-indigo-300 border-indigo-500'
                   : 'bg-slate-950 border-slate-800 text-slate-300 hover:text-white'
@@ -181,27 +197,44 @@ export const ModelDetailPage: React.FC<ModelDetailProps> = ({
               <span>{isBookmarked ? 'Bookmarked' : 'Save Favorite'}</span>
             </button>
 
-            {model.repoUrl && (
+            {/* Hugging Face Model Button */}
+            {isValidHfUrl(model.hfUrl || (model as any).huggingFaceUrl) && (
               <a
-                href={model.repoUrl}
+                href={(model.hfUrl || (model as any).huggingFaceUrl)!}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-2 px-4 py-2 bg-slate-950 border border-slate-800 hover:border-slate-700 rounded-xl text-xs font-semibold text-slate-200 hover:text-white transition-colors"
+                className="flex items-center gap-2 px-4 py-2.5 bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 text-amber-300 rounded-xl text-xs font-semibold transition-colors shadow-md cursor-pointer"
               >
-                <ExternalLink className="w-4 h-4 text-indigo-400" />
-                <span>GitHub Repo</span>
+                <Cpu className="w-4 h-4 text-amber-400" />
+                <span>🤗 Hugging Face Model</span>
               </a>
             )}
 
-            {model.hfUrl && (
+            {/* GitHub Repository Button */}
+            {isValidGithubUrl(model.repoUrl) && (
               <a
-                href={model.hfUrl}
+                href={model.repoUrl!}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold transition-colors shadow-md shadow-indigo-600/20"
+                className="flex items-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold transition-colors shadow-md shadow-emerald-600/20 cursor-pointer"
               >
-                <Download className="w-4 h-4" />
-                <span>Hugging Face</span>
+                <ExternalLink className="w-4 h-4" />
+                <span>GitHub Repository</span>
+              </a>
+            )}
+
+            {/* Official Website / Documentation Button */}
+            {isValidWebUrl(model.websiteUrl) &&
+             !isValidGithubUrl(model.websiteUrl) &&
+             !isValidHfUrl(model.websiteUrl) && (
+              <a
+                href={model.websiteUrl!}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-2 px-4 py-2.5 bg-slate-950 border border-slate-800 hover:border-slate-700 text-slate-200 hover:text-white rounded-xl text-xs font-semibold transition-colors cursor-pointer"
+              >
+                <Globe className="w-4 h-4 text-indigo-400" />
+                <span>Official Website</span>
               </a>
             )}
           </div>

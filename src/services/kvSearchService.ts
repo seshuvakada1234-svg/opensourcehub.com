@@ -2,6 +2,7 @@ import { githubService } from './github.service';
 import { huggingFaceService } from './huggingface.service';
 import { AnyItem, ModelItem, AgentItem, ProjectItem } from '../types';
 import { classifyItem } from './classifier';
+import { isValidGithubUrl, isValidHfUrl, isValidWebUrl } from '../lib/utils';
 
 export interface KVCacheEntry {
   query: string;
@@ -69,6 +70,126 @@ export class KVSearchService {
       ? (envWorkerUrl.trim().endsWith('/search') ? envWorkerUrl.trim() : `${envWorkerUrl.trim().replace(/\/+$/, '')}/search`)
       : DEFAULT_WORKER_URL;
 
+// Helper function to rank search items based on priorities and keyword boosts
+function rankSearchItems(items: AnyItem[], rawQuery: string): AnyItem[] {
+  const normQ = rawQuery.trim().toLowerCase();
+  const queryWords = normQ.split(/[\s\-_]+/).filter(Boolean);
+  const isTextToVideoQuery = normQ.includes('text to video') ||
+                             normQ.includes('text-to-video') ||
+                             normQ.includes('t2v') ||
+                             (normQ.includes('text') && normQ.includes('video'));
+
+  const calculateScore = (item: AnyItem): number => {
+    let score = 0;
+    const nameLower = item.name.toLowerCase();
+    const slugLower = item.slug.toLowerCase();
+    const idLower = item.id.toLowerCase();
+    const companyLower = ('company' in item ? item.company : '').toLowerCase();
+    const descLower = (item.description || '').toLowerCase();
+    const tagsLower = (item.tags || []).map(t => t.toLowerCase());
+
+    // 1. Text to Video boosted target models check
+    if (isTextToVideoQuery) {
+      const isLTX = nameLower.includes('ltx') || slugLower.includes('ltx') || idLower.includes('ltx');
+      const isCogVideo = nameLower.includes('cogvideo') || slugLower.includes('cogvideo') || idLower.includes('cogvideo');
+      const isWan = nameLower.includes('wan') || slugLower.includes('wan') || idLower.includes('wan');
+      const isHunyuan = nameLower.includes('hunyuan') || slugLower.includes('hunyuan') || idLower.includes('hunyuan');
+      const isOpenSora = nameLower.includes('open-sora') || nameLower.includes('opensora') || slugLower.includes('sora');
+      const isSVD = nameLower.includes('stable-video') || slugLower.includes('svd') || descLower.includes('stable video diffusion');
+      const isAnimateDiff = nameLower.includes('animatediff') || slugLower.includes('animatediff');
+      const isMochi = nameLower.includes('mochi') || slugLower.includes('mochi');
+      const isVideoCrafter = nameLower.includes('videocrafter') || slugLower.includes('videocrafter');
+      const isGenL = nameLower.includes('gen-l-video') || slugLower.includes('gen-l-video') || nameLower.includes('genlvideo');
+
+      if (isLTX) score += 2000000;
+      else if (isCogVideo) score += 1800000;
+      else if (isWan) score += 1700000;
+      else if (isHunyuan) score += 1600000;
+      else if (isOpenSora) score += 1500000;
+      else if (isSVD) score += 1400000;
+      else if (isAnimateDiff) score += 1300000;
+      else if (isMochi) score += 1200000;
+      else if (isVideoCrafter) score += 1100000;
+      else if (isGenL) score += 1000000;
+    }
+
+    // 2. Exact title match
+    if (nameLower === normQ || slugLower === normQ || idLower === normQ || idLower.endsWith('/' + normQ)) {
+      score += 500000;
+    } else if (nameLower.startsWith(normQ)) {
+      score += 250000;
+    } else if (nameLower.includes(normQ)) {
+      score += 100000;
+    }
+
+    // 3. Official Hugging Face model & Official GitHub repo
+    const source = (item as any).source || 'github';
+    const officialOrgs = [
+      'lightricks', 'thudm', 'wan-ai', 'tencent', 'pku-yuangroup', 'hpcaitech',
+      'stabilityai', 'guoyww', 'genmo', 'tencentarc', 'meta-llama', 'google',
+      'deepseek-ai', 'mistralai', 'qwen', 'microsoft', 'openai', 'facebook',
+      'apple', 'nvidia', 'cloudflare', 'bytedance', 'alibaba', 'structuref'
+    ];
+    const isOfficialOrg = officialOrgs.includes(companyLower);
+
+    if (source === 'huggingface') {
+      score += 300000; // Official Hugging Face model priority
+      if (isOfficialOrg) score += 100000;
+    } else if (source === 'github') {
+      if (isOfficialOrg) score += 200000; // Official GitHub repo priority
+      else score += 50000;
+    }
+
+    // 4. Exact tags
+    if (tagsLower.some(t => t === normQ || t === normQ.replace(/\s+/g, '-'))) {
+      score += 100000;
+    } else if (tagsLower.some(t => queryWords.some(w => t.includes(w)))) {
+      score += 25000;
+    }
+
+    // 5. Exact description match
+    if (descLower.includes(normQ)) {
+      score += 50000;
+    }
+
+    // 6. Download count (Hugging Face)
+    const downloads = 'downloads' in item ? (item.downloads || 0) : 0;
+    if (downloads > 0) {
+      score += Math.min(40000, Math.log10(downloads + 1) * 6000);
+    }
+
+    // 7. Likes (Hugging Face)
+    const likes = 'likes' in item ? (item.likes || 0) : 0;
+    if (likes > 0) {
+      score += Math.min(30000, likes * 10);
+    }
+
+    // 8. GitHub stars
+    const stars = 'stars' in item ? (item.stars || 0) : 0;
+    if (stars > 0) {
+      score += Math.min(30000, stars * 1);
+    }
+
+    // 9. Recently updated
+    const itemUpdatedAt = 'updatedAt' in item ? item.updatedAt : undefined;
+    if (itemUpdatedAt) {
+      const updatedTime = new Date(itemUpdatedAt).getTime();
+      if (!isNaN(updatedTime)) {
+        const daysOld = (Date.now() - updatedTime) / (1000 * 60 * 60 * 24);
+        if (daysOld < 30) {
+          score += Math.max(0, 10000 - daysOld * 300);
+        }
+      }
+    }
+
+    return score;
+  };
+
+  const scored = items.map(item => ({ item, score: calculateScore(item) }));
+  scored.sort((a, b) => b.score - a.score);
+  return scored.map(s => s.item);
+}
+
     try {
       const workerUrl = `${WORKER_ENDPOINT}?q=${encodeURIComponent(query)}`;
       console.log(`[kvSearchService] Fetching Cloudflare Worker: ${workerUrl} (Req ID: ${options?.requestId || 'N/A'})`);
@@ -80,7 +201,7 @@ export class KVSearchService {
           console.log(`[Cloudflare Worker Backend Response] Query: "${query}" | Status: ${workerRes.status} | Count: ${data.count} | Cached: ${data.cached}`);
           
           if (data.success && Array.isArray(data.results)) {
-            const mappedItems: AnyItem[] = data.results.map((r: any) => {
+            let mappedItems: AnyItem[] = data.results.map((r: any) => {
               const category = classifyItem(r.name, r.description || '', r.topics, r.topics);
               const owner = r.owner || 'OpenSource';
               if (r.type === 'huggingface' || category === 'AI Models') {
@@ -110,10 +231,10 @@ export class KVSearchService {
                   supportsVLLM: r.topics?.includes('vllm') || false,
                   supportsTransformers: true,
                   benchmarks: {},
-                  installation: { python: `git clone ${r.githubUrl || r.homepage}` },
-                  repoUrl: r.githubUrl || undefined,
-                  hfUrl: r.huggingfaceUrl || undefined,
-                  websiteUrl: r.homepage || r.githubUrl || r.huggingfaceUrl,
+                  installation: { python: r.type === 'huggingface' ? `pip install transformers\nfrom transformers import AutoModel\nmodel = AutoModel.from_pretrained("${r.name}")` : `git clone ${r.githubUrl || r.homepage}` },
+                  repoUrl: isValidGithubUrl(r.githubUrl) ? r.githubUrl : undefined,
+                  hfUrl: isValidHfUrl(r.huggingfaceUrl) ? r.huggingfaceUrl : (r.type === 'huggingface' ? `https://huggingface.co/${r.name}` : undefined),
+                  websiteUrl: isValidWebUrl(r.homepage) && !isValidGithubUrl(r.homepage) && !isValidHfUrl(r.homepage) ? r.homepage : undefined,
                   reviews: [],
                   comments: [],
                   tags: r.topics || [category, owner],
@@ -184,6 +305,17 @@ export class KVSearchService {
             const githubCount = mappedItems.filter((i) => (i as any).source === 'github').length;
             const hfCount = mappedItems.filter((i) => (i as any).source === 'huggingface').length;
 
+            console.log(`[Search Pipeline] GitHub Results Count: ${githubCount}`);
+            console.log(`[Search Pipeline] Hugging Face Results Count: ${hfCount}`);
+            console.log(`[Search Pipeline] Merged Results Count: ${mappedItems.length}`);
+
+            mappedItems = rankSearchItems(mappedItems, query).map((item, idx) => ({
+              ...item,
+              rank: idx + 1
+            }));
+
+            console.log(`[Search Pipeline] Final Ranked Results Count: ${mappedItems.length}`);
+
             // Cache in local memory
             this.kvStore.set(cacheKey, {
               query,
@@ -239,15 +371,21 @@ export class KVSearchService {
       };
     }
 
-    console.log(`[Cloudflare KV Cache MISS] Key: "${cacheKey}". Fetching GitHub & Hugging Face live APIs...`);
+    console.log(`[Cloudflare KV Cache MISS] Key: "${cacheKey}". Fetching GitHub & Hugging Face live APIs in parallel...`);
 
     const rawQuery = cacheKey.replace(/^search:/, '') || 'ai';
 
-    // 2. Fetch live data from GitHub & Hugging Face
-    const [ghRepos, hfModels] = await Promise.all([
-      githubService.searchRepositories(rawQuery, 80).catch(() => []),
-      huggingFaceService.searchModels(rawQuery, 80).catch(() => [])
+    // 2. Fetch live data from GitHub & Hugging Face in parallel with Promise.allSettled
+    const [ghResult, hfResult] = await Promise.allSettled([
+      githubService.searchRepositories(rawQuery, 80),
+      huggingFaceService.searchModels(rawQuery, 80)
     ]);
+
+    const ghRepos = ghResult.status === 'fulfilled' ? ghResult.value : [];
+    const hfModels = hfResult.status === 'fulfilled' ? hfResult.value : [];
+
+    console.log(`[Search Pipeline] GitHub Results Count: ${ghRepos.length}`);
+    console.log(`[Search Pipeline] Hugging Face Results Count: ${hfModels.length}`);
 
     const isRateLimited = (ghRepos.length === 0 && hfModels.length === 0);
 
@@ -386,7 +524,8 @@ export class KVSearchService {
         supportsTransformers: true,
         benchmarks: {},
         installation: { python: `pip install transformers\nfrom transformers import AutoModel\nmodel = AutoModel.from_pretrained("${model.id}")` },
-        repoUrl: `https://huggingface.co/${model.id}`,
+        repoUrl: undefined,
+        hfUrl: `https://huggingface.co/${model.id}`,
         websiteUrl: `https://huggingface.co/${model.id}`,
         reviews: [],
         comments: [],
@@ -396,64 +535,40 @@ export class KVSearchService {
       return item;
     });
 
-    // 3. Merge & Deduplicate
+    // 3. Merge & Deduplicate by source + repository/model name
     const mergedMap = new Map<string, AnyItem>();
     [...ghItems, ...hfItems].forEach((item) => {
-      const key = `${item.name.toLowerCase()}-${('company' in item ? item.company : '').toLowerCase()}`;
+      const source = (item as any).source || 'unknown';
+      const nameKey = item.name.trim().toLowerCase();
+      const companyKey = ('company' in item ? item.company : '').trim().toLowerCase();
+      const key = `${source}:${nameKey}:${companyKey}`;
       if (!mergedMap.has(key)) {
         mergedMap.set(key, item);
       }
     });
 
-    let merged = Array.from(mergedMap.values());
+    const merged = Array.from(mergedMap.values());
+    console.log(`[Search Pipeline] Merged Results Count: ${merged.length}`);
 
-    // 4. Sort by Ranking Specification:
-    // 1. GitHub Stars (Highest -> Lowest)
-    // 2. Repository Quality (description presence + license)
-    // 3. Recent Activity (updatedAt timestamp)
-    // 4. Hugging Face Downloads (Models only)
-    merged.sort((a, b) => {
-      const starsA = 'stars' in a ? (a.stars || 0) : ('likes' in a ? (a.likes || 0) : 0);
-      const starsB = 'stars' in b ? (b.stars || 0) : ('likes' in b ? (b.likes || 0) : 0);
+    // 4. Sort by Ranking Specification
+    let ranked = rankSearchItems(merged, rawQuery);
 
-      if (starsB !== starsA) {
-        return starsB - starsA;
-      }
+    // Keep Top 100
+    ranked = ranked.slice(0, 100);
 
-      // Quality score check
-      const qualA = (a.description && a.description.length > 20 ? 2 : 0) + ('license' in a && a.license ? 1 : 0);
-      const qualB = (b.description && b.description.length > 20 ? 2 : 0) + ('license' in b && b.license ? 1 : 0);
-      if (qualB !== qualA) {
-        return qualB - qualA;
-      }
-
-      // Recent Activity
-      const timeA = 'updatedAt' in a ? new Date(a.updatedAt).getTime() : 0;
-      const timeB = 'updatedAt' in b ? new Date(b.updatedAt).getTime() : 0;
-      if (timeB !== timeA) {
-        return timeB - timeA;
-      }
-
-      // Downloads
-      const dlA = 'downloads' in a ? (a.downloads || 0) : 0;
-      const dlB = 'downloads' in b ? (b.downloads || 0) : 0;
-      return dlB - dlA;
-    });
-
-    // 5. Keep Top 100
-    merged = merged.slice(0, 100);
-
-    // 6. Assign Rank 1 to 100
-    merged = merged.map((item, idx) => ({
+    // Assign Rank 1 to N
+    ranked = ranked.map((item, idx) => ({
       ...item,
       rank: idx + 1
     }));
 
-    // 7. Store in KV Cache with 24-hour TTL
-    if (merged.length > 0) {
+    console.log(`[Search Pipeline] Final Ranked Results Count: ${ranked.length}`);
+
+    // 5. Store in KV Cache with 24-hour TTL
+    if (ranked.length > 0) {
       this.kvStore.set(cacheKey, {
         query,
-        items: merged,
+        items: ranked,
         githubCount: ghItems.length,
         huggingFaceCount: hfItems.length,
         timestamp: now,
@@ -462,13 +577,13 @@ export class KVSearchService {
     }
 
     return {
-      items: merged,
-      total: merged.length,
+      items: ranked,
+      total: ranked.length,
       githubCount: ghItems.length,
       huggingFaceCount: hfItems.length,
       fromCache: false,
       isRateLimited,
-      error: merged.length === 0 && isRateLimited ? (lastError || 'Rate limit reached on GitHub & Hugging Face APIs. Please try again in a few minutes.') : undefined
+      error: ranked.length === 0 && isRateLimited ? (lastError || 'Rate limit reached on GitHub & Hugging Face APIs. Please try again in a few minutes.') : undefined
     };
   }
 }

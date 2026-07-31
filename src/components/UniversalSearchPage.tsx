@@ -141,49 +141,45 @@ const VOICE_CATEGORIES: {
 ];
 
 export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
-  initialQuery = '',
-  initialType = 'all',
-  initialCompany = '',
   items: propsItems,
   onSelectItem,
   apiError: propsApiError = null,
   errorType: propsErrorType = null,
   onRetrySearch: propsOnRetrySearch
 }) => {
-  // Access centralized SearchContext if wrapped
-  let searchCtx: ReturnType<typeof useSearch> | null = null;
-  try {
-    searchCtx = useSearch();
-  } catch {
-    searchCtx = null;
-  }
+  const searchCtx = useSearch();
 
-  const query = searchCtx ? searchCtx.query : initialQuery;
-  const setQuery = searchCtx ? searchCtx.setQuery : () => {};
-  const contextItems = searchCtx ? searchCtx.items : [];
-  const isLoading = searchCtx ? searchCtx.isLoading : false;
-  const isSearching = searchCtx ? searchCtx.isSearching : false;
-  const apiError = searchCtx ? searchCtx.apiError : propsApiError;
-  const errorType = searchCtx ? searchCtx.errorType : propsErrorType;
-  const retrySearch = searchCtx ? searchCtx.retrySearch : propsOnRetrySearch;
+  const query = searchCtx.query;
+  const setQuery = searchCtx.setQuery;
+  const typeFilter = searchCtx.typeFilter;
+  const setTypeFilter = searchCtx.setTypeFilter;
+  const categoryFilter = searchCtx.categoryFilter;
+  const setCategoryFilter = searchCtx.setCategoryFilter;
+  const languageFilter = searchCtx.languageFilter;
+  const setLanguageFilter = searchCtx.setLanguageFilter;
+  const licenseFilter = searchCtx.licenseFilter;
+  const setLicenseFilter = searchCtx.setLicenseFilter;
+  const companyFilter = searchCtx.companyFilter;
+  const setCompanyFilter = searchCtx.setCompanyFilter;
+  const isOpenSourceOnly = searchCtx.isOpenSourceOnly;
+  const setIsOpenSourceOnly = searchCtx.setIsOpenSourceOnly;
+  const sortBy = searchCtx.sortBy;
+  const setSortBy = searchCtx.setSortBy;
+
+  const contextItems = searchCtx.items;
+  const isLoading = searchCtx.isLoading;
+  const isSearching = searchCtx.isSearching;
+  const apiError = searchCtx.apiError || propsApiError;
+  const errorType = searchCtx.errorType || propsErrorType;
+  const retrySearch = searchCtx.retrySearch || propsOnRetrySearch;
 
   // Effective items pool (prefer non-empty context items, or fallback to propsItems)
   const sourceItems = useMemo(() => {
-    if (searchCtx && contextItems.length > 0) return contextItems;
+    if (contextItems.length > 0) return contextItems;
     if (propsItems && propsItems.length > 0) return propsItems;
     return contextItems;
-  }, [searchCtx, contextItems, propsItems]);
+  }, [contextItems, propsItems]);
 
-  const [qLocal, setQLocal] = useState(query);
-  const [typeFilter, setTypeFilter] = useState<'all' | 'model' | 'agent' | 'project' | 'company'>(
-    (initialType as any) || 'all'
-  );
-  const [categoryFilter, setCategoryFilter] = useState<string>('all');
-  const [languageFilter, setLanguageFilter] = useState<string>('All Languages');
-  const [licenseFilter, setLicenseFilter] = useState<string>('All Licenses');
-  const [companyFilter, setCompanyFilter] = useState<string>(initialCompany);
-  const [isOpenSourceOnly, setIsOpenSourceOnly] = useState<boolean>(false);
-  const [sortBy, setSortBy] = useState<'relevance' | 'trending' | 'stars' | 'downloads' | 'updated'>('relevance');
   const [forceGroupedView, setForceGroupedView] = useState<boolean>(false);
 
   // Pagination state (20 results per page)
@@ -192,34 +188,11 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
   const [paginationMode, setPaginationMode] = useState<'paged' | 'infinite'>('paged');
   const [visibleCount, setVisibleCount] = useState<number>(ITEMS_PER_PAGE);
 
-  useEffect(() => {
-    setQLocal(query);
-  }, [query]);
-
-  const handleInputChange = (val: string) => {
-    setQLocal(val);
-    if (searchCtx) {
-      searchCtx.setQuery(val);
-    }
-  };
-
-  useEffect(() => {
-    if (initialType) setTypeFilter(initialType as any);
-    setCurrentPage(1);
-    setVisibleCount(ITEMS_PER_PAGE);
-  }, [initialType]);
-
-  useEffect(() => {
-    if (initialCompany) setCompanyFilter(initialCompany);
-    setCurrentPage(1);
-    setVisibleCount(ITEMS_PER_PAGE);
-  }, [initialCompany]);
-
   // Reset page when any filter changes
   useEffect(() => {
     setCurrentPage(1);
     setVisibleCount(ITEMS_PER_PAGE);
-  }, [qLocal, typeFilter, categoryFilter, languageFilter, licenseFilter, companyFilter, isOpenSourceOnly, sortBy]);
+  }, [query, typeFilter, categoryFilter, languageFilter, licenseFilter, companyFilter, isOpenSourceOnly, sortBy]);
 
   // Extract unique categories from items
   const categories = useMemo(() => {
@@ -234,8 +207,8 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
 
   // Parse and expand search query
   const expandedQuery = useMemo(() => {
-    return qLocal.trim() ? parseAndExpandQuery(qLocal) : null;
-  }, [qLocal]);
+    return query.trim() ? parseAndExpandQuery(query) : null;
+  }, [query]);
 
   const isVoiceSearch = expandedQuery?.isVoiceQuery || false;
 
@@ -631,11 +604,11 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
             <input
               id="explorer-search-input"
               type="text"
-              value={qLocal}
-              onChange={(e) => handleInputChange(e.target.value)}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === 'Enter' && searchCtx) {
-                  searchCtx.executeSearch(qLocal, true, 'UniversalSearchPage:PressEnter');
+                if (e.key === 'Enter') {
+                  searchCtx.executeSearch(query, true, 'UniversalSearchPage:PressEnter');
                 }
               }}
               placeholder="Search GitHub repositories & Hugging Face models (e.g. AI voice agent, trading agent, RAG, MCP)..."
@@ -648,9 +621,9 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
                   <span className="hidden sm:inline font-mono">Searching...</span>
                 </div>
               )}
-              {qLocal && (
+              {query && (
                 <button
-                  onClick={() => handleInputChange('')}
+                  onClick={() => setQuery('')}
                   className="text-xs text-slate-500 hover:text-white bg-slate-800 px-2 py-1 rounded"
                 >
                   Clear
@@ -702,12 +675,15 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
             Suggested:
           </span>
           {PRESET_SEARCH_TOPICS.map((topic) => {
-            const isActive = qLocal.toLowerCase().trim() === topic.toLowerCase();
+            const isActive = query.toLowerCase().trim() === topic.toLowerCase();
             return (
               <button
                 key={topic}
                 id={`preset-topic-${topic.toLowerCase().replace(/[^a-z0-9]/g, '-')}`}
-                onClick={() => handleInputChange(topic)}
+                onClick={() => {
+                  setQuery(topic);
+                  searchCtx.executeSearch(topic, true, 'UniversalSearchPage:PresetTopic');
+                }}
                 className={`px-3 py-1.5 rounded-xl transition-all duration-200 cursor-pointer whitespace-nowrap min-h-[36px] border ${
                   isActive
                     ? 'bg-indigo-600 text-white font-semibold border-indigo-500 shadow-sm'
@@ -945,7 +921,7 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
           <Loader2 className="w-10 h-10 text-indigo-400 animate-spin mx-auto" />
           <h3 className="text-lg font-bold text-slate-200">Searching GitHub & Hugging Face...</h3>
           <p className="text-xs text-slate-400 max-w-md mx-auto">
-            Fetching live repositories, models, and cache data for "{qLocal || 'search query'}".
+            Fetching live repositories, models, and cache data for "{query || 'search query'}".
           </p>
         </div>
       ) : filteredAndSortedItems.length === 0 ? (
@@ -972,15 +948,7 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
                   </button>
                 )}
                 <button
-                  onClick={() => {
-                    handleInputChange('');
-                    setTypeFilter('all');
-                    setCategoryFilter('all');
-                    setLanguageFilter('All Languages');
-                    setLicenseFilter('All Licenses');
-                    setCompanyFilter('');
-                    setIsOpenSourceOnly(false);
-                  }}
+                  onClick={() => searchCtx.resetFilters()}
                   className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold min-h-[44px]"
                 >
                   Reset All Filters
@@ -995,15 +963,7 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
                 Try broadening your search query or clearing category, language, and license filters.
               </p>
               <button
-                onClick={() => {
-                  handleInputChange('');
-                  setTypeFilter('all');
-                  setCategoryFilter('all');
-                  setLanguageFilter('All Languages');
-                  setLicenseFilter('All Licenses');
-                  setCompanyFilter('');
-                  setIsOpenSourceOnly(false);
-                }}
+                onClick={() => searchCtx.resetFilters()}
                 className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold min-h-[44px]"
               >
                 Reset All Filters
