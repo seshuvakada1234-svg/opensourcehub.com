@@ -42,6 +42,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
+  const isHomepage = currentTab === 'home';
+
   const handleNavClick = (tab: string, param?: string) => {
     onSelectTab(tab, param);
     setIsMobileMenuOpen(false);
@@ -65,10 +67,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             <div className="flex items-center gap-1.5 sm:gap-2">
               <span className="font-bold text-base sm:text-lg tracking-tight text-white group-hover:text-indigo-300 transition-colors">
                 OpenSource<span className="text-indigo-400">Hub</span>
-              </span>
-              <span className="inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[10px] sm:text-[11px] font-medium">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span className="hidden sm:inline">Live Data</span>
               </span>
             </div>
           </div>
@@ -159,106 +157,6 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Right Actions */}
         <div className="flex items-center gap-2">
-          {/* Sync status button */}
-          <button
-            id="nav-sync-button"
-            onClick={onTriggerSync}
-            disabled={isSyncing}
-            title="Trigger 24-hour database sync from GitHub & HuggingFace APIs"
-            className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-700 transition-colors cursor-pointer min-h-[44px]"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 text-indigo-400 ${isSyncing ? 'animate-spin' : ''}`} />
-            <span>{isSyncing ? 'Syncing...' : '24h Sync'}</span>
-          </button>
-
-          {/* Submit button */}
-          <button
-            id="nav-submit-button"
-            onClick={onOpenSubmitModal}
-            className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-600/20 hover:from-indigo-500 hover:to-violet-500 transition-all cursor-pointer min-h-[44px]"
-          >
-            <PlusCircle className="w-4 h-4" />
-            <span>Submit</span>
-          </button>
-
-          {/* User profile / login button */}
-          {user ? (
-            <div className="relative">
-              <button
-                id="nav-user-profile-button"
-                onClick={() => setShowUserMenu(!showUserMenu)}
-                className="flex items-center justify-center p-1 rounded-full border border-slate-700 hover:border-indigo-500 transition-colors cursor-pointer min-w-[44px] min-h-[44px]"
-              >
-                <img
-                  src={user.avatar}
-                  alt={user.name}
-                  className="w-8 h-8 rounded-full bg-slate-800"
-                  loading="lazy"
-                />
-              </button>
-
-              {showUserMenu && (
-                <div className="absolute right-0 mt-2 w-56 rounded-xl bg-slate-900 border border-slate-800 shadow-2xl p-2 z-50 text-sm text-slate-200">
-                  <div className="px-3 py-2 border-b border-slate-800">
-                    <p className="font-semibold text-white">{user.name}</p>
-                    <p className="text-xs text-slate-400 truncate">{user.email}</p>
-
-                    <span className="inline-block mt-1 px-2 py-0.5 text-[10px] font-semibold rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
-                      {user.role.toUpperCase()}
-                    </span>
-                  </div>
-
-                  <button
-                    id="nav-user-menu-favorites"
-                    onClick={() => {
-                      setShowUserMenu(false);
-                      handleNavClick('favorites');
-                    }}
-                    className="w-full text-left flex items-center gap-2 px-3 py-2.5 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer min-h-[44px]"
-                  >
-                    <Bookmark className="w-4 h-4 text-indigo-400" />
-                    <span>My Favorites ({(user.favorites || []).length})</span>
-                  </button>
-
-                  {user.role === 'admin' && (
-                    <button
-                      id="nav-user-menu-admin"
-                      onClick={() => {
-                        setShowUserMenu(false);
-                        handleNavClick('admin');
-                      }}
-                      className="w-full text-left flex items-center gap-2 px-3 py-2.5 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer text-amber-300 min-h-[44px]"
-                    >
-                      <ShieldCheck className="w-4 h-4 text-amber-400" />
-                      <span>Admin Dashboard</span>
-                    </button>
-                  )}
-
-                  <button
-                    id="nav-user-menu-logout"
-                    onClick={() => {
-                      setShowUserMenu(false);
-                      onOpenAuthModal();
-                    }}
-                    className="w-full text-left flex items-center gap-2 px-3 py-2.5 rounded-lg hover:bg-slate-800 transition-colors text-slate-400 hover:text-white cursor-pointer min-h-[44px]"
-                  >
-                    <User className="w-4 h-4" />
-                    <span>Switch Account</span>
-                  </button>
-                </div>
-              )}
-            </div>
-          ) : (
-            <button
-              id="nav-login-button"
-              onClick={onOpenAuthModal}
-              className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-xl bg-slate-900 border border-slate-700 text-slate-200 hover:text-white hover:border-slate-600 transition-colors cursor-pointer min-h-[44px]"
-            >
-              <User className="w-3.5 h-3.5 text-indigo-400" />
-              <span>Sign In</span>
-            </button>
-          )}
-
           {/* Hamburger Menu Toggle Button for Mobile/Tablet */}
           <button
             id="nav-mobile-menu-toggle"
@@ -349,21 +247,6 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <span>Admin</span>
               </button>
             )}
-          </div>
-
-          {/* Sync Actions */}
-          <div className="flex items-center gap-3 pt-2">
-            <button
-              onClick={() => {
-                onTriggerSync();
-                setIsMobileMenuOpen(false);
-              }}
-              disabled={isSyncing}
-              className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-slate-900 border border-slate-800 rounded-xl text-xs font-semibold text-slate-200 min-h-[48px]"
-            >
-              <RefreshCw className={`w-4 h-4 text-indigo-400 ${isSyncing ? 'animate-spin' : ''}`} />
-              <span>{isSyncing ? 'Syncing...' : '24h Sync Database'}</span>
-            </button>
           </div>
         </div>
       )}

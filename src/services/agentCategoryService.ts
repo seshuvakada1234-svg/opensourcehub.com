@@ -541,12 +541,12 @@ class AgentCategoryService {
       const qLower = userQuery.toLowerCase().trim();
       filteredItems = items.filter(
         (i) =>
-          i.name.toLowerCase().includes(qLower) ||
-          i.description.toLowerCase().includes(qLower) ||
-          i.company.toLowerCase().includes(qLower) ||
-          i.framework.toLowerCase().includes(qLower) ||
-          i.language.toLowerCase().includes(qLower) ||
-          i.tags.some((t) => t.toLowerCase().includes(qLower))
+          (i.name && i.name.toLowerCase().includes(qLower)) ||
+          (i.description && i.description.toLowerCase().includes(qLower)) ||
+          (i.company && i.company.toLowerCase().includes(qLower)) ||
+          (i.framework && i.framework.toLowerCase().includes(qLower)) ||
+          (i.language && i.language.toLowerCase().includes(qLower)) ||
+          (Array.isArray(i.tags) && i.tags.some((t) => typeof t === 'string' && t.toLowerCase().includes(qLower)))
       );
     }
 

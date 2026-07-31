@@ -3,6 +3,7 @@ import { huggingFaceService } from './huggingface.service';
 import { AnyItem, ModelItem, AgentItem, ProjectItem } from '../types';
 import { classifyItem } from './classifier';
 import { isValidGithubUrl, isValidHfUrl, isValidWebUrl } from '../lib/utils';
+import { parseAndExpandQuery, calculateRelevanceScore } from '../lib/searchUtils';
 
 export interface KVCacheEntry {
   query: string;
@@ -72,120 +73,9 @@ export class KVSearchService {
 
 // Helper function to rank search items based on priorities and keyword boosts
 function rankSearchItems(items: AnyItem[], rawQuery: string): AnyItem[] {
-  const normQ = rawQuery.trim().toLowerCase();
-  const queryWords = normQ.split(/[\s\-_]+/).filter(Boolean);
-  const isTextToVideoQuery = normQ.includes('text to video') ||
-                             normQ.includes('text-to-video') ||
-                             normQ.includes('t2v') ||
-                             (normQ.includes('text') && normQ.includes('video'));
-
-  const calculateScore = (item: AnyItem): number => {
-    let score = 0;
-    const nameLower = item.name.toLowerCase();
-    const slugLower = item.slug.toLowerCase();
-    const idLower = item.id.toLowerCase();
-    const companyLower = ('company' in item ? item.company : '').toLowerCase();
-    const descLower = (item.description || '').toLowerCase();
-    const tagsLower = (item.tags || []).map(t => t.toLowerCase());
-
-    // 1. Text to Video boosted target models check
-    if (isTextToVideoQuery) {
-      const isLTX = nameLower.includes('ltx') || slugLower.includes('ltx') || idLower.includes('ltx');
-      const isCogVideo = nameLower.includes('cogvideo') || slugLower.includes('cogvideo') || idLower.includes('cogvideo');
-      const isWan = nameLower.includes('wan') || slugLower.includes('wan') || idLower.includes('wan');
-      const isHunyuan = nameLower.includes('hunyuan') || slugLower.includes('hunyuan') || idLower.includes('hunyuan');
-      const isOpenSora = nameLower.includes('open-sora') || nameLower.includes('opensora') || slugLower.includes('sora');
-      const isSVD = nameLower.includes('stable-video') || slugLower.includes('svd') || descLower.includes('stable video diffusion');
-      const isAnimateDiff = nameLower.includes('animatediff') || slugLower.includes('animatediff');
-      const isMochi = nameLower.includes('mochi') || slugLower.includes('mochi');
-      const isVideoCrafter = nameLower.includes('videocrafter') || slugLower.includes('videocrafter');
-      const isGenL = nameLower.includes('gen-l-video') || slugLower.includes('gen-l-video') || nameLower.includes('genlvideo');
-
-      if (isLTX) score += 2000000;
-      else if (isCogVideo) score += 1800000;
-      else if (isWan) score += 1700000;
-      else if (isHunyuan) score += 1600000;
-      else if (isOpenSora) score += 1500000;
-      else if (isSVD) score += 1400000;
-      else if (isAnimateDiff) score += 1300000;
-      else if (isMochi) score += 1200000;
-      else if (isVideoCrafter) score += 1100000;
-      else if (isGenL) score += 1000000;
-    }
-
-    // 2. Exact title match
-    if (nameLower === normQ || slugLower === normQ || idLower === normQ || idLower.endsWith('/' + normQ)) {
-      score += 500000;
-    } else if (nameLower.startsWith(normQ)) {
-      score += 250000;
-    } else if (nameLower.includes(normQ)) {
-      score += 100000;
-    }
-
-    // 3. Official Hugging Face model & Official GitHub repo
-    const source = (item as any).source || 'github';
-    const officialOrgs = [
-      'lightricks', 'thudm', 'wan-ai', 'tencent', 'pku-yuangroup', 'hpcaitech',
-      'stabilityai', 'guoyww', 'genmo', 'tencentarc', 'meta-llama', 'google',
-      'deepseek-ai', 'mistralai', 'qwen', 'microsoft', 'openai', 'facebook',
-      'apple', 'nvidia', 'cloudflare', 'bytedance', 'alibaba', 'structuref'
-    ];
-    const isOfficialOrg = officialOrgs.includes(companyLower);
-
-    if (source === 'huggingface') {
-      score += 300000; // Official Hugging Face model priority
-      if (isOfficialOrg) score += 100000;
-    } else if (source === 'github') {
-      if (isOfficialOrg) score += 200000; // Official GitHub repo priority
-      else score += 50000;
-    }
-
-    // 4. Exact tags
-    if (tagsLower.some(t => t === normQ || t === normQ.replace(/\s+/g, '-'))) {
-      score += 100000;
-    } else if (tagsLower.some(t => queryWords.some(w => t.includes(w)))) {
-      score += 25000;
-    }
-
-    // 5. Exact description match
-    if (descLower.includes(normQ)) {
-      score += 50000;
-    }
-
-    // 6. Download count (Hugging Face)
-    const downloads = 'downloads' in item ? (item.downloads || 0) : 0;
-    if (downloads > 0) {
-      score += Math.min(40000, Math.log10(downloads + 1) * 6000);
-    }
-
-    // 7. Likes (Hugging Face)
-    const likes = 'likes' in item ? (item.likes || 0) : 0;
-    if (likes > 0) {
-      score += Math.min(30000, likes * 10);
-    }
-
-    // 8. GitHub stars
-    const stars = 'stars' in item ? (item.stars || 0) : 0;
-    if (stars > 0) {
-      score += Math.min(30000, stars * 1);
-    }
-
-    // 9. Recently updated
-    const itemUpdatedAt = 'updatedAt' in item ? item.updatedAt : undefined;
-    if (itemUpdatedAt) {
-      const updatedTime = new Date(itemUpdatedAt).getTime();
-      if (!isNaN(updatedTime)) {
-        const daysOld = (Date.now() - updatedTime) / (1000 * 60 * 60 * 24);
-        if (daysOld < 30) {
-          score += Math.max(0, 10000 - daysOld * 300);
-        }
-      }
-    }
-
-    return score;
-  };
-
-  const scored = items.map(item => ({ item, score: calculateScore(item) }));
+  if (!items || items.length === 0) return [];
+  const expanded = parseAndExpandQuery(rawQuery);
+  const scored = items.map(item => ({ item, score: calculateRelevanceScore(item, expanded) }));
   scored.sort((a, b) => b.score - a.score);
   return scored.map(s => s.item);
 }

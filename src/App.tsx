@@ -3,6 +3,9 @@ import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { HeroSection } from './components/HeroSection';
+import { CategoriesSection } from './components/CategoriesSection';
+import { HomepageTrendingSection } from './components/HomepageTrendingSection';
+import { RecentlyAddedSection } from './components/RecentlyAddedSection';
 import { TrendingModelsSection } from './components/TrendingModelsSection';
 import { TrendingAgentsSection } from './components/TrendingAgentsSection';
 import { TrendingProjectsSection } from './components/TrendingProjectsSection';
@@ -175,9 +178,9 @@ function AppContent() {
     try {
       const comp = companies.find((c) => c.slug === idOrSlug || c.id === idOrSlug);
       if (comp) {
-        const compModels = models.filter((m) => m.companyId === comp.id || m.company.toLowerCase() === comp.name.toLowerCase());
-        const compAgents = agents.filter((a) => a.companyId === comp.id || a.company.toLowerCase() === comp.name.toLowerCase());
-        const compProjects = projects.filter((p) => p.companyId === comp.id || p.company.toLowerCase() === comp.name.toLowerCase());
+        const compModels = models.filter((m) => m.companyId === comp.id || m.company?.toLowerCase() === comp.name?.toLowerCase());
+        const compAgents = agents.filter((a) => a.companyId === comp.id || a.company?.toLowerCase() === comp.name?.toLowerCase());
+        const compProjects = projects.filter((p) => p.companyId === comp.id || p.company?.toLowerCase() === comp.name?.toLowerCase());
 
         setSelectedCompanyData({
           company: comp,
@@ -273,7 +276,21 @@ function AppContent() {
           <>
             <HeroSection
               onSelectTab={handleSelectTab}
-              trendingTags={['DeepSeek-R1', 'OpenHands', 'Pingora', 'Qwen 2.5', 'Claude Code', 'Lovable', 'PyTorch']}
+              allItems={allItems}
+              onSelectItem={handleSelectItem}
+            />
+            <CategoriesSection
+              onSelectTab={handleSelectTab}
+            />
+            <HomepageTrendingSection
+              baseItems={allItems}
+              onSelectItem={handleSelectItem}
+              onSelectTab={handleSelectTab}
+            />
+            <RecentlyAddedSection
+              items={allItems}
+              onSelectItem={handleSelectItem}
+              onSelectTab={handleSelectTab}
             />
             <TrendingModelsSection
               models={models}
@@ -418,7 +435,11 @@ function AppContent() {
       />
 
       {/* Footer */}
-      <Footer onSelectTab={handleSelectTab} lastSyncedAt={lastSyncedAt} />
+      <Footer 
+        onSelectTab={handleSelectTab} 
+        lastSyncedAt={lastSyncedAt}
+        onOpenSubmitModal={() => setIsSubmitModalOpen(true)}
+      />
 
       {/* Modals */}
       <AuthModal

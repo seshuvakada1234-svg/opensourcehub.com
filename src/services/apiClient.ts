@@ -112,7 +112,7 @@ export const apiClient = {
         items = items.filter((i) => 'category' in i && i.category === params.category);
       }
       if (params.company && params.company !== 'all') {
-        items = items.filter((i) => ('companyId' in i && i.companyId === params.company) || ('company' in i && i.company.toLowerCase() === params.company.toLowerCase()));
+        items = items.filter((i) => ('companyId' in i && i.companyId === params.company) || ('company' in i && typeof (i as any).company === 'string' && (i as any).company.toLowerCase() === params.company.toLowerCase()));
       }
       if (params.isOpenSourceOnly) {
         items = items.filter((i) => i.type === 'company' || (i as any).isOpenSource);
@@ -240,9 +240,9 @@ export const apiClient = {
       totalStars: 0,
       tags: [companyName]
     };
-    const models = searchRes.items.filter((m) => m.type === 'model' && (m.company.toLowerCase() === companyName.toLowerCase() || m.companyId === idOrSlug)) as ModelItem[];
-    const agents = searchRes.items.filter((a) => a.type === 'agent' && (a.company.toLowerCase() === companyName.toLowerCase() || a.companyId === idOrSlug)) as AgentItem[];
-    const projects = searchRes.items.filter((p) => p.type === 'project' && (p.company.toLowerCase() === companyName.toLowerCase() || p.companyId === idOrSlug)) as ProjectItem[];
+    const models = searchRes.items.filter((m) => m.type === 'model' && (m.company?.toLowerCase() === companyName.toLowerCase() || m.companyId === idOrSlug)) as ModelItem[];
+    const agents = searchRes.items.filter((a) => a.type === 'agent' && (a.company?.toLowerCase() === companyName.toLowerCase() || a.companyId === idOrSlug)) as AgentItem[];
+    const projects = searchRes.items.filter((p) => p.type === 'project' && (p.company?.toLowerCase() === companyName.toLowerCase() || p.companyId === idOrSlug)) as ProjectItem[];
 
     return { company: comp, models, agents, projects };
   },

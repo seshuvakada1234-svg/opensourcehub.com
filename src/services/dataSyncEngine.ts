@@ -9,9 +9,11 @@ import { kvSearchService } from './kvSearchService';
 import { AnyItem, ModelItem, AgentItem, ProjectItem, CompanyItem } from '../types';
 import { parseAndExpandQuery, calculateRelevanceScore, ExpandedQuery } from '../lib/searchUtils';
 
+import { SEED_COMPANIES, SEED_ITEMS } from '../data/seedData';
+
 export class DataSyncEngine {
-  private items: AnyItem[] = [];
-  private companies: CompanyItem[] = [];
+  private items: AnyItem[] = [...SEED_ITEMS];
+  private companies: CompanyItem[] = [...SEED_COMPANIES];
   private lastSyncedAt: string = new Date().toISOString();
   private isSyncing: boolean = false;
 
@@ -261,6 +263,40 @@ export class DataSyncEngine {
         featuredAgentsCount: 0,
         totalStars: 0,
         tags: ['Mistral', 'Mixtral', 'MoE']
+      },
+      {
+        id: 'comp-bytedance',
+        type: 'company',
+        name: 'ByteDance',
+        slug: 'bytedance',
+        logo: 'https://api.iconify.design/simple-icons:bytedance.svg',
+        description: 'Official ByteDance repositories, MagicVideo, Doubao models, and audio tools.',
+        websiteUrl: 'https://bytedance.com',
+        githubUrl: 'https://github.com/bytedance',
+        location: 'Beijing, China',
+        verified: true,
+        featuredProjectsCount: 0,
+        featuredModelsCount: 0,
+        featuredAgentsCount: 0,
+        totalStars: 0,
+        tags: ['ByteDance', 'Media', 'Video AI']
+      },
+      {
+        id: 'comp-xai',
+        type: 'company',
+        name: 'xAI',
+        slug: 'xai',
+        logo: 'https://api.iconify.design/simple-icons:x.svg',
+        description: 'Official xAI repositories, Grok open weights, and prompt evaluations.',
+        websiteUrl: 'https://x.ai',
+        githubUrl: 'https://github.com/xai-org',
+        location: 'Palo Alto, CA',
+        verified: true,
+        featuredProjectsCount: 0,
+        featuredModelsCount: 0,
+        featuredAgentsCount: 0,
+        totalStars: 0,
+        tags: ['xAI', 'Grok', 'Open Weights']
       }
     ];
 
@@ -326,10 +362,10 @@ export class DataSyncEngine {
               license: repo.license?.name || repo.license?.spdx_id || 'No official data available.',
               modelSizes: [],
               supportedLanguages: repo.language ? [repo.language] : [],
-              supportsOllama: repo.name.toLowerCase().includes('ollama') || repo.topics.includes('ollama'),
+              supportsOllama: (repo.name || '').toLowerCase().includes('ollama') || (Array.isArray(repo.topics) && repo.topics.includes('ollama')),
               supportsLMStudio: false,
-              supportsVLLM: repo.topics.includes('vllm'),
-              supportsTransformers: repo.topics.includes('transformers'),
+              supportsVLLM: Array.isArray(repo.topics) && repo.topics.includes('vllm'),
+              supportsTransformers: Array.isArray(repo.topics) && repo.topics.includes('transformers'),
               benchmarks: {}, // No fake benchmark scores!
               installation: {
                 python: repo.homepage || `git clone ${repo.html_url}`

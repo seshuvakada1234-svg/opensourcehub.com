@@ -6,7 +6,8 @@ import {
   parseAndExpandQuery,
   calculateRelevanceScore,
   classifyVoiceCategory,
-  VoiceCategoryGroup
+  VoiceCategoryGroup,
+  getItemBadges
 } from '../lib/searchUtils';
 import {
   Search,
@@ -470,6 +471,25 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
               )}
             </div>
           </div>
+
+          {/* Item Badges (Trending Today, Trending This Week, Most Starred, etc.) */}
+          {(() => {
+            const badges = getItemBadges(item, 'today');
+            if (!badges || badges.length === 0) return null;
+            return (
+              <div className="flex flex-wrap gap-1 mb-2">
+                {badges.map((b) => (
+                  <span
+                    key={b.type}
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold rounded-full border ${b.colorClass}`}
+                  >
+                    <span>{b.icon}</span>
+                    <span>{b.label}</span>
+                  </span>
+                ))}
+              </div>
+            );
+          })()}
 
           {/* Description */}
           <p className="text-xs text-slate-300 line-clamp-2 leading-relaxed">

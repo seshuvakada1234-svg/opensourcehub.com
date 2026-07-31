@@ -5,12 +5,38 @@
     color-scheme: dark;
   }
   
+  html, body {
+    min-height: 100%;
+    margin: 0;
+    padding: 0;
+    touch-action: manipulation;
+    overscroll-behavior-y: auto;
+    overscroll-behavior-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
   body {
     background-color: #05050a;
     color: #f3f4f6;
     font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
-    overflow-x: hidden;
   }
+}
+
+/* Touch & Gesture Enhancements */
+button, a, input, select, textarea, [role="button"] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* Custom Glass & Dark Theme Effects */

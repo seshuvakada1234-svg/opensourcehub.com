@@ -19,12 +19,12 @@ export type VoiceCategoryGroup =
   | 'Audio Frameworks';
 
 export function classifyVoiceCategory(item: AnyItem): VoiceCategoryGroup {
-  const nameLower = item.name.toLowerCase();
-  const descLower = item.description.toLowerCase();
-  const fullDescLower = 'fullDescription' in item ? (item as any).fullDescription.toLowerCase() : '';
-  const categoryLower = 'category' in item && (item as any).category ? (item as any).category.toLowerCase() : '';
-  const tagsLower = ('tags' in item && Array.isArray((item as any).tags)) ? (item as any).tags.map((t: string) => t.toLowerCase()).join(' ') : '';
-  const readmeLower = 'readmeMarkdown' in item ? (item as any).readmeMarkdown.toLowerCase() : '';
+  const nameLower = (item?.name || '').toLowerCase();
+  const descLower = (item?.description || '').toLowerCase();
+  const fullDescLower = ('fullDescription' in item && typeof (item as any).fullDescription === 'string') ? (item as any).fullDescription.toLowerCase() : '';
+  const categoryLower = ('category' in item && typeof (item as any).category === 'string') ? (item as any).category.toLowerCase() : '';
+  const tagsLower = ('tags' in item && Array.isArray((item as any).tags)) ? (item as any).tags.filter((t: any) => typeof t === 'string').map((t: string) => t.toLowerCase()).join(' ') : '';
+  const readmeLower = ('readmeMarkdown' in item && typeof (item as any).readmeMarkdown === 'string') ? (item as any).readmeMarkdown.toLowerCase() : '';
 
   const combined = `${nameLower} ${descLower} ${fullDescLower} ${categoryLower} ${tagsLower} ${readmeLower}`;
 
@@ -351,89 +351,310 @@ export function parseAndExpandQuery(rawQuery: string): ExpandedQuery {
   };
 }
 
+export interface BadgeInfo {
+  type: 'trending_today' | 'trending_week' | 'most_starred' | 'fastest_growing' | 'new';
+  label: string;
+  icon: string;
+  colorClass: string;
+}
+
+export function getItemBadges(item: AnyItem, period: 'today' | 'week' = 'today'): BadgeInfo[] {
+  if (!item) return [];
+  const badges: BadgeInfo[] = [];
+
+  const rawItem = item as any;
+  const trendingRank = rawItem.trendingRank || rawItem.rank || 99;
+  const stars = 'stars' in item ? (item.stars || 0) : 'likes' in item ? (item.likes || 0) : 0;
+  const downloads = 'downloads' in item ? (item.downloads || 0) : 0;
+  const forks = 'forks' in item ? (item.forks || 0) : 0;
+  const itemUpdatedAt = 'updatedAt' in item ? item.updatedAt : rawItem.updatedAt;
+  const updatedAt = itemUpdatedAt ? new Date(itemUpdatedAt).getTime() : 0;
+  const now = Date.now();
+  const daysOld = updatedAt ? (now - updatedAt) / (1000 * 60 * 60 * 24) : 999;
+
+  const badgePreset = rawItem.badgePreset;
+
+  // Explicit preset check from Homepage KV Service
+  if (badgePreset === 'homepage:trending:today') {
+    badges.push({
+      type: 'trending_today',
+      label: 'Trending Today',
+      icon: '🔥',
+      colorClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+    });
+  } else if (badgePreset === 'homepage:trending:week') {
+    badges.push({
+      type: 'trending_week',
+      label: 'Trending This Week',
+      icon: '📈',
+      colorClass: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30'
+    });
+  } else if (badgePreset === 'homepage:most-starred') {
+    badges.push({
+      type: 'most_starred',
+      label: 'Most Starred',
+      icon: '⭐',
+      colorClass: 'bg-yellow-500/15 text-yellow-300 border-yellow-500/30'
+    });
+  } else if (badgePreset === 'homepage:fastest-growing') {
+    badges.push({
+      type: 'fastest_growing',
+      label: 'Fastest Growing',
+      icon: '🚀',
+      colorClass: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30'
+    });
+  } else if (badgePreset === 'homepage:new') {
+    badges.push({
+      type: 'new',
+      label: 'New',
+      icon: '🆕',
+      colorClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+    });
+  } else {
+    // 1. Trending Today / Week Badges
+    if (period === 'today' && (trendingRank <= 5 || rawItem.trendingPeriod === 'today')) {
+      badges.push({
+        type: 'trending_today',
+        label: 'Trending Today',
+        icon: '🔥',
+        colorClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+      });
+    } else if (period === 'week' && (trendingRank <= 15 || rawItem.trendingPeriod === 'week')) {
+      badges.push({
+        type: 'trending_week',
+        label: 'Trending This Week',
+        icon: '📈',
+        colorClass: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30'
+      });
+    } else if (trendingRank <= 5) {
+      badges.push({
+        type: 'trending_today',
+        label: 'Trending Today',
+        icon: '🔥',
+        colorClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+      });
+    } else if (trendingRank <= 15) {
+      badges.push({
+        type: 'trending_week',
+        label: 'Trending This Week',
+        icon: '📈',
+        colorClass: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30'
+      });
+    }
+
+    // 2. Most Starred
+    if (stars >= 15000 || downloads >= 50000) {
+      badges.push({
+        type: 'most_starred',
+        label: 'Most Starred',
+        icon: '⭐',
+        colorClass: 'bg-yellow-500/15 text-yellow-300 border-yellow-500/30'
+      });
+    }
+
+    // 3. Fastest Growing
+    if (forks >= 2000 || (downloads >= 20000 && daysOld < 30) || (stars >= 5000 && daysOld < 14)) {
+      badges.push({
+        type: 'fastest_growing',
+        label: 'Fastest Growing',
+        icon: '🚀',
+        colorClass: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30'
+      });
+    }
+
+    // 4. New
+    if (daysOld <= 14 || rawItem.isNew) {
+      badges.push({
+        type: 'new',
+        label: 'New',
+        icon: '🆕',
+        colorClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+      });
+    }
+  }
+
+  return badges;
+}
+
 export function calculateRelevanceScore(item: AnyItem, expanded: ExpandedQuery): number {
+  if (!item || !expanded) return 0;
   let score = 0;
-  const nameLower = item.name.toLowerCase();
-  const descLower = item.description.toLowerCase();
-  const compLower = 'company' in item ? item.company.toLowerCase() : item.name.toLowerCase();
-  const tagsLower = ('tags' in item && Array.isArray(item.tags)) ? item.tags.map((t) => t.toLowerCase()) : [];
-  const categoryLower = ('category' in item && item.category) ? item.category.toLowerCase() : '';
-  const langLower = ('language' in item && item.language) ? item.language.toLowerCase() : '';
-  const licLower = ('license' in item && item.license) ? item.license.toLowerCase() : '';
-  const readmeLower = 'readmeMarkdown' in item ? (item as any).readmeMarkdown.toLowerCase() : '';
-  const fullDescLower = 'fullDescription' in item ? (item as any).fullDescription.toLowerCase() : '';
 
-  // Exact matches
-  if (nameLower === expanded.normalized) score += 300;
-  else if (nameLower.includes(expanded.normalized)) score += 180;
+  const rawQ = (expanded.normalized || expanded.raw.toLowerCase()).trim();
+  if (!rawQ) return 0;
 
-  for (const term of expanded.terms) {
-    if (!term) continue;
-    if (nameLower === term) score += 200;
-    else if (nameLower.includes(term)) score += 120;
-    else if (descLower.includes(term)) score += 50;
-    else if (compLower.includes(term)) score += 80;
-    else if (tagsLower.some((t) => t.includes(term))) score += 75;
-    else if (categoryLower.includes(term)) score += 65;
-    else if (fullDescLower.includes(term)) score += 35;
-    else if (readmeLower.includes(term)) score += 30;
+  const queryWords = expanded.terms && expanded.terms.length > 0 ? expanded.terms : rawQ.split(/[\s\-_]+/).filter(Boolean);
+
+  const nameLower = (item.name || '').toLowerCase();
+  const slugLower = (item.slug || '').toLowerCase();
+  const idLower = (item.id || '').toLowerCase();
+  const descLower = (item.description || '').toLowerCase();
+  const compLower = ('company' in item && typeof (item as any).company === 'string')
+    ? (item as any).company.toLowerCase()
+    : (item.name ? item.name.toLowerCase() : '');
+
+  const tagsLower = ('tags' in item && Array.isArray(item.tags))
+    ? item.tags.filter((t): t is string => typeof t === 'string').map((t) => t.toLowerCase())
+    : [];
+  const categoryLower = ('category' in item && typeof item.category === 'string')
+    ? item.category.toLowerCase()
+    : '';
+  const langLower = ('language' in item && typeof item.language === 'string')
+    ? item.language.toLowerCase()
+    : '';
+  const licLower = ('license' in item && typeof item.license === 'string')
+    ? item.license.toLowerCase()
+    : '';
+  const fullDescLower = ('fullDescription' in item && typeof (item as any).fullDescription === 'string')
+    ? (item as any).fullDescription.toLowerCase()
+    : '';
+  const readmeLower = ('readmeMarkdown' in item && typeof (item as any).readmeMarkdown === 'string')
+    ? (item as any).readmeMarkdown.toLowerCase()
+    : '';
+
+  // PRIORITY 1: Exact Title Match
+  if (nameLower === rawQ || slugLower === rawQ || idLower === rawQ || idLower.endsWith('/' + rawQ)) {
+    score += 10000000;
   }
 
-  // Synonyms check across name, description, tags, category, fullDescription, and README
-  for (const syn of expanded.synonyms) {
-    const synLower = syn.toLowerCase();
-    if (nameLower.includes(synLower)) score += 150;
-    else if (tagsLower.some((t) => t.includes(synLower))) score += 90;
-    else if (categoryLower.includes(synLower)) score += 80;
-    else if (descLower.includes(synLower)) score += 40;
-    else if (fullDescLower.includes(synLower)) score += 30;
-    else if (readmeLower.includes(synLower)) score += 25;
+  // PRIORITY 2: Exact Keyword Match in Repository/Model Name
+  if (nameLower.startsWith(rawQ) || slugLower.startsWith(rawQ)) {
+    score += 5000000;
+  } else if (nameLower.includes(rawQ) || slugLower.includes(rawQ)) {
+    score += 2500000;
+  } else {
+    let wordInTitleCount = 0;
+    for (const word of queryWords) {
+      if (word.length >= 2 && (nameLower.includes(word) || slugLower.includes(word))) {
+        wordInTitleCount++;
+      }
+    }
+    if (wordInTitleCount > 0) {
+      score += wordInTitleCount * 500000;
+    }
   }
 
-  // Company target check
+  // PRIORITY 3: Description Relevance
+  if (descLower.includes(rawQ) || fullDescLower.includes(rawQ)) {
+    score += 100000;
+  } else {
+    let wordInDescCount = 0;
+    for (const word of queryWords) {
+      if (word.length >= 2 && (descLower.includes(word) || fullDescLower.includes(word) || readmeLower.includes(word))) {
+        wordInDescCount++;
+      }
+    }
+    if (wordInDescCount > 0) {
+      score += wordInDescCount * 20000;
+    }
+  }
+
+  // PRIORITY 4: Tags / Topics Relevance
+  if (tagsLower.some((t) => t === rawQ || t.includes(rawQ)) || categoryLower.includes(rawQ)) {
+    score += 80000;
+  } else {
+    let tagMatchCount = 0;
+    for (const word of queryWords) {
+      if (word.length >= 2 && (tagsLower.some((t) => t.includes(word)) || categoryLower.includes(word))) {
+        tagMatchCount++;
+      }
+    }
+    if (tagMatchCount > 0) {
+      score += tagMatchCount * 15000;
+    }
+  }
+
+  // Check Synonyms (boost matching keywords)
+  if (expanded.synonyms && expanded.synonyms.length > 0) {
+    for (const syn of expanded.synonyms) {
+      const synLower = syn.toLowerCase();
+      if (nameLower.includes(synLower)) score += 300000;
+      else if (tagsLower.some((t) => t.includes(synLower))) score += 50000;
+      else if (descLower.includes(synLower)) score += 15000;
+    }
+  }
+
+  // Target Filter bonuses (company, language, license)
   if (expanded.targetCompany) {
     const targetCompLower = expanded.targetCompany.toLowerCase();
     if (compLower.includes(targetCompLower) || nameLower.includes(targetCompLower)) {
-      score += 150;
+      score += 100000;
     }
   }
-
-  // Language target check
   if (expanded.targetLanguage) {
     const targetLangLower = expanded.targetLanguage.toLowerCase();
     if (langLower.includes(targetLangLower) || tagsLower.some((t) => t.includes(targetLangLower))) {
-      score += 150;
+      score += 100000;
     }
   }
-
-  // License target check
   if (expanded.targetLicense) {
     const targetLicLower = expanded.targetLicense.toLowerCase();
     if (licLower.includes(targetLicLower) || tagsLower.some((t) => t.includes(targetLicLower))) {
-      score += 150;
+      score += 100000;
     }
   }
 
-  // Voice Query Specific Relevance Boost
-  if (expanded.isVoiceQuery) {
-    const isVoiceItem =
-      nameLower.includes('voice') || nameLower.includes('speech') || nameLower.includes('audio') ||
-      nameLower.includes('whisper') || nameLower.includes('kokoro') || nameLower.includes('moshi') ||
-      descLower.includes('voice') || descLower.includes('speech') || descLower.includes('audio') ||
-      descLower.includes('tts') || descLower.includes('stt') ||
-      tagsLower.some((t) => t.includes('voice') || t.includes('speech') || t.includes('audio') || t.includes('tts') || t.includes('stt'));
+  // PRIORITY 5: Official Repository or Official Hugging Face Model
+  const officialOrgs = [
+    'openai', 'meta', 'meta-llama', 'facebook', 'google', 'deepseek-ai', 'deepseek',
+    'huggingface', 'anthropic', 'mistralai', 'qwen', 'microsoft', 'nvidia',
+    'alibaba', 'bytedance', 'zhipuai', 'thudm', 'xai', 'lightricks', 'wan-ai',
+    'tencent', 'hpcaitech', 'stabilityai', 'apple', 'cloudflare', 'infiniflow', 'hkuds'
+  ];
+  const isOfficial =
+    officialOrgs.includes(compLower) ||
+    ('verified' in item && (item as any).verified) ||
+    compLower.includes('official');
 
-    if (isVoiceItem) {
-      score += 120;
-    }
+  if (isOfficial) {
+    score += 30000;
   }
 
-  // Popularity small bonus
-  const stars = 'stars' in item ? item.stars : 'likes' in item ? item.likes : 0;
-  const downloads = 'downloads' in item ? item.downloads : 0;
-  const totalPop = (stars || 0) + (downloads || 0);
-  if (totalPop > 0 && score > 0) {
-    score += Math.min(50, Math.log10(totalPop + 1) * 8);
+  // PRIORITY 6: GitHub Stars
+  const stars = 'stars' in item ? (item.stars || 0) : 0;
+  if (stars > 0) {
+    score += Math.min(10000, Math.log10(stars + 1) * 2000);
+  }
+
+  // PRIORITY 7: GitHub Forks
+  const forks = 'forks' in item ? (item.forks || 0) : 0;
+  if (forks > 0) {
+    score += Math.min(5000, Math.log10(forks + 1) * 1000);
+  }
+
+  // PRIORITY 8: GitHub Watchers / Contributors
+  const contributors = 'contributorsCount' in item ? (item.contributorsCount || 0) : 0;
+  if (contributors > 0) {
+    score += Math.min(2500, Math.log10(contributors + 1) * 500);
+  }
+
+  // PRIORITY 9: Hugging Face Downloads
+  const downloads = 'downloads' in item ? (item.downloads || 0) : 0;
+  if (downloads > 0) {
+    score += Math.min(8000, Math.log10(downloads + 1) * 1600);
+  }
+
+  // PRIORITY 10: Hugging Face Likes
+  const likes = 'likes' in item ? (item.likes || 0) : 0;
+  if (likes > 0) {
+    score += Math.min(4000, Math.log10(likes + 1) * 800);
+  }
+
+  // PRIORITY 11: Recent Updates
+  const rawItem = item as any;
+  const itemUpdatedAt = 'updatedAt' in item ? item.updatedAt : rawItem.updatedAt;
+  const updatedAt = itemUpdatedAt ? new Date(itemUpdatedAt).getTime() : 0;
+  if (updatedAt > 0) {
+    const daysOld = (Date.now() - updatedAt) / (1000 * 60 * 60 * 24);
+    if (daysOld <= 7) score += 2000;
+    else if (daysOld <= 30) score += 1000;
+    else if (daysOld <= 90) score += 500;
+  }
+
+  // PRIORITY 12: Trending Bonus (SMALL BONUS ONLY - Max 100 points!)
+  const trendingRank = rawItem.trendingRank || rawItem.rank;
+  if (trendingRank && trendingRank <= 20) {
+    score += Math.max(0, 100 - trendingRank * 5);
   }
 
   return score;
