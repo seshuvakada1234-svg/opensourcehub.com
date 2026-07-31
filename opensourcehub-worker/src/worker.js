@@ -245,10 +245,22 @@ export default {
     }
 
     const url = new URL(request.url);
+    const pathname = url.pathname.replace(/\/$/, '') || '/';
 
-    // Endpoint Check
-    if (url.pathname !== '/search' && url.pathname !== '/') {
-      return new Response(JSON.stringify({ success: false, error: 'Not Found. Use GET /search?q=<query>' }), {
+    // Root endpoint: GET / returns status ok
+    if (pathname === '/') {
+      return new Response(JSON.stringify({
+        status: 'ok',
+        service: 'OpenSourceHub API'
+      }), {
+        status: 200,
+        headers: corsHeaders
+      });
+    }
+
+    // Endpoint Check: Only GET /search is supported
+    if (pathname !== '/search') {
+      return new Response(JSON.stringify({ success: false, error: 'Not Found. Available endpoints: GET / and GET /search?q=<query>' }), {
         status: 404,
         headers: corsHeaders
       });
