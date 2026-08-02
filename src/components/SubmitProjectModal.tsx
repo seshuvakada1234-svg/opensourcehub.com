@@ -72,7 +72,7 @@ export const SubmitProjectModal: React.FC<SubmitModalProps> = ({ isOpen, onClose
         ) : (
           <>
             <div className="space-y-1">
-              <div className="flex items-center gap-2 text-indigo-400 font-bold text-sm">
+              <div className="flex items-center gap-2 text-emerald-400 font-bold text-sm">
                 <PlusCircle className="w-4 h-4" />
                 <span>Submit New Open Source Project or Model</span>
               </div>
@@ -168,7 +168,7 @@ export const SubmitProjectModal: React.FC<SubmitModalProps> = ({ isOpen, onClose
                   type="checkbox"
                   checked={isOpenSource}
                   onChange={(e) => setIsOpenSource(e.target.checked)}
-                  className="w-4 h-4 rounded text-indigo-600 bg-slate-950 border-slate-800"
+                  className="w-4 h-4 rounded text-emerald-500 bg-slate-950 border-slate-800"
                 />
                 <span className="text-slate-300">Open Source (Public Weights/Code)</span>
               </label>
@@ -184,7 +184,7 @@ export const SubmitProjectModal: React.FC<SubmitModalProps> = ({ isOpen, onClose
                 <button
                   type="submit"
                   disabled={loading}
-                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-semibold shadow-md shadow-indigo-600/20"
+                  className="px-4 py-2 bg-gradient-to-r from-emerald-500 to-teal-500 hover:opacity-90 text-white rounded-lg font-semibold shadow-md shadow-emerald-500/20"
                 >
                   {loading ? 'Submitting...' : 'Submit Project'}
                 </button>

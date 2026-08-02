@@ -90,7 +90,7 @@ export const AgentDetailPage: React.FC<AgentDetailProps> = ({
 
       {/* Hero Card */}
       <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
-        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-cyan-500 via-indigo-500 to-purple-500" />
+        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500" />
 
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
           <div className="flex items-start gap-4">
@@ -192,7 +192,7 @@ export const AgentDetailPage: React.FC<AgentDetailProps> = ({
                 href={agent.demoUrl!}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold transition-colors shadow-md shadow-indigo-600/20 cursor-pointer"
+                className="flex items-center gap-2 px-4 py-2.5 bg-teal-600 hover:bg-teal-500 text-white rounded-xl text-xs font-semibold transition-colors shadow-md shadow-teal-600/20 cursor-pointer"
               >
                 <span>Live Demo</span>
               </a>
@@ -229,12 +229,12 @@ export const AgentDetailPage: React.FC<AgentDetailProps> = ({
 
           <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
             <p className="text-slate-500 uppercase font-semibold text-[10px]">Downloads / Pulls</p>
-            <p className="text-sm font-bold text-indigo-300 mt-0.5">{formatNumber(agent.downloads)}</p>
+            <p className="text-sm font-bold text-teal-300 mt-0.5">{formatNumber(agent.downloads)}</p>
           </div>
 
           <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
             <p className="text-slate-500 uppercase font-semibold text-[10px]">Category</p>
-            <p className="text-sm font-bold text-violet-300 mt-0.5">{agent.category}</p>
+            <p className="text-sm font-bold text-emerald-300 mt-0.5">{agent.category}</p>
           </div>
         </div>
       </div>
@@ -261,7 +261,7 @@ export const AgentDetailPage: React.FC<AgentDetailProps> = ({
         {/* Supported Models */}
         <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 space-y-4">
           <h3 className="text-lg font-bold text-white flex items-center gap-2">
-            <Layers className="w-5 h-5 text-indigo-400" />
+            <Layers className="w-5 h-5 text-teal-400" />
             <span>Supported LLM Engines</span>
           </h3>
 
@@ -269,7 +269,7 @@ export const AgentDetailPage: React.FC<AgentDetailProps> = ({
             {agent.supportedModels.map((m) => (
               <span
                 key={m}
-                className="px-3 py-1.5 rounded-xl bg-slate-950 border border-indigo-500/30 text-indigo-200 text-xs font-semibold"
+                className="px-3 py-1.5 rounded-xl bg-slate-950 border border-teal-500/30 text-teal-200 text-xs font-semibold"
               >
                 {m}
               </span>
@@ -329,7 +329,7 @@ export const AgentDetailPage: React.FC<AgentDetailProps> = ({
               placeholder="Leave feedback on agent autonomy, tool usage, or stability..."
               className="w-full bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:ring-1 focus:ring-cyan-500"
             />
-            <button type="submit" className="px-4 py-1.5 bg-cyan-600 hover:bg-cyan-500 text-white rounded-lg text-xs font-semibold">
+            <button type="submit" className="px-4 py-1.5 bg-gradient-to-r from-emerald-500 to-teal-500 hover:opacity-90 text-white rounded-lg text-xs font-semibold">
               Post Review
             </button>
           </form>
@@ -346,7 +346,7 @@ export const AgentDetailPage: React.FC<AgentDetailProps> = ({
 
         <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 space-y-4">
           <h3 className="text-lg font-bold text-white flex items-center gap-2">
-            <MessageSquare className="w-5 h-5 text-indigo-400" />
+            <MessageSquare className="w-5 h-5 text-teal-400" />
             <span>Community Discussion</span>
           </h3>
 
@@ -357,9 +357,9 @@ export const AgentDetailPage: React.FC<AgentDetailProps> = ({
               value={newCommentText}
               onChange={(e) => setNewCommentText(e.target.value)}
               placeholder="Ask a question or share setup tips..."
-              className="w-full bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              className="w-full bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:ring-1 focus:ring-teal-500"
             />
-            <button type="submit" className="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-semibold">
+            <button type="submit" className="px-4 py-1.5 bg-gradient-to-r from-emerald-500 to-teal-500 hover:opacity-90 text-white rounded-lg text-xs font-semibold">
               Post Comment
             </button>
           </form>

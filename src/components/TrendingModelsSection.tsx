@@ -32,7 +32,7 @@ export const TrendingModelsSection: React.FC<TrendingModelsProps> = ({
     <section className="py-10 sm:py-12 px-4 sm:px-6 lg:px-8 max-w-[1600px] mx-auto">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 sm:mb-8">
         <div>
-          <div className="flex items-center gap-2 text-violet-400 text-xs font-bold uppercase tracking-wider mb-1">
+          <div className="flex items-center gap-2 text-emerald-400 text-xs font-bold uppercase tracking-wider mb-1">
             <Cpu className="w-4 h-4" />
             <span>Open Weights & Frontier AI</span>
           </div>
@@ -64,11 +64,11 @@ export const TrendingModelsSection: React.FC<TrendingModelsProps> = ({
               onClick={() => setPeriod('week')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 period === 'week'
-                  ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 shadow-sm'
+                  ? 'bg-teal-500/20 text-teal-300 border border-teal-500/40 shadow-sm'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
-              <TrendingUp className="w-3.5 h-3.5 text-indigo-400" />
+              <TrendingUp className="w-3.5 h-3.5 text-teal-400" />
               <span>Trending This Week</span>
             </button>
           </div>
@@ -76,7 +76,7 @@ export const TrendingModelsSection: React.FC<TrendingModelsProps> = ({
           <button
             id="btn-view-all-models"
             onClick={() => onSelectTab('search', 'type=model')}
-            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-indigo-400 hover:text-indigo-300 transition-colors cursor-pointer self-start md:self-auto min-h-[44px]"
+            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-emerald-400 hover:text-emerald-300 transition-colors cursor-pointer self-start md:self-auto min-h-[44px]"
           >
             <span>View All</span>
             <ChevronRight className="w-4 h-4" />
@@ -94,10 +94,10 @@ export const TrendingModelsSection: React.FC<TrendingModelsProps> = ({
               key={model.id}
               id={`model-card-${model.slug}`}
               onClick={() => onSelectModel(model.slug)}
-              className="group relative flex flex-col justify-between bg-slate-900/90 border border-slate-800 hover:border-violet-500/50 rounded-2xl p-5 shadow-lg hover:shadow-violet-500/10 transition-all duration-300 cursor-pointer overflow-hidden h-full"
+              className="group relative flex flex-col justify-between bg-slate-900/90 border border-slate-800 hover:border-emerald-500/50 rounded-2xl p-5 shadow-lg hover:shadow-emerald-500/10 transition-all duration-300 cursor-pointer overflow-hidden h-full"
             >
               {/* Top gradient accent */}
-              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-violet-500 via-indigo-500 to-cyan-500 opacity-0 group-hover:opacity-100 transition-opacity" />
+              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 opacity-0 group-hover:opacity-100 transition-opacity" />
 
               <div>
                 {/* Header: Logo, Name, Badge */}
@@ -115,7 +115,7 @@ export const TrendingModelsSection: React.FC<TrendingModelsProps> = ({
                       />
                     </div>
                     <div className="min-w-0">
-                      <h3 className="font-bold text-white text-base group-hover:text-violet-300 transition-colors line-clamp-2 break-words">
+                      <h3 className="font-bold text-white text-base group-hover:text-emerald-300 transition-colors line-clamp-2 break-words">
                         {model.name}
                       </h3>
                       <p className="text-xs text-slate-400 truncate">{model.company}</p>
@@ -156,7 +156,7 @@ export const TrendingModelsSection: React.FC<TrendingModelsProps> = ({
 
                 {/* Key tags: Context length & category */}
                 <div className="flex flex-wrap gap-1.5 mb-4">
-                  <span className="px-2 py-0.5 text-[11px] font-medium rounded bg-slate-950 text-indigo-300 border border-slate-800">
+                  <span className="px-2 py-0.5 text-[11px] font-medium rounded bg-slate-950 text-teal-300 border border-slate-800">
                     {model.category}
                   </span>
                   <span className="px-2 py-0.5 text-[11px] font-medium rounded bg-slate-950 text-cyan-300 border border-slate-800">
@@ -176,7 +176,7 @@ export const TrendingModelsSection: React.FC<TrendingModelsProps> = ({
                     </span>
                   )}
                   {model.supportsVLLM && (
-                    <span className="px-1.5 py-0.5 rounded bg-violet-950/60 text-violet-300 border border-violet-800/50">
+                    <span className="px-1.5 py-0.5 rounded bg-teal-950/60 text-teal-300 border border-teal-800/50">
                       vLLM
                     </span>
                   )}
@@ -192,11 +192,11 @@ export const TrendingModelsSection: React.FC<TrendingModelsProps> = ({
               <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
                 <div className="flex items-center gap-3">
                   <span className="flex items-center gap-1" title="Downloads">
-                    <Download className="w-3.5 h-3.5 text-indigo-400" />
+                    <Download className="w-3.5 h-3.5 text-teal-400" />
                     <span>{formatNumber(model.downloads)}</span>
                   </span>
                   <span className="flex items-center gap-1" title="Likes">
-                    <Heart className="w-3.5 h-3.5 text-pink-400" />
+                    <Heart className="w-3.5 h-3.5 text-amber-400" />
                     <span>{formatNumber(model.likes)}</span>
                   </span>
                 </div>

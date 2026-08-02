@@ -191,7 +191,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             id="admin-btn-trigger-sync"
             onClick={handleTriggerSync}
             disabled={isSyncing}
-            className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold cursor-pointer shadow-md"
+            className="flex items-center gap-2 px-4 py-2 bg-teal-600 hover:bg-teal-500 text-white rounded-xl text-xs font-semibold cursor-pointer shadow-md"
           >
             <RefreshCw className={`w-4 h-4 ${isSyncing ? 'animate-spin' : ''}`} />
             <span>{isSyncing ? 'Syncing APIs...' : 'Run 24h Sync'}</span>
@@ -209,7 +209,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       </div>
 
       {syncLog && (
-        <div className="p-3 rounded-xl bg-indigo-950/40 border border-indigo-500/30 text-xs font-mono text-indigo-200">
+        <div className="p-3 rounded-xl bg-teal-950/40 border border-teal-500/30 text-xs font-mono text-teal-200">
           {syncLog}
         </div>
       )}
@@ -217,7 +217,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {/* Analytics Overview Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
         <div className="p-4 bg-slate-900 border border-slate-800 rounded-xl space-y-1">
-          <div className="flex items-center justify-between text-violet-400 text-xs font-bold">
+          <div className="flex items-center justify-between text-teal-400 text-xs font-bold">
             <span>Models</span>
             <Cpu className="w-4 h-4" />
           </div>
@@ -257,7 +257,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </div>
 
         <div className="p-4 bg-slate-900 border border-slate-800 rounded-xl space-y-1">
-          <div className="flex items-center justify-between text-indigo-400 text-xs font-bold">
+          <div className="flex items-center justify-between text-emerald-400 text-xs font-bold">
             <span>Views</span>
             <BarChart3 className="w-4 h-4" />
           </div>
@@ -332,7 +332,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {/* Directory Content Table & Delete */}
       <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
         <h2 className="text-lg font-bold text-white flex items-center gap-2">
-          <FolderGit2 className="w-5 h-5 text-indigo-400" />
+          <FolderGit2 className="w-5 h-5 text-teal-400" />
           <span>Manage Existing Directory Items ({allItems.length})</span>
         </h2>
 
@@ -354,7 +354,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     <img src={item.logo} alt="" className="w-4 h-4 object-contain" />
                     <span>{item.name}</span>
                   </td>
-                  <td className="p-3 uppercase text-[10px] font-bold text-indigo-400">{item.type}</td>
+                  <td className="p-3 uppercase text-[10px] font-bold text-teal-400">{item.type}</td>
                   <td className="p-3">{'category' in item ? item.category : 'N/A'}</td>
                   <td className="p-3 font-mono text-[11px]">
                     {'license' in item ? item.license : 'Verified'}

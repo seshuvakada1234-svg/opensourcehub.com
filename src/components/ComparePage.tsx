@@ -34,7 +34,7 @@ export const ComparePage: React.FC<ComparePageProps> = ({ allModels, onSelectTab
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl">
         <div>
-          <div className="flex items-center gap-2 text-pink-400 text-xs font-bold uppercase tracking-wider mb-1">
+          <div className="flex items-center gap-2 text-emerald-400 text-xs font-bold uppercase tracking-wider mb-1">
             <BarChart3 className="w-4 h-4" />
             <span>Side-by-Side Model Matrix</span>
           </div>
@@ -53,7 +53,7 @@ export const ComparePage: React.FC<ComparePageProps> = ({ allModels, onSelectTab
                 if (e.target.value) handleAddModel(e.target.value);
                 e.target.value = '';
               }}
-              className="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-pink-500 cursor-pointer"
+              className="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
             >
               <option value="">+ Add Model to Matrix...</option>
               {allModels
@@ -80,7 +80,7 @@ export const ComparePage: React.FC<ComparePageProps> = ({ allModels, onSelectTab
                     <div className="flex items-center gap-2">
                       <img src={m.logo} alt={m.name} className="w-6 h-6 object-contain rounded bg-slate-900 p-0.5" />
                       <div>
-                        <p className="font-extrabold text-indigo-300 line-clamp-1">{m.name}</p>
+                        <p className="font-extrabold text-teal-300 line-clamp-1">{m.name}</p>
                         <p className="text-[10px] text-slate-400 font-normal">{m.company}</p>
                       </div>
                     </div>
@@ -130,7 +130,7 @@ export const ComparePage: React.FC<ComparePageProps> = ({ allModels, onSelectTab
             <tr className="hover:bg-slate-950/40">
               <td className="p-4 font-semibold text-slate-400">Context Window</td>
               {selectedModels.map((m) => (
-                <td key={m.id} className="p-4 border-l border-slate-800/80 font-bold text-indigo-300">
+                <td key={m.id} className="p-4 border-l border-slate-800/80 font-bold text-teal-300">
                   {m.contextLength}
                 </td>
               ))}
@@ -151,7 +151,7 @@ export const ComparePage: React.FC<ComparePageProps> = ({ allModels, onSelectTab
               <td className="p-4 font-semibold text-slate-400">MMLU Score</td>
               {selectedModels.map((m) => (
                 <td key={m.id} className="p-4 border-l border-slate-800/80">
-                  <span className="font-extrabold text-indigo-400 text-sm">
+                  <span className="font-extrabold text-emerald-400 text-sm">
                     {m.benchmarks.mmlu ? `${m.benchmarks.mmlu}%` : 'N/A'}
                   </span>
                 </td>
@@ -199,7 +199,7 @@ export const ComparePage: React.FC<ComparePageProps> = ({ allModels, onSelectTab
                 <td key={m.id} className="p-4 border-l border-slate-800/80">
                   <div className="flex flex-wrap gap-1">
                     {m.supportsOllama && <span className="px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 text-[10px]">Ollama</span>}
-                    {m.supportsVLLM && <span className="px-1.5 py-0.5 rounded bg-violet-950 text-violet-300 text-[10px]">vLLM</span>}
+                    {m.supportsVLLM && <span className="px-1.5 py-0.5 rounded bg-teal-950 text-teal-300 text-[10px]">vLLM</span>}
                     {m.supportsLMStudio && <span className="px-1.5 py-0.5 rounded bg-cyan-950 text-cyan-300 text-[10px]">LM Studio</span>}
                   </div>
                 </td>

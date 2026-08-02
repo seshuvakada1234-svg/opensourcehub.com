@@ -64,11 +64,11 @@ export const TrendingAgentsSection: React.FC<TrendingAgentsProps> = ({
               onClick={() => setPeriod('week')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 period === 'week'
-                  ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 shadow-sm'
+                  ? 'bg-teal-500/20 text-teal-300 border border-teal-500/40 shadow-sm'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
-              <TrendingUp className="w-3.5 h-3.5 text-indigo-400" />
+              <TrendingUp className="w-3.5 h-3.5 text-teal-400" />
               <span>Trending This Week</span>
             </button>
           </div>
@@ -96,7 +96,7 @@ export const TrendingAgentsSection: React.FC<TrendingAgentsProps> = ({
               className="group relative flex flex-col justify-between bg-slate-900/90 border border-slate-800 hover:border-cyan-500/50 rounded-2xl p-5 shadow-lg hover:shadow-cyan-500/10 transition-all duration-300 cursor-pointer overflow-hidden h-full"
             >
               {/* Top gradient accent */}
-              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-cyan-500 via-indigo-500 to-purple-500 opacity-0 group-hover:opacity-100 transition-opacity" />
+              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 opacity-0 group-hover:opacity-100 transition-opacity" />
 
               <div>
                 {/* Header */}
@@ -193,7 +193,7 @@ export const TrendingAgentsSection: React.FC<TrendingAgentsProps> = ({
                     <span>{formatNumber(agent.stars)}</span>
                   </span>
                   <span className="flex items-center gap-1" title="Downloads / Pulls">
-                    <Download className="w-3.5 h-3.5 text-indigo-400" />
+                    <Download className="w-3.5 h-3.5 text-teal-400" />
                     <span>{formatNumber(agent.downloads)}</span>
                   </span>
                 </div>

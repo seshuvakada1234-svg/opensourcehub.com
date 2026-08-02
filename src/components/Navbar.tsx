@@ -58,15 +58,15 @@ export const Navbar: React.FC<NavbarProps> = ({
           onClick={() => handleNavClick('home')}
           className="flex items-center gap-2 text-left group cursor-pointer shrink-0"
         >
-          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-tr from-violet-600 via-indigo-600 to-cyan-400 p-0.5 shadow-lg shadow-indigo-500/20 group-hover:scale-105 transition-transform">
+          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-tr from-emerald-600 via-teal-600 to-cyan-400 p-0.5 shadow-lg shadow-emerald-500/20 group-hover:scale-105 transition-transform">
             <div className="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
-              <Code2 className="w-4 h-4 sm:w-5 sm:h-5 text-indigo-400 group-hover:text-cyan-300 transition-colors" />
+              <Code2 className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400 group-hover:text-teal-300 transition-colors" />
             </div>
           </div>
           <div>
             <div className="flex items-center gap-1.5 sm:gap-2">
-              <span className="font-bold text-base sm:text-lg tracking-tight text-white group-hover:text-indigo-300 transition-colors">
-                OpenSource<span className="text-indigo-400">Hub</span>
+              <span className="font-bold text-base sm:text-lg tracking-tight text-white group-hover:text-emerald-300 transition-colors">
+                OpenSource<span className="text-emerald-400">Hub</span>
               </span>
             </div>
           </div>
@@ -79,11 +79,11 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => handleNavClick('search', 'type=model')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
               currentTab === 'search' && searchTypeParam === 'model'
-                ? 'bg-indigo-600/20 text-indigo-300 border border-indigo-500/30'
+                ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
                 : 'text-slate-300 hover:text-white hover:bg-slate-900'
             }`}
           >
-            <Cpu className="w-4 h-4 text-violet-400" />
+            <Cpu className="w-4 h-4 text-teal-400" />
             <span>Models</span>
           </button>
 
@@ -92,7 +92,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => handleNavClick('agents')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
               currentTab === 'agents'
-                ? 'bg-indigo-600/20 text-indigo-300 border border-indigo-500/30'
+                ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
                 : 'text-slate-300 hover:text-white hover:bg-slate-900'
             }`}
           >
@@ -105,7 +105,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => handleNavClick('search', 'type=project')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
               currentTab === 'search' && searchTypeParam === 'project'
-                ? 'bg-indigo-600/20 text-indigo-300 border border-indigo-500/30'
+                ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
                 : 'text-slate-300 hover:text-white hover:bg-slate-900'
             }`}
           >
@@ -118,7 +118,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => handleNavClick('companies')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
               currentTab === 'companies'
-                ? 'bg-indigo-600/20 text-indigo-300 border border-indigo-500/30'
+                ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
                 : 'text-slate-300 hover:text-white hover:bg-slate-900'
             }`}
           >
@@ -131,11 +131,11 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => handleNavClick('compare')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
               currentTab === 'compare'
-                ? 'bg-indigo-600/20 text-indigo-300 border border-indigo-500/30'
+                ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
                 : 'text-slate-300 hover:text-white hover:bg-slate-900'
             }`}
           >
-            <BarChart3 className="w-4 h-4 text-pink-400" />
+            <BarChart3 className="w-4 h-4 text-teal-400" />
             <span>Compare</span>
           </button>
 
@@ -178,11 +178,11 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick={() => handleNavClick('search', 'type=model')}
               className={`flex items-center gap-2 p-3 rounded-xl border text-left min-h-[48px] ${
                 currentTab === 'search' && searchTypeParam === 'model'
-                  ? 'bg-indigo-600/20 text-indigo-300 border-indigo-500/40'
+                  ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
                   : 'bg-slate-900/80 text-slate-200 border-slate-800'
               }`}
             >
-              <Cpu className="w-5 h-5 text-violet-400" />
+              <Cpu className="w-5 h-5 text-teal-400" />
               <span>AI Models</span>
             </button>
 
@@ -226,11 +226,11 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick={() => handleNavClick('compare')}
               className={`flex items-center gap-2 p-3 rounded-xl border text-left min-h-[48px] ${
                 currentTab === 'compare'
-                  ? 'bg-pink-600/20 text-pink-300 border-pink-500/40'
+                  ? 'bg-teal-600/20 text-teal-300 border-teal-500/40'
                   : 'bg-slate-900/80 text-slate-200 border-slate-800'
               }`}
             >
-              <BarChart3 className="w-5 h-5 text-pink-400" />
+              <BarChart3 className="w-5 h-5 text-teal-400" />
               <span>Compare</span>
             </button>
 

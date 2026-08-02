@@ -24,7 +24,7 @@ export const Footer: React.FC<FooterProps> = ({
         {/* Brand Column */}
         <div className="space-y-3.5 lg:col-span-2">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-violet-600 via-indigo-600 to-cyan-500 flex items-center justify-center shadow-md shadow-indigo-600/30">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-600 via-teal-600 to-cyan-500 flex items-center justify-center shadow-md shadow-emerald-600/30">
               <Code2 className="w-5 h-5 text-white" />
             </div>
             <span className="font-extrabold text-white text-lg tracking-tight">OpenSourceHub</span>
@@ -33,7 +33,7 @@ export const Footer: React.FC<FooterProps> = ({
             The open ecosystem platform index. Track AI models, autonomous agents, developer tools, MCP servers, and framework releases in real time across GitHub and Hugging Face.
           </p>
           <div className="flex items-center gap-2 text-xs text-slate-400 font-mono bg-slate-900/80 px-3 py-1.5 rounded-lg border border-slate-800 w-fit">
-            <Globe className="w-3.5 h-3.5 text-indigo-400" />
+            <Globe className="w-3.5 h-3.5 text-teal-400" />
             <span>Updated Daily Index</span>
           </div>
         </div>
@@ -43,27 +43,27 @@ export const Footer: React.FC<FooterProps> = ({
           <h4 className="font-bold text-white mb-3 text-xs uppercase tracking-wider">AI Index</h4>
           <ul className="space-y-2 text-xs">
             <li>
-              <button onClick={() => onSelectTab('search', 'DeepSeek')} className="hover:text-indigo-400 transition-colors cursor-pointer">
+              <button onClick={() => onSelectTab('search', 'DeepSeek')} className="hover:text-teal-400 transition-colors cursor-pointer">
                 DeepSeek-R1 & V3
               </button>
             </li>
             <li>
-              <button onClick={() => onSelectTab('search', 'Qwen')} className="hover:text-indigo-400 transition-colors cursor-pointer">
+              <button onClick={() => onSelectTab('search', 'Qwen')} className="hover:text-teal-400 transition-colors cursor-pointer">
                 Alibaba Qwen 2.5 Series
               </button>
             </li>
             <li>
-              <button onClick={() => onSelectTab('search', 'GLM')} className="hover:text-indigo-400 transition-colors cursor-pointer">
+              <button onClick={() => onSelectTab('search', 'GLM')} className="hover:text-teal-400 transition-colors cursor-pointer">
                 Zhipu GLM-4 Models
               </button>
             </li>
             <li>
-              <button onClick={() => onSelectTab('search', 'OpenHands')} className="hover:text-indigo-400 transition-colors cursor-pointer">
+              <button onClick={() => onSelectTab('search', 'OpenHands')} className="hover:text-teal-400 transition-colors cursor-pointer">
                 OpenHands Agent
               </button>
             </li>
             <li>
-              <button onClick={() => onSelectTab('search', 'Claude Code')} className="hover:text-indigo-400 transition-colors cursor-pointer">
+              <button onClick={() => onSelectTab('search', 'Claude Code')} className="hover:text-teal-400 transition-colors cursor-pointer">
                 Claude Code CLI
               </button>
             </li>
@@ -75,12 +75,12 @@ export const Footer: React.FC<FooterProps> = ({
           <h4 className="font-bold text-white mb-3 text-xs uppercase tracking-wider">Navigation & Platform</h4>
           <ul className="space-y-2 text-xs">
             <li>
-              <button onClick={() => setActiveModal('about')} className="hover:text-indigo-400 transition-colors cursor-pointer">
+              <button onClick={() => setActiveModal('about')} className="hover:text-teal-400 transition-colors cursor-pointer">
                 About OpenSourceHub
               </button>
             </li>
             <li>
-              <button onClick={() => setActiveModal('api')} className="hover:text-indigo-400 transition-colors cursor-pointer">
+              <button onClick={() => setActiveModal('api')} className="hover:text-teal-400 transition-colors cursor-pointer">
                 REST & GraphQL API
               </button>
             </li>
@@ -90,9 +90,9 @@ export const Footer: React.FC<FooterProps> = ({
                   if (onOpenSubmitModal) onOpenSubmitModal();
                   else onSelectTab('search');
                 }} 
-                className="hover:text-indigo-400 transition-colors cursor-pointer text-indigo-300 font-semibold flex items-center gap-1"
+                className="hover:text-teal-400 transition-colors cursor-pointer text-teal-300 font-semibold flex items-center gap-1"
               >
-                <Send className="w-3 h-3 text-indigo-400" /> Submit Project
+                <Send className="w-3 h-3 text-teal-400" /> Submit Project
               </button>
             </li>
             <li>
@@ -100,7 +100,7 @@ export const Footer: React.FC<FooterProps> = ({
                 href="https://github.com" 
                 target="_blank" 
                 rel="noreferrer" 
-                className="hover:text-indigo-400 transition-colors cursor-pointer inline-flex items-center gap-1"
+                className="hover:text-teal-400 transition-colors cursor-pointer inline-flex items-center gap-1"
               >
                 <Github className="w-3 h-3" /> GitHub Index Repo
               </a>
@@ -113,17 +113,17 @@ export const Footer: React.FC<FooterProps> = ({
           <h4 className="font-bold text-white mb-3 text-xs uppercase tracking-wider">Legal & Contact</h4>
           <ul className="space-y-2 text-xs">
             <li>
-              <button onClick={() => setActiveModal('privacy')} className="hover:text-indigo-400 transition-colors cursor-pointer">
+              <button onClick={() => setActiveModal('privacy')} className="hover:text-teal-400 transition-colors cursor-pointer">
                 Privacy Policy
               </button>
             </li>
             <li>
-              <button onClick={() => setActiveModal('terms')} className="hover:text-indigo-400 transition-colors cursor-pointer">
+              <button onClick={() => setActiveModal('terms')} className="hover:text-teal-400 transition-colors cursor-pointer">
                 Terms of Service
               </button>
             </li>
             <li>
-              <button onClick={() => setActiveModal('contact')} className="hover:text-indigo-400 transition-colors cursor-pointer">
+              <button onClick={() => setActiveModal('contact')} className="hover:text-teal-400 transition-colors cursor-pointer">
                 Contact & Support
               </button>
             </li>
@@ -157,7 +157,7 @@ export const Footer: React.FC<FooterProps> = ({
 
             {activeModal === 'about' && (
               <div className="space-y-3">
-                <div className="flex items-center gap-2 text-indigo-400">
+                <div className="flex items-center gap-2 text-teal-400">
                   <Sparkles className="w-5 h-5" />
                   <h3 className="text-lg font-bold text-white">About OpenSourceHub</h3>
                 </div>
@@ -176,7 +176,7 @@ export const Footer: React.FC<FooterProps> = ({
                 <p className="text-xs text-slate-300 leading-relaxed">
                   Access live index data programmatically:
                 </p>
-                <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 font-mono text-[11px] text-indigo-300 space-y-1">
+                <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 font-mono text-[11px] text-teal-300 space-y-1">
                   <p>GET /api/items?type=model</p>
                   <p>GET /api/search?q=deepseek</p>
                   <p>GET /api/companies/google</p>
@@ -211,7 +211,7 @@ export const Footer: React.FC<FooterProps> = ({
 
             {activeModal === 'contact' && (
               <div className="space-y-3">
-                <div className="flex items-center gap-2 text-violet-400">
+                <div className="flex items-center gap-2 text-teal-400">
                   <Mail className="w-5 h-5" />
                   <h3 className="text-lg font-bold text-white">Contact & Support</h3>
                 </div>
@@ -220,7 +220,7 @@ export const Footer: React.FC<FooterProps> = ({
                 </p>
                 <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 text-xs text-slate-200">
                   <p className="font-semibold text-white">Email Support:</p>
-                  <p className="text-indigo-400 font-mono">support@opensourcehub.dev</p>
+                  <p className="text-teal-400 font-mono">support@opensourcehub.dev</p>
                 </div>
               </div>
             )}
@@ -228,7 +228,7 @@ export const Footer: React.FC<FooterProps> = ({
             <div className="mt-5 pt-3 border-t border-slate-800 flex justify-end">
               <button
                 onClick={() => setActiveModal(null)}
-                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold"
+                className="px-4 py-2 bg-gradient-to-r from-emerald-500 to-teal-500 hover:opacity-90 text-white rounded-xl text-xs font-semibold cursor-pointer"
               >
                 Close
               </button>

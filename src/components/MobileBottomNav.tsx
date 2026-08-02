@@ -30,7 +30,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
         id="mobile-nav-home"
         onClick={() => onSelectTab('home')}
         className={`flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl transition-all min-h-[48px] justify-center cursor-pointer ${
-          isHome ? 'text-indigo-400 bg-indigo-500/10 font-bold' : 'text-slate-400 hover:text-slate-200'
+          isHome ? 'text-emerald-400 bg-emerald-500/10 font-bold' : 'text-slate-400 hover:text-slate-200'
         }`}
       >
         <Home className="w-5 h-5" />
@@ -42,7 +42,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
         id="mobile-nav-search"
         onClick={() => onSelectTab('search')}
         className={`flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl transition-all min-h-[48px] justify-center cursor-pointer ${
-          isSearchAll ? 'text-indigo-400 bg-indigo-500/10 font-bold' : 'text-slate-400 hover:text-slate-200'
+          isSearchAll ? 'text-teal-400 bg-teal-500/10 font-bold' : 'text-slate-400 hover:text-slate-200'
         }`}
       >
         <Search className="w-5 h-5" />
@@ -54,7 +54,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
         id="mobile-nav-models"
         onClick={() => onSelectTab('search', 'type=model')}
         className={`flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl transition-all min-h-[48px] justify-center cursor-pointer ${
-          isModels ? 'text-violet-400 bg-violet-500/10 font-bold' : 'text-slate-400 hover:text-slate-200'
+          isModels ? 'text-teal-400 bg-teal-500/10 font-bold' : 'text-slate-400 hover:text-slate-200'
         }`}
       >
         <Cpu className="w-5 h-5" />
@@ -84,7 +84,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
           }
         }}
         className={`flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl transition-all min-h-[48px] justify-center cursor-pointer ${
-          isFavorites ? 'text-pink-400 bg-pink-500/10 font-bold' : 'text-slate-400 hover:text-slate-200'
+          isFavorites ? 'text-emerald-400 bg-emerald-500/10 font-bold' : 'text-slate-400 hover:text-slate-200'
         }`}
       >
         {user ? (

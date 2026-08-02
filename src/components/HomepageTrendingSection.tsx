@@ -79,7 +79,7 @@ export const HomepageTrendingSection: React.FC<HomepageTrendingSectionProps> = (
               onClick={() => setActiveKey(tab.key)}
               className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 isActive
-                  ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-lg shadow-indigo-500/20 border border-indigo-400/30'
+                  ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/20 border border-emerald-400/30'
                   : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
               }`}
             >
@@ -115,7 +115,7 @@ export const HomepageTrendingSection: React.FC<HomepageTrendingSectionProps> = (
         <button
           id="btn-explore-search"
           onClick={() => onSelectTab('search')}
-          className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-400 hover:text-indigo-300 transition-colors"
+          className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-400 hover:text-emerald-300 transition-colors"
         >
           <span>Open Full Search</span>
           <ChevronRight className="w-3.5 h-3.5" />
@@ -145,10 +145,10 @@ export const HomepageTrendingSection: React.FC<HomepageTrendingSectionProps> = (
                 key={item.id}
                 id={`hp-item-${item.slug}`}
                 onClick={() => onSelectItem(item)}
-                className="group relative flex flex-col justify-between bg-slate-900/90 border border-slate-800 hover:border-indigo-500/50 rounded-2xl p-5 shadow-lg hover:shadow-indigo-500/10 transition-all duration-300 cursor-pointer overflow-hidden h-full"
+                className="group relative flex flex-col justify-between bg-slate-900/90 border border-slate-800 hover:border-emerald-500/50 rounded-2xl p-5 shadow-lg hover:shadow-emerald-500/10 transition-all duration-300 cursor-pointer overflow-hidden h-full"
               >
                 {/* Top accent */}
-                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-indigo-500 via-purple-500 to-amber-500 opacity-0 group-hover:opacity-100 transition-opacity" />
+                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 via-teal-500 to-amber-500 opacity-0 group-hover:opacity-100 transition-opacity" />
 
                 <div>
                   {/* Header */}
@@ -166,14 +166,14 @@ export const HomepageTrendingSection: React.FC<HomepageTrendingSectionProps> = (
                         />
                       </div>
                       <div className="min-w-0">
-                        <h3 className="font-bold text-white text-base group-hover:text-indigo-300 transition-colors line-clamp-2 break-words">
+                        <h3 className="font-bold text-white text-base group-hover:text-emerald-300 transition-colors line-clamp-2 break-words">
                           {item.name}
                         </h3>
                         <p className="text-xs text-slate-400 truncate">{item.company}</p>
                       </div>
                     </div>
 
-                    <span className="px-2 py-0.5 text-[10px] font-bold rounded-full uppercase tracking-wider shrink-0 bg-slate-950 text-indigo-300 border border-slate-800">
+                    <span className="px-2 py-0.5 text-[10px] font-bold rounded-full uppercase tracking-wider shrink-0 bg-slate-950 text-emerald-300 border border-slate-800">
                       {item.type}
                     </span>
                   </div>
@@ -220,7 +220,7 @@ export const HomepageTrendingSection: React.FC<HomepageTrendingSectionProps> = (
                     </span>
                     {downloads > 0 && (
                       <span className="flex items-center gap-1" title="Downloads">
-                        <Download className="w-3.5 h-3.5 text-indigo-400" />
+                        <Download className="w-3.5 h-3.5 text-teal-400" />
                         <span>{formatNumber(downloads)}</span>
                       </span>
                     )}

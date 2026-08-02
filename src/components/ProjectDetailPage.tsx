@@ -168,13 +168,13 @@ export const ProjectDetailPage: React.FC<ProjectDetailProps> = ({
     if (totalBytes === 0) return [];
 
     const colors = [
-      'bg-indigo-500',
-      'bg-violet-500',
+      'bg-emerald-500',
+      'bg-teal-500',
       'bg-cyan-500',
       'bg-amber-500',
-      'bg-emerald-500',
-      'bg-pink-500',
-      'bg-teal-500'
+      'bg-emerald-600',
+      'bg-teal-600',
+      'bg-cyan-600'
     ];
 
     return Object.entries(githubData.languages).map(([lang, bytes], idx) => ({
@@ -338,7 +338,7 @@ export const ProjectDetailPage: React.FC<ProjectDetailProps> = ({
                   )}
 
                   {isLoadingLive && (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 text-xs font-medium animate-pulse">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-teal-500/10 text-teal-400 border border-teal-500/20 text-xs font-medium animate-pulse">
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
                       Live GitHub Fetching...
                     </span>
@@ -355,7 +355,7 @@ export const ProjectDetailPage: React.FC<ProjectDetailProps> = ({
                     <span>{project.company}</span>
                   </button>
                   <span className="text-slate-600">•</span>
-                  <span className="px-2 py-0.5 rounded bg-slate-950 text-indigo-300 border border-slate-800 text-xs">
+                  <span className="px-2 py-0.5 rounded bg-slate-950 text-teal-300 border border-slate-800 text-xs">
                     {project.category}
                   </span>
                 </p>
@@ -373,7 +373,7 @@ export const ProjectDetailPage: React.FC<ProjectDetailProps> = ({
                   {(project.fullDescription || project.description).length > 200 && (
                     <button
                       onClick={() => setIsDescriptionExpanded(!isDescriptionExpanded)}
-                      className="sm:hidden mt-1 text-xs font-semibold text-indigo-400 hover:text-indigo-300 flex items-center gap-1"
+                      className="sm:hidden mt-1 text-xs font-semibold text-teal-400 hover:text-teal-300 flex items-center gap-1"
                     >
                       <span>{isDescriptionExpanded ? 'Show Less' : 'Read More'}</span>
                       {isDescriptionExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
@@ -471,11 +471,11 @@ export const ProjectDetailPage: React.FC<ProjectDetailProps> = ({
                 onClick={() => setActiveTab('readme')}
                 className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap min-h-[44px] ${
                   activeTab === 'readme'
-                    ? 'bg-indigo-600 text-white shadow-md'
+                    ? 'bg-teal-600 text-white shadow-md'
                     : 'bg-slate-900/80 text-slate-300 hover:text-white border border-slate-800'
                 }`}
               >
-                <FileText className="w-4 h-4 text-indigo-300" />
+                <FileText className="w-4 h-4 text-teal-300" />
                 <span>README & Docs</span>
               </button>
 
@@ -512,20 +512,20 @@ export const ProjectDetailPage: React.FC<ProjectDetailProps> = ({
                 {/* README Search & Header */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800/80 pb-4">
                   <h3 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
-                    <FileText className="w-5 h-5 text-indigo-400" />
+                    <FileText className="w-5 h-5 text-teal-400" />
                     <span>Repository README</span>
                   </h3>
 
                   {/* README Search Bar */}
                   <div className="relative w-full sm:w-72">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-indigo-400" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-teal-400" />
                     <input
                       id="readme-search-input"
                       type="text"
                       value={readmeSearch}
                       onChange={(e) => setReadmeSearch(e.target.value)}
                       placeholder="Search inside README..."
-                      className="w-full pl-9 pr-3 py-2 text-xs bg-slate-950 border border-slate-800 rounded-xl text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 min-h-[44px]"
+                      className="w-full pl-9 pr-3 py-2 text-xs bg-slate-950 border border-slate-800 rounded-xl text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-500 min-h-[44px]"
                     />
                   </div>
                 </div>
@@ -585,7 +585,7 @@ export const ProjectDetailPage: React.FC<ProjectDetailProps> = ({
                           href={rel.html_url}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1 text-xs text-indigo-400 hover:text-indigo-300 font-semibold"
+                          className="inline-flex items-center gap-1 text-xs text-teal-400 hover:text-teal-300 font-semibold"
                         >
                           <span>View on GitHub Releases</span>
                           <ExternalLink className="w-3.5 h-3.5" />
@@ -656,7 +656,7 @@ export const ProjectDetailPage: React.FC<ProjectDetailProps> = ({
               <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-8 space-y-6 shadow-xl">
                 <div>
                   <h3 className="text-xl font-bold text-white flex items-center gap-2">
-                    <Sparkles className="w-5 h-5 text-indigo-400" />
+                    <Sparkles className="w-5 h-5 text-emerald-400" />
                     <span>Similar & Related Repositories</span>
                   </h3>
                   <p className="text-xs text-slate-400 mt-1">
@@ -672,12 +672,12 @@ export const ProjectDetailPage: React.FC<ProjectDetailProps> = ({
                         if (onSelectProject) onSelectProject(relP.slug);
                         else onSelectTab('detail', `id=${relP.id}`);
                       }}
-                      className="p-4 rounded-xl bg-slate-950 border border-slate-800 hover:border-indigo-500/50 transition-all cursor-pointer space-y-2 group"
+                      className="p-4 rounded-xl bg-slate-950 border border-slate-800 hover:border-teal-500/50 transition-all cursor-pointer space-y-2 group"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2.5">
                           <img src={relP.logo} alt={relP.name} className="w-7 h-7 rounded-lg object-contain bg-slate-900 p-0.5" />
-                          <h4 className="font-bold text-white text-sm group-hover:text-indigo-300 transition-colors truncate">
+                          <h4 className="font-bold text-white text-sm group-hover:text-teal-300 transition-colors truncate">
                             {relP.name}
                           </h4>
                         </div>
@@ -722,7 +722,7 @@ export const ProjectDetailPage: React.FC<ProjectDetailProps> = ({
 
                 <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-950 border border-slate-800/80">
                   <span className="text-slate-400 flex items-center gap-1.5 font-medium">
-                    <GitFork className="w-4 h-4 text-indigo-400" />
+                    <GitFork className="w-4 h-4 text-teal-400" />
                     Forks
                   </span>
                   <span className="font-bold text-white">{formatNumber(forksCount)}</span>
@@ -738,10 +738,10 @@ export const ProjectDetailPage: React.FC<ProjectDetailProps> = ({
 
                 <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-950 border border-slate-800/80">
                   <span className="text-slate-400 flex items-center gap-1.5 font-medium">
-                    <Users className="w-4 h-4 text-violet-400" />
+                    <Users className="w-4 h-4 text-teal-400" />
                     Contributors
                   </span>
-                  <span className="font-bold text-violet-300">{contributorsCount} contributors</span>
+                  <span className="font-bold text-teal-300">{contributorsCount} contributors</span>
                 </div>
 
                 <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-950 border border-slate-800/80">
@@ -770,7 +770,7 @@ export const ProjectDetailPage: React.FC<ProjectDetailProps> = ({
 
                 <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-950 border border-slate-800/80">
                   <span className="text-slate-400 flex items-center gap-1.5 font-medium">
-                    <Clock className="w-4 h-4 text-pink-400" />
+                    <Clock className="w-4 h-4 text-emerald-400" />
                     Last Commit
                   </span>
                   <span className="font-medium text-slate-300">{lastCommitDate}</span>
@@ -823,20 +823,20 @@ export const ProjectDetailPage: React.FC<ProjectDetailProps> = ({
                   {hfData.details.downloads && (
                     <div className="flex items-center justify-between p-2 rounded-xl bg-slate-950 border border-slate-800">
                       <span className="text-slate-400 flex items-center gap-1">
-                        <Download className="w-3.5 h-3.5 text-indigo-400" />
+                        <Download className="w-3.5 h-3.5 text-teal-400" />
                         HF Downloads
                       </span>
-                      <span className="font-bold text-indigo-300">{formatNumber(hfData.details.downloads)}</span>
+                      <span className="font-bold text-teal-300">{formatNumber(hfData.details.downloads)}</span>
                     </div>
                   )}
 
                   {hfData.details.likes && (
                     <div className="flex items-center justify-between p-2 rounded-xl bg-slate-950 border border-slate-800">
                       <span className="text-slate-400 flex items-center gap-1">
-                        <Heart className="w-3.5 h-3.5 text-pink-400" />
+                        <Heart className="w-3.5 h-3.5 text-emerald-400" />
                         HF Likes
                       </span>
-                      <span className="font-bold text-pink-300">{formatNumber(hfData.details.likes)}</span>
+                      <span className="font-bold text-emerald-300">{formatNumber(hfData.details.likes)}</span>
                     </div>
                   )}
 
@@ -851,8 +851,8 @@ export const ProjectDetailPage: React.FC<ProjectDetailProps> = ({
             )}
 
             {/* Live Data Verification Tag */}
-            <div className="p-4 rounded-2xl bg-indigo-950/20 border border-indigo-500/30 text-xs text-indigo-300 flex items-start gap-3">
-              <Sparkles className="w-4 h-4 text-indigo-400 shrink-0 mt-0.5 animate-pulse" />
+            <div className="p-4 rounded-2xl bg-emerald-950/20 border border-emerald-500/30 text-xs text-emerald-300 flex items-start gap-3">
+              <Sparkles className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5 animate-pulse" />
               <div>
                 <p className="font-bold text-white">Live Data Synchronization</p>
                 <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">

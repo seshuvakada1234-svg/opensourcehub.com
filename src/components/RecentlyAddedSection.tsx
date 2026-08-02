@@ -38,8 +38,8 @@ export const RecentlyAddedSection: React.FC<RecentlyAddedProps> = ({
     return {
       name: 'GitHub',
       icon: Github,
-      color: 'bg-indigo-500/10 text-indigo-400 border-indigo-500/30 hover:bg-indigo-500/20',
-      badgeColor: 'text-indigo-400'
+      color: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/20',
+      badgeColor: 'text-emerald-400'
     };
   };
 
@@ -112,7 +112,7 @@ export const RecentlyAddedSection: React.FC<RecentlyAddedProps> = ({
                           onError={(e) => ((e.target as HTMLElement).style.display = 'none')}
                         />
                       ) : item.type === 'model' ? (
-                        <Cpu className="w-5 h-5 text-violet-400" />
+                        <Cpu className="w-5 h-5 text-teal-400" />
                       ) : item.type === 'agent' ? (
                         <Bot className="w-5 h-5 text-cyan-400" />
                       ) : (
@@ -151,7 +151,7 @@ export const RecentlyAddedSection: React.FC<RecentlyAddedProps> = ({
                     </span>
                   )}
                   {item.primaryLanguage && (
-                    <span className="px-2 py-0.5 text-[10px] font-medium rounded bg-slate-950 text-indigo-300 border border-slate-800">
+                    <span className="px-2 py-0.5 text-[10px] font-medium rounded bg-slate-950 text-teal-300 border border-slate-800">
                       {item.primaryLanguage}
                     </span>
                   )}

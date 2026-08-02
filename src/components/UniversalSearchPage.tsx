@@ -121,8 +121,8 @@ const VOICE_CATEGORIES: {
   {
     name: 'Text-to-Speech',
     icon: Volume2,
-    color: 'text-violet-400',
-    badgeBg: 'bg-violet-500/10 text-violet-300 border-violet-500/20',
+    color: 'text-teal-400',
+    badgeBg: 'bg-teal-500/10 text-teal-300 border-teal-500/20',
     description: 'Voice synthesis, expressive TTS models, and neural audio generation.'
   },
   {
@@ -135,8 +135,8 @@ const VOICE_CATEGORIES: {
   {
     name: 'Audio Frameworks',
     icon: Layers,
-    color: 'text-indigo-400',
-    badgeBg: 'bg-indigo-500/10 text-indigo-300 border-indigo-500/20',
+    color: 'text-emerald-400',
+    badgeBg: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20',
     description: 'Toolkits, processing engines, and libraries for audio signals and speech.'
   }
 ];
@@ -415,14 +415,14 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
         className={`group relative flex flex-col justify-between bg-slate-900/90 border rounded-2xl p-5 shadow-lg transition-all duration-300 cursor-pointer h-full hover:-translate-y-0.5 ${
           !isOpenSource
             ? 'border-amber-500/30 hover:border-amber-500/60 bg-amber-950/10'
-            : 'border-slate-800 hover:border-indigo-500/50 hover:shadow-indigo-500/10'
+            : 'border-slate-800 hover:border-emerald-500/50 hover:shadow-emerald-500/10'
         }`}
       >
         <div className="space-y-3">
           {/* Top Header Row: Logo, Title, Owner, Type & OS Badge */}
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-11 h-11 rounded-xl bg-slate-950 border border-slate-800 p-2 flex items-center justify-center shrink-0 shadow-inner group-hover:border-indigo-500/30 transition-colors">
+              <div className="w-11 h-11 rounded-xl bg-slate-950 border border-slate-800 p-2 flex items-center justify-center shrink-0 shadow-inner group-hover:border-emerald-500/30 transition-colors">
                 <img
                   src={item.logo}
                   alt={item.name}
@@ -440,7 +440,7 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
                       #{itemRank}
                     </span>
                   )}
-                  <h3 className="font-bold text-white text-base group-hover:text-indigo-300 transition-colors line-clamp-2 break-words">
+                  <h3 className="font-bold text-white text-base group-hover:text-emerald-300 transition-colors line-clamp-2 break-words">
                     {item.name}
                   </h3>
                 </div>
@@ -448,7 +448,7 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
                   <Building2 className="w-3.5 h-3.5 text-slate-500 shrink-0" />
                   <span className="truncate font-medium">{companyName}</span>
                   <span className="text-slate-600">•</span>
-                  <span className="text-[10px] text-indigo-400 font-semibold">{itemSource}</span>
+                  <span className="text-[10px] text-emerald-400 font-semibold">{itemSource}</span>
                 </div>
               </div>
             </div>
@@ -508,8 +508,8 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
 
             {/* License */}
             {licenseVal && licenseVal !== 'No official data available.' && (
-              <span className="px-2 py-0.5 font-medium rounded bg-slate-950 text-indigo-300 border border-slate-800 flex items-center gap-1">
-                <Shield className="w-3 h-3 text-indigo-400 shrink-0" />
+              <span className="px-2 py-0.5 font-medium rounded bg-slate-950 text-teal-300 border border-slate-800 flex items-center gap-1">
+                <Shield className="w-3 h-3 text-teal-400 shrink-0" />
                 <span>{licenseVal}</span>
               </span>
             )}
@@ -543,7 +543,7 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
               {tagsList.map((tag) => (
                 <span
                   key={tag}
-                  className="px-1.5 py-0.5 text-[10px] rounded bg-slate-950 text-slate-400 border border-slate-800/80 hover:text-indigo-300 transition-colors"
+                  className="px-1.5 py-0.5 text-[10px] rounded bg-slate-950 text-slate-400 border border-slate-800/80 hover:text-emerald-300 transition-colors"
                 >
                   #{tag}
                 </span>
@@ -574,13 +574,13 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
             {/* Hugging Face Downloads */}
             {downloadsVal !== undefined && downloadsVal > 0 && (
               <span className="flex items-center gap-1" title="Hugging Face Downloads">
-                <Download className="w-3.5 h-3.5 text-indigo-400" />
+                <Download className="w-3.5 h-3.5 text-teal-400" />
                 <span className="font-semibold text-slate-200">{formatNumber(downloadsVal)}</span>
               </span>
             )}
           </div>
 
-          <span className="text-[11px] text-indigo-400 font-semibold group-hover:underline flex items-center gap-1">
+          <span className="text-[11px] text-emerald-400 font-semibold group-hover:underline flex items-center gap-1">
             <span>Details</span>
             <ArrowRight className="w-3 h-3" />
           </span>
@@ -620,7 +620,7 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-xl">
           {/* Main Search Input */}
           <div className="relative flex-1 w-full">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-indigo-400" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-emerald-400" />
             <input
               id="explorer-search-input"
               type="text"
@@ -632,12 +632,12 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
                 }
               }}
               placeholder="Search GitHub repositories & Hugging Face models (e.g. AI voice agent, trading agent, RAG, MCP)..."
-              className="w-full pl-11 pr-24 py-3 bg-slate-950 border border-slate-800 rounded-xl text-white placeholder-slate-500 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-indigo-500 min-h-[48px]"
+              className="w-full pl-11 pr-24 py-3 bg-slate-950 border border-slate-800 rounded-xl text-white placeholder-slate-500 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-emerald-500 min-h-[48px]"
             />
             <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-2">
               {(isLoading || isSearching) && (
-                <div className="flex items-center gap-1.5 px-2 py-1 bg-indigo-500/10 border border-indigo-500/30 rounded text-indigo-400 text-xs animate-pulse">
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-indigo-400" />
+                <div className="flex items-center gap-1.5 px-2 py-1 bg-emerald-500/10 border border-emerald-500/30 rounded text-emerald-400 text-xs animate-pulse">
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-400" />
                   <span className="hidden sm:inline font-mono">Searching...</span>
                 </div>
               )}
@@ -660,24 +660,24 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
               onClick={() => setForceGroupedView(!forceGroupedView)}
               className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors border min-h-[44px] ${
                 showGroupedView
-                  ? 'bg-indigo-600/20 text-indigo-300 border-indigo-500/40'
+                  ? 'bg-emerald-600/20 text-emerald-300 border-emerald-500/40'
                   : 'bg-slate-950 text-slate-400 border-slate-800 hover:text-white'
               }`}
             >
-              {showGroupedView ? <LayoutGrid className="w-4 h-4 text-indigo-400" /> : <ListFilter className="w-4 h-4" />}
+              {showGroupedView ? <LayoutGrid className="w-4 h-4 text-emerald-400" /> : <ListFilter className="w-4 h-4" />}
               <span>Voice Categories</span>
             </button>
 
             {/* Sort Selector */}
             <div className="flex items-center gap-1.5 text-xs text-slate-400 shrink-0">
-              <ArrowUpDown className="w-3.5 h-3.5 text-indigo-400" />
+              <ArrowUpDown className="w-3.5 h-3.5 text-emerald-400" />
               <span>Sort:</span>
             </div>
             <select
               id="explorer-sort-select"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
-              className="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 min-h-[44px]"
+              className="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 min-h-[44px]"
             >
               <option value="relevance">Semantic Relevance</option>
               <option value="stars">Highest Stars / Likes</option>
@@ -706,7 +706,7 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
                 }}
                 className={`px-3 py-1.5 rounded-xl transition-all duration-200 cursor-pointer whitespace-nowrap min-h-[36px] border ${
                   isActive
-                    ? 'bg-indigo-600 text-white font-semibold border-indigo-500 shadow-sm'
+                    ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-semibold border-emerald-400 shadow-sm'
                     : 'bg-slate-900/90 text-slate-300 hover:text-white hover:bg-slate-800 border-slate-800'
                 }`}
               >
@@ -719,10 +719,10 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
 
       {/* Semantic Query Expansion Banner */}
       {expandedQuery && (
-        <div className="bg-indigo-950/30 border border-indigo-500/30 rounded-2xl p-4 space-y-2 shadow-inner">
+        <div className="bg-emerald-950/30 border border-emerald-500/30 rounded-2xl p-4 space-y-2 shadow-inner">
           <div className="flex items-center justify-between flex-wrap gap-2">
-            <div className="flex items-center gap-2 text-indigo-300 font-bold text-xs">
-              <Sparkles className="w-4 h-4 text-indigo-400 animate-pulse" />
+            <div className="flex items-center gap-2 text-emerald-300 font-bold text-xs">
+              <Sparkles className="w-4 h-4 text-emerald-400 animate-pulse" />
               <span>Intelligent GitHub & Hugging Face Semantic Expansion</span>
             </div>
             {isVoiceSearch && (
@@ -735,7 +735,7 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
           <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-300">
             <span className="text-slate-400 font-medium">Expanded Search Terms:</span>
             {expandedQuery.synonyms.slice(0, 10).map((syn) => (
-              <span key={syn} className="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-indigo-300 font-mono">
+              <span key={syn} className="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-emerald-300 font-mono">
                 {syn}
               </span>
             ))}
@@ -757,7 +757,7 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
               onClick={() => setTypeFilter('all')}
               className={`px-3.5 py-2 rounded-xl transition-colors cursor-pointer whitespace-nowrap min-h-[44px] ${
                 typeFilter === 'all'
-                  ? 'bg-indigo-600 text-white font-semibold shadow-sm'
+                  ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-semibold shadow-sm'
                   : 'bg-slate-950 text-slate-300 hover:text-white border border-slate-800'
               }`}
             >
@@ -768,11 +768,11 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
               onClick={() => setTypeFilter('model')}
               className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition-colors cursor-pointer whitespace-nowrap min-h-[44px] ${
                 typeFilter === 'model'
-                  ? 'bg-violet-600 text-white font-semibold shadow-sm'
+                  ? 'bg-teal-600 text-white font-semibold shadow-sm'
                   : 'bg-slate-950 text-slate-300 hover:text-white border border-slate-800'
               }`}
             >
-              <Cpu className="w-4 h-4 text-violet-300" />
+              <Cpu className="w-4 h-4 text-teal-300" />
               Models
             </button>
             <button
@@ -820,7 +820,7 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
               type="checkbox"
               checked={isOpenSourceOnly}
               onChange={(e) => setIsOpenSourceOnly(e.target.checked)}
-              className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 bg-slate-950 border-slate-700"
+              className="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 bg-slate-950 border-slate-700"
             />
             <span className="font-semibold text-emerald-400 text-xs">Open Source Only</span>
           </label>
@@ -829,7 +829,7 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
         {/* Row 2: Secondary Dropdown Filters (Language & License) */}
         <div className="flex flex-wrap items-center gap-3 text-xs">
           <div className="flex items-center gap-1.5 text-slate-400 font-semibold">
-            <Filter className="w-3.5 h-3.5 text-indigo-400" />
+            <Filter className="w-3.5 h-3.5 text-emerald-400" />
             <span>Refine Results:</span>
           </div>
 
@@ -852,7 +852,7 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
 
           {/* License Selector */}
           <div className="flex items-center gap-1 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1.5 text-slate-300">
-            <Shield className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+            <Shield className="w-3.5 h-3.5 text-teal-400 shrink-0" />
             <select
               id="license-filter-select"
               value={licenseFilter}
@@ -876,7 +876,7 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
                 setCategoryFilter('all');
                 setCompanyFilter('');
               }}
-              className="text-xs text-indigo-400 hover:text-indigo-300 underline font-medium ml-auto"
+              className="text-xs text-emerald-400 hover:text-emerald-300 underline font-medium ml-auto"
             >
               Reset Refinements
             </button>
@@ -921,7 +921,7 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
         <div>
           Showing <strong className="text-white">{totalResults > 0 ? (currentPage - 1) * ITEMS_PER_PAGE + 1 : 0}</strong>–
           <strong className="text-white">{Math.min(currentPage * ITEMS_PER_PAGE, totalResults)}</strong> of{' '}
-          <strong className="text-indigo-400">{totalResults}</strong> GitHub repositories & Hugging Face models
+          <strong className="text-emerald-400">{totalResults}</strong> GitHub repositories & Hugging Face models
         </div>
 
         <div className="flex items-center gap-2">
@@ -938,7 +938,7 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
       {/* Results View / Loading Spinner / No Results Fallback / API Error State */}
       {(isLoading || isSearching) && filteredAndSortedItems.length === 0 ? (
         <div className="text-center py-24 bg-slate-900/40 border border-slate-800 rounded-2xl p-8 space-y-4">
-          <Loader2 className="w-10 h-10 text-indigo-400 animate-spin mx-auto" />
+          <Loader2 className="w-10 h-10 text-emerald-400 animate-spin mx-auto" />
           <h3 className="text-lg font-bold text-slate-200">Searching GitHub & Hugging Face...</h3>
           <p className="text-xs text-slate-400 max-w-md mx-auto">
             Fetching live repositories, models, and cache data for "{query || 'search query'}".
@@ -984,7 +984,7 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
               </p>
               <button
                 onClick={() => searchCtx.resetFilters()}
-                className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold min-h-[44px]"
+                className="px-4 py-2.5 bg-gradient-to-r from-emerald-500 to-teal-500 hover:opacity-90 text-white rounded-xl text-xs font-semibold min-h-[44px]"
               >
                 Reset All Filters
               </button>
@@ -1062,7 +1062,7 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
                     onClick={() => setCurrentPage(pageNum)}
                     className={`w-9 h-9 rounded-xl text-xs font-semibold transition-colors flex items-center justify-center ${
                       currentPage === pageNum
-                        ? 'bg-indigo-600 text-white shadow'
+                        ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow'
                         : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'
                     }`}
                   >
@@ -1089,7 +1089,7 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
               <button
                 id="infinite-load-more-btn"
                 onClick={() => setVisibleCount((prev) => prev + ITEMS_PER_PAGE)}
-                className="px-6 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-xl text-xs shadow-lg flex items-center gap-2 mx-auto min-h-[48px] transition-all"
+                className="px-6 py-3 bg-gradient-to-r from-emerald-500 to-teal-500 hover:opacity-90 text-white font-semibold rounded-xl text-xs shadow-lg flex items-center gap-2 mx-auto min-h-[48px] transition-all"
               >
                 <RefreshCw className="w-4 h-4 animate-spin-slow" />
                 <span>Load Next 20 Results ({totalResults - visibleCount} remaining)</span>

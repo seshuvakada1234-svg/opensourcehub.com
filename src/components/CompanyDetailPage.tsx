@@ -54,7 +54,7 @@ export const CompanyDetailPage: React.FC<CompanyDetailProps> = ({
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <h1 className="text-3xl font-extrabold text-white">{company.name}</h1>
-                {company.verified && <CheckCircle2 className="w-5 h-5 text-indigo-400" />}
+                {company.verified && <CheckCircle2 className="w-5 h-5 text-emerald-400" />}
               </div>
               <p className="text-xs text-slate-400 max-w-2xl">{company.description}</p>
               <p className="text-xs text-slate-500">{company.location}</p>
@@ -69,7 +69,7 @@ export const CompanyDetailPage: React.FC<CompanyDetailProps> = ({
                 rel="noreferrer"
                 className="flex items-center gap-1.5 px-4 py-2 bg-slate-950 border border-slate-800 hover:border-slate-700 rounded-xl text-xs font-semibold text-slate-200 cursor-pointer"
               >
-                <ExternalLink className="w-4 h-4 text-indigo-400" />
+                <ExternalLink className="w-4 h-4 text-teal-400" />
                 <span>GitHub Org</span>
               </a>
             )}
@@ -79,7 +79,7 @@ export const CompanyDetailPage: React.FC<CompanyDetailProps> = ({
                 href={company.websiteUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold cursor-pointer"
+                className="flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-emerald-500 to-teal-500 hover:opacity-90 text-white rounded-xl text-xs font-semibold cursor-pointer"
               >
                 <Globe className="w-4 h-4" />
                 <span>Website</span>
@@ -95,7 +95,7 @@ export const CompanyDetailPage: React.FC<CompanyDetailProps> = ({
           </div>
           <div className="p-3 bg-slate-950 rounded-xl border border-slate-800">
             <p className="text-slate-500 text-[10px] uppercase font-bold">AI Models</p>
-            <p className="text-base font-extrabold text-violet-300">{models.length}</p>
+            <p className="text-base font-extrabold text-teal-300">{models.length}</p>
           </div>
           <div className="p-3 bg-slate-950 rounded-xl border border-slate-800">
             <p className="text-slate-500 text-[10px] uppercase font-bold">AI Agents</p>
@@ -113,7 +113,7 @@ export const CompanyDetailPage: React.FC<CompanyDetailProps> = ({
         <button
           onClick={() => setActiveTab('all')}
           className={`px-3 py-1.5 rounded-lg transition-colors ${
-            activeTab === 'all' ? 'bg-indigo-600 text-white' : 'bg-slate-900 text-slate-400'
+            activeTab === 'all' ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white' : 'bg-slate-900 text-slate-400'
           }`}
         >
           All Ecosystem Repos ({allItems.length})
@@ -121,7 +121,7 @@ export const CompanyDetailPage: React.FC<CompanyDetailProps> = ({
         <button
           onClick={() => setActiveTab('models')}
           className={`px-3 py-1.5 rounded-lg transition-colors ${
-            activeTab === 'models' ? 'bg-violet-600 text-white' : 'bg-slate-900 text-slate-400'
+            activeTab === 'models' ? 'bg-teal-600 text-white' : 'bg-slate-900 text-slate-400'
           }`}
         >
           Models ({models.length})
@@ -150,7 +150,7 @@ export const CompanyDetailPage: React.FC<CompanyDetailProps> = ({
           <div
             key={item.id}
             onClick={() => onSelectItem(item)}
-            className="p-5 bg-slate-900 border border-slate-800 hover:border-indigo-500 rounded-2xl cursor-pointer space-y-3 h-full flex flex-col justify-between"
+            className="p-5 bg-slate-900 border border-slate-800 hover:border-emerald-500 rounded-2xl cursor-pointer space-y-3 h-full flex flex-col justify-between"
           >
             <div className="flex items-center justify-between gap-2">
               <h3 className="font-bold text-white text-base line-clamp-2 break-words">{item.name}</h3>

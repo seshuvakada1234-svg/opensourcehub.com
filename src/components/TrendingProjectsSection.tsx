@@ -20,11 +20,11 @@ export const TrendingProjectsSection: React.FC<TrendingProjectsProps> = ({
   const getLanguageColor = (lang: string) => {
     const l = lang.toLowerCase();
     if (l.includes('rust')) return 'bg-amber-500';
-    if (l.includes('python')) return 'bg-blue-500';
+    if (l.includes('python')) return 'bg-teal-500';
     if (l.includes('go')) return 'bg-cyan-500';
-    if (l.includes('typescript')) return 'bg-indigo-500';
+    if (l.includes('typescript')) return 'bg-emerald-400';
     if (l.includes('javascript')) return 'bg-yellow-400';
-    if (l.includes('c++')) return 'bg-pink-500';
+    if (l.includes('c++')) return 'bg-orange-500';
     return 'bg-emerald-500';
   };
 
@@ -75,11 +75,11 @@ export const TrendingProjectsSection: React.FC<TrendingProjectsProps> = ({
               onClick={() => setPeriod('week')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 period === 'week'
-                  ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 shadow-sm'
+                  ? 'bg-teal-500/20 text-teal-300 border border-teal-500/40 shadow-sm'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
-              <TrendingUp className="w-3.5 h-3.5 text-indigo-400" />
+              <TrendingUp className="w-3.5 h-3.5 text-teal-400" />
               <span>Trending This Week</span>
             </button>
           </div>
@@ -107,7 +107,7 @@ export const TrendingProjectsSection: React.FC<TrendingProjectsProps> = ({
               className="group relative flex flex-col justify-between bg-slate-900/90 border border-slate-800 hover:border-emerald-500/50 rounded-2xl p-5 shadow-lg hover:shadow-emerald-500/10 transition-all duration-300 cursor-pointer overflow-hidden h-full"
             >
               {/* Top gradient accent */}
-              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 via-teal-500 to-indigo-500 opacity-0 group-hover:opacity-100 transition-opacity" />
+              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 opacity-0 group-hover:opacity-100 transition-opacity" />
 
               <div>
                 {/* Header */}

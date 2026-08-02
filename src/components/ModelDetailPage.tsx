@@ -127,7 +127,7 @@ export const ModelDetailPage: React.FC<ModelDetailProps> = ({
 
       {/* Hero Header Card */}
       <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
-        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-violet-500 via-indigo-500 to-cyan-500" />
+        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500" />
 
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
           <div className="flex items-start gap-4">
@@ -166,11 +166,11 @@ export const ModelDetailPage: React.FC<ModelDetailProps> = ({
                 )}
               </div>
 
-              <p className="text-sm text-indigo-300 font-medium">
+              <p className="text-sm text-teal-300 font-medium">
                 Developed by{' '}
                 <button
                   onClick={() => onSelectTab('companies', model.companyId)}
-                  className="hover:underline font-semibold text-indigo-400"
+                  className="hover:underline font-semibold text-teal-400"
                 >
                   {model.company}
                 </button>
@@ -189,7 +189,7 @@ export const ModelDetailPage: React.FC<ModelDetailProps> = ({
               onClick={() => onBookmark(model.id)}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
                 isBookmarked
-                  ? 'bg-indigo-600/30 text-indigo-300 border-indigo-500'
+                  ? 'bg-emerald-600/30 text-emerald-300 border-emerald-500'
                   : 'bg-slate-950 border-slate-800 text-slate-300 hover:text-white'
               }`}
             >
@@ -233,7 +233,7 @@ export const ModelDetailPage: React.FC<ModelDetailProps> = ({
                 rel="noreferrer"
                 className="flex items-center gap-2 px-4 py-2.5 bg-slate-950 border border-slate-800 hover:border-slate-700 text-slate-200 hover:text-white rounded-xl text-xs font-semibold transition-colors cursor-pointer"
               >
-                <Globe className="w-4 h-4 text-indigo-400" />
+                <Globe className="w-4 h-4 text-teal-400" />
                 <span>Official Website</span>
               </a>
             )}
@@ -249,17 +249,17 @@ export const ModelDetailPage: React.FC<ModelDetailProps> = ({
 
           <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
             <p className="text-slate-500 uppercase font-semibold text-[10px]">License</p>
-            <p className="text-sm font-bold text-violet-300 mt-0.5">{model.license}</p>
+            <p className="text-sm font-bold text-teal-300 mt-0.5">{model.license}</p>
           </div>
 
           <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
             <p className="text-slate-500 uppercase font-semibold text-[10px]">Downloads</p>
-            <p className="text-sm font-bold text-indigo-300 mt-0.5">{formatNumber(model.downloads)}</p>
+            <p className="text-sm font-bold text-teal-300 mt-0.5">{formatNumber(model.downloads)}</p>
           </div>
 
           <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
             <p className="text-slate-500 uppercase font-semibold text-[10px]">Likes / Stars</p>
-            <p className="text-sm font-bold text-pink-300 mt-0.5">{formatNumber(model.likes)}</p>
+            <p className="text-sm font-bold text-emerald-300 mt-0.5">{formatNumber(model.likes)}</p>
           </div>
 
           <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
@@ -279,7 +279,7 @@ export const ModelDetailPage: React.FC<ModelDetailProps> = ({
         {/* Sizes & Languages */}
         <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 space-y-4">
           <h3 className="text-lg font-bold text-white flex items-center gap-2">
-            <Layers className="w-5 h-5 text-indigo-400" />
+            <Layers className="w-5 h-5 text-emerald-400" />
             <span>Available Parameters & Sizes</span>
           </h3>
 
@@ -287,7 +287,7 @@ export const ModelDetailPage: React.FC<ModelDetailProps> = ({
             {model.modelSizes.map((size) => (
               <span
                 key={size}
-                className="px-3 py-1.5 rounded-xl bg-indigo-950/50 border border-indigo-500/30 text-indigo-200 text-xs font-bold"
+                className="px-3 py-1.5 rounded-xl bg-emerald-950/50 border border-emerald-500/30 text-emerald-200 text-xs font-bold"
               >
                 {size}
               </span>
@@ -322,10 +322,10 @@ export const ModelDetailPage: React.FC<ModelDetailProps> = ({
             </div>
 
             <div className={`p-3 rounded-xl border flex items-center justify-between text-xs font-semibold ${
-              model.supportsVLLM ? 'bg-violet-950/30 border-violet-500/30 text-violet-300' : 'bg-slate-950/40 border-slate-800 text-slate-500'
+              model.supportsVLLM ? 'bg-teal-950/30 border-teal-500/30 text-teal-300' : 'bg-slate-950/40 border-slate-800 text-slate-500'
             }`}>
               <span>vLLM</span>
-              <CheckCircle2 className={`w-4 h-4 ${model.supportsVLLM ? 'text-violet-400' : 'text-slate-600'}`} />
+              <CheckCircle2 className={`w-4 h-4 ${model.supportsVLLM ? 'text-teal-400' : 'text-slate-600'}`} />
             </div>
 
             <div className={`p-3 rounded-xl border flex items-center justify-between text-xs font-semibold ${
@@ -354,7 +354,7 @@ export const ModelDetailPage: React.FC<ModelDetailProps> = ({
           </div>
 
           {model.benchmarks.arenaElo && (
-            <div className="px-3 py-1.5 rounded-xl bg-violet-500/10 border border-violet-500/30 text-violet-300 text-xs font-extrabold">
+            <div className="px-3 py-1.5 rounded-xl bg-teal-500/10 border border-teal-500/30 text-teal-300 text-xs font-extrabold">
               Arena Elo: {model.benchmarks.arenaElo}
             </div>
           )}
@@ -363,12 +363,12 @@ export const ModelDetailPage: React.FC<ModelDetailProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="p-4 rounded-xl bg-slate-950 border border-slate-800">
             <p className="text-xs text-slate-400 font-semibold mb-1">MMLU Score</p>
-            <p className="text-xl font-extrabold text-indigo-400">
+            <p className="text-xl font-extrabold text-emerald-400">
               {model.benchmarks.mmlu !== undefined ? `${model.benchmarks.mmlu}%` : 'No official data available.'}
             </p>
             {model.benchmarks.mmlu !== undefined && (
               <div className="w-full bg-slate-800 h-1.5 rounded-full mt-2 overflow-hidden">
-                <div className="bg-indigo-500 h-full rounded-full" style={{ width: `${model.benchmarks.mmlu}%` }} />
+                <div className="bg-emerald-500 h-full rounded-full" style={{ width: `${model.benchmarks.mmlu}%` }} />
               </div>
             )}
           </div>
@@ -437,7 +437,7 @@ export const ModelDetailPage: React.FC<ModelDetailProps> = ({
               id="tab-install-python"
               onClick={() => setActiveTab('python')}
               className={`px-3 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer ${
-                activeTab === 'python' ? 'bg-indigo-600 text-white' : 'bg-slate-950 text-slate-400 hover:text-white'
+                activeTab === 'python' ? 'bg-teal-600 text-white' : 'bg-slate-950 text-slate-400 hover:text-white'
               }`}
             >
               Python
@@ -471,12 +471,12 @@ export const ModelDetailPage: React.FC<ModelDetailProps> = ({
       <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-xl font-bold text-white flex items-center gap-2">
-            <Layers className="w-5 h-5 text-indigo-400" />
+            <Layers className="w-5 h-5 text-emerald-400" />
             <span>Hugging Face Model Card & Documentation</span>
           </h3>
 
           {isLoadingLiveCard && (
-            <span className="flex items-center gap-1.5 text-xs text-indigo-400 font-medium animate-pulse">
+            <span className="flex items-center gap-1.5 text-xs text-emerald-400 font-medium animate-pulse">
               Fetching Model Card from Hugging Face...
             </span>
           )}
@@ -488,10 +488,10 @@ export const ModelDetailPage: React.FC<ModelDetailProps> = ({
       </div>
 
       {/* Gemini AI Deployment Advisor */}
-      <div className="bg-gradient-to-r from-slate-900 via-indigo-950/40 to-slate-900 border border-indigo-500/30 rounded-2xl p-6 space-y-4">
+      <div className="bg-gradient-to-r from-slate-900 via-emerald-950/40 to-slate-900 border border-emerald-500/30 rounded-2xl p-6 space-y-4">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-indigo-300 font-bold text-sm">
-            <Sparkles className="w-4 h-4 text-indigo-400" />
+          <div className="flex items-center gap-2 text-emerald-300 font-bold text-sm">
+            <Sparkles className="w-4 h-4 text-emerald-400" />
             <span>AI Hardware & Deployment Advisor</span>
           </div>
 
@@ -499,14 +499,14 @@ export const ModelDetailPage: React.FC<ModelDetailProps> = ({
             id="btn-ask-gemini-model"
             onClick={handleGenerateAiInsight}
             disabled={isAiLoading}
-            className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer"
+            className="px-3 py-1.5 bg-gradient-to-r from-emerald-500 to-teal-500 hover:opacity-90 text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer"
           >
             {isAiLoading ? 'Analyzing...' : 'Generate Deployment Advice'}
           </button>
         </div>
 
         {aiInsight && (
-          <div className="p-4 bg-slate-950/80 border border-indigo-500/20 rounded-xl text-xs leading-relaxed text-slate-200 whitespace-pre-wrap">
+          <div className="p-4 bg-slate-950/80 border border-emerald-500/20 rounded-xl text-xs leading-relaxed text-slate-200 whitespace-pre-wrap">
             {aiInsight}
           </div>
         )}
@@ -542,13 +542,13 @@ export const ModelDetailPage: React.FC<ModelDetailProps> = ({
               value={newReviewText}
               onChange={(e) => setNewReviewText(e.target.value)}
               placeholder="Write a review about latency, quantizations, or accuracy..."
-              className="w-full bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              className="w-full bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:ring-1 focus:ring-emerald-500"
             />
 
             <button
               id="btn-submit-review"
               type="submit"
-              className="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-semibold"
+              className="px-4 py-1.5 bg-gradient-to-r from-emerald-500 to-teal-500 hover:opacity-90 text-white rounded-lg text-xs font-semibold"
             >
               Post Review
             </button>
