@@ -1,0 +1,38 @@
+# OpenSourceHub Full Knowledge Graph & Directory
+> https://opensourcehub.in | Real-Time Open Source Artificial Intelligence Ecosystem
+
+## Entity Architecture & Classification
+
+### 1. Open Source AI Models (LLMs, SLMs, Vision, Reasoning, Speech, Code)
+- **DeepSeek-R1**: Open-weights reasoning model using Reinforcement Learning (RL) without supervised fine-tuning (SFT). License: MIT. Parameter sizes: 1.5B, 7B, 8B, 14B, 32B, 70B, 671B. MMLU: 90.8%. Support: Ollama, vLLM, LM Studio.
+- **DeepSeek-V3**: 671B parameter Mixture-of-Experts (MoE) LLM with Multi-head Latent Attention (MLA) and DeepSeekMoE architecture. License: MIT.
+- **Qwen 2.5 Series**: Alibaba Cloud's flagship open-source LLMs ranging from 0.5B to 72B parameters. Specialized models: Qwen2.5-Coder (coding benchmark leader), Qwen2.5-Math. License: Apache-2.0.
+- **Llama 3.3 70B**: Meta's state-of-the-art open-weights model delivering 405B-level capabilities with 128k context length. License: Llama 3.3 Community License.
+- **Gemma 2 Series**: Google's lightweight, high-performance open models (2B, 9B, 27B) trained on TPU v5p with novel distillation techniques. License: Gemma Terms of Use.
+- **Mistral NeMo 12B**: Jointly developed by Mistral AI and NVIDIA with 128k context window and Tekken tokenizer. License: Apache-2.0.
+- **Phi-4 14B**: Microsoft's compact reasoning and synthetic dataset pioneer model. License: MIT.
+- **GLM-4 9B**: Zhipu AI's multilingual open model supporting function calling and web browsing. License: Apache-2.0.
+
+### 2. Autonomous AI Agents & Frameworks
+- **OpenHands (formerly OpenDevin)**: AI software engineering agent capable of executing bash commands, editing code files, running web browsers, and completing complex GitHub issues autonomously.
+- **CrewAI**: Production framework for orchestrating role-playing autonomous AI agents with task Delegation and structured outputs.
+- **Microsoft AutoGen**: Multi-agent conversation framework for building complex workflows with human-in-the-loop capabilities.
+- **LangChain & LangGraph**: State machine agent orchestration framework with persistent memory and time-travel debugging.
+- **Browser Use**: Web automation agent capable of browsing sites, filling forms, and extracting structured data using LLMs.
+
+### 3. Model Context Protocol (MCP) Ecosystem
+- Anthropic MCP Standard for connecting LLMs to external tools and databases.
+- Official servers: Filesystem, GitHub, Slack, PostgreSQL, SQLite, Puppeteer, Brave Search, Google Drive, Gmail.
+
+### 4. Organization Ecosystems
+- **Google**: Gemma, Kubernetes, TensorFlow, Jax, Go, Chromium.
+- **Meta**: Llama, PyTorch, React, React Native, Ollama integration.
+- **Microsoft**: Phi-4, AutoGen, TypeScript, VS Code, DeepSpeed.
+- **DeepSeek**: DeepSeek-R1, DeepSeek-V3, DualPipe, FlashMLA, DeepSeek-Coder.
+- **Alibaba Cloud**: Qwen2.5, Qwen-Agent, ModelScope.
+- **Mistral AI**: Mistral NeMo, Mixtral, vLLM acceleration.
+
+### 5. Deployment Options & Hardware Acceleration
+- **Ollama**: One-line local LLM runner for macOS, Linux, and Windows (`ollama run deepseek-r1`).
+- **vLLM**: High-throughput LLM serving engine with PagedAttention and CUDA acceleration.
+- **LM Studio**: Graphical local desktop interface for running GGUF quants on Apple Silicon (Metal) and NVIDIA GPUs.

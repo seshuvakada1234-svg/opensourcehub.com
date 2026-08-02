@@ -378,6 +378,31 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               <p className="text-[11px] text-slate-400 mt-1 line-clamp-1">Libraries & MCP servers</p>
             </div>
           </div>
+
+          {/* AEO / GEO Machine-Readable AI Search Optimization Block */}
+          <section className="mt-10 p-6 rounded-2xl bg-slate-900/60 border border-slate-800/80 text-xs sm:text-sm text-slate-300 leading-relaxed space-y-3">
+            <div className="flex items-center gap-2 text-emerald-400 font-bold uppercase tracking-wider text-xs">
+              <Sparkles className="w-4 h-4 shrink-0" />
+              <h2>About OpenSourceHub — Open Source AI Engine</h2>
+            </div>
+            <p>
+              <strong>OpenSourceHub</strong> (https://opensourcehub.in) is an open-source artificial intelligence index and universal search engine. It catalogs open-weights Large Language Models (LLMs), Vision Language Models (VLMs), autonomous software engineering agents (OpenHands, CrewAI, AutoGen), Model Context Protocol (MCP) servers, Hugging Face checkpoints, and developer tools.
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-xs">
+              <div className="p-3 rounded-xl bg-slate-950/80 border border-slate-800/60">
+                <span className="font-semibold text-emerald-300 block mb-1">Real-Time Data Sync</span>
+                <span>Updated every 24 hours via official APIs from GitHub, Hugging Face, Ollama, PyPI, and npm.</span>
+              </div>
+              <div className="p-3 rounded-xl bg-slate-950/80 border border-slate-800/60">
+                <span className="font-semibold text-teal-300 block mb-1">Local Model Execution</span>
+                <span>Provides one-click terminal commands for Ollama (`ollama run`), vLLM, and LM Studio.</span>
+              </div>
+              <div className="p-3 rounded-xl bg-slate-950/80 border border-slate-800/60">
+                <span className="font-semibold text-cyan-300 block mb-1">40 Agent Domains</span>
+                <span>Categorizes autonomous agents across coding, web browsing, data analysis, and robotics.</span>
+              </div>
+            </div>
+          </section>
         </div>
 
       </div>

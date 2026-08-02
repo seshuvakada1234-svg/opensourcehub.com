@@ -1,0 +1,6 @@
+Contact: mailto:security@opensourcehub.in
+Expires: 2027-12-31T23:59:59.000Z
+Preferred-Languages: en
+Canonical: https://opensourcehub.in/.well-known/security.txt
+Policy: https://opensourcehub.in/security
+Hiring: https://opensourcehub.in/careers

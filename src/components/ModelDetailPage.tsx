@@ -618,6 +618,35 @@ export const ModelDetailPage: React.FC<ModelDetailProps> = ({
             )}
           </div>
         </div>
+
+        {/* Machine-Readable AEO/GEO Entity Overview & FAQ Section */}
+        <div className="bg-slate-900/80 border border-slate-800/80 rounded-2xl p-6 space-y-4 text-xs sm:text-sm">
+          <div className="flex items-center gap-2 text-emerald-400 font-extrabold uppercase tracking-wider text-xs">
+            <Sparkles className="w-4 h-4" />
+            <h2>{model.name} — Machine-Readable Specifications & AEO Guide</h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+              <span className="font-bold text-white block">Key Technical Summary</span>
+              <ul className="space-y-1 text-slate-300 list-disc list-inside">
+                <li><strong>Model Name:</strong> {model.name}</li>
+                <li><strong>Maintainer / Lab:</strong> {model.company}</li>
+                <li><strong>License:</strong> {model.license}</li>
+                <li><strong>Category:</strong> {model.category}</li>
+                <li><strong>Parameters:</strong> {model.parameters || 'Multi-size options'}</li>
+                <li><strong>Context Length:</strong> {model.contextWindow || '128k tokens'}</li>
+              </ul>
+            </div>
+
+            <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+              <span className="font-bold text-white block">How to Deploy {model.name}</span>
+              <p className="text-slate-300 leading-relaxed">
+                Run <code>ollama run {model.slug}</code> in your terminal or launch with vLLM using <code>vllm serve {model.hfUrl || model.slug}</code>. Compatible with LM Studio, Hugging Face Transformers, and OpenAI API proxy wrappers.
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );

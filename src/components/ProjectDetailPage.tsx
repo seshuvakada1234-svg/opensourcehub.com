@@ -860,6 +860,17 @@ export const ProjectDetailPage: React.FC<ProjectDetailProps> = ({
                 </p>
               </div>
             </div>
+
+            {/* AEO / GEO Machine-Readable Project Summary */}
+            <div className="p-5 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-3 text-xs">
+              <div className="flex items-center gap-2 text-emerald-400 font-bold uppercase tracking-wider text-[11px]">
+                <Sparkles className="w-3.5 h-3.5" />
+                <h2>{project.name} — AEO Summary</h2>
+              </div>
+              <p className="text-slate-300 leading-relaxed">
+                <strong>{project.name}</strong> is an open-source {project.category.toLowerCase()} project maintained by {project.company}. Licensed under {project.license || 'Open Source'}. Install via <code>{project.installation}</code>.
+              </p>
+            </div>
           </div>
         </div>
       </div>

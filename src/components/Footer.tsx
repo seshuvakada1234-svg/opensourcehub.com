@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { 
-  Code2, Github, Globe, RefreshCw, X, Shield, FileText, Mail, 
-  Terminal, Sparkles, Send 
+  Code2, Globe, X, Shield, FileText, Mail, 
+  Sparkles, BookOpen, Layers, HelpCircle
 } from 'lucide-react';
 
 interface FooterProps {
@@ -12,14 +12,17 @@ interface FooterProps {
 
 export const Footer: React.FC<FooterProps> = ({ 
   onSelectTab, 
-  lastSyncedAt,
-  onOpenSubmitModal
+  lastSyncedAt
 }) => {
-  const [activeModal, setActiveModal] = useState<'about' | 'api' | 'privacy' | 'terms' | 'contact' | null>(null);
+  const [activeModal, setActiveModal] = useState<'about' | 'docs' | 'privacy' | 'terms' | 'contact' | null>(null);
+
+  const handleCategoriesClick = () => {
+    onSelectTab('agents');
+  };
 
   return (
     <footer className="border-t border-slate-800/80 bg-slate-950 text-slate-400 text-sm pt-14 pb-24 md:pb-14 px-4 sm:px-6 lg:px-8 relative z-20">
-      <div className="max-w-[1600px] mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 mb-10">
+      <div className="max-w-[1600px] mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-10">
         
         {/* Brand Column */}
         <div className="space-y-3.5 lg:col-span-2">
@@ -29,128 +32,141 @@ export const Footer: React.FC<FooterProps> = ({
             </div>
             <span className="font-extrabold text-white text-lg tracking-tight">OpenSourceHub</span>
           </div>
-          <p className="text-xs text-slate-400 leading-relaxed max-w-sm">
-            The open ecosystem platform index. Track AI models, autonomous agents, developer tools, MCP servers, and framework releases in real time across GitHub and Hugging Face.
+          <p className="text-xs text-slate-300 leading-relaxed max-w-md">
+            OpenSourceHub indexes publicly available AI models, GitHub repositories, Hugging Face models, datasets, MCP servers, developer tools, and open-source AI frameworks in one searchable platform.
           </p>
-          <div className="flex items-center gap-2 text-xs text-slate-400 font-mono bg-slate-900/80 px-3 py-1.5 rounded-lg border border-slate-800 w-fit">
-            <Globe className="w-3.5 h-3.5 text-teal-400" />
-            <span>Updated Daily Index</span>
-          </div>
+          <p className="text-xs text-teal-400 font-medium leading-relaxed max-w-md">
+            Helping developers, researchers, and AI enthusiasts discover the best open-source AI ecosystem.
+          </p>
         </div>
 
-        {/* AI Index Links */}
-        <div>
-          <h4 className="font-bold text-white mb-3 text-xs uppercase tracking-wider">AI Index</h4>
-          <ul className="space-y-2 text-xs">
+        {/* Navigation & Platform */}
+        <nav aria-label="Platform Navigation">
+          <h4 className="font-bold text-white mb-3 text-xs uppercase tracking-wider">Navigation</h4>
+          <ul className="space-y-2.5 text-xs">
             <li>
-              <button onClick={() => onSelectTab('search', 'DeepSeek')} className="hover:text-teal-400 transition-colors cursor-pointer">
-                DeepSeek-R1 & V3
-              </button>
-            </li>
-            <li>
-              <button onClick={() => onSelectTab('search', 'Qwen')} className="hover:text-teal-400 transition-colors cursor-pointer">
-                Alibaba Qwen 2.5 Series
-              </button>
-            </li>
-            <li>
-              <button onClick={() => onSelectTab('search', 'GLM')} className="hover:text-teal-400 transition-colors cursor-pointer">
-                Zhipu GLM-4 Models
-              </button>
-            </li>
-            <li>
-              <button onClick={() => onSelectTab('search', 'OpenHands')} className="hover:text-teal-400 transition-colors cursor-pointer">
-                OpenHands Agent
-              </button>
-            </li>
-            <li>
-              <button onClick={() => onSelectTab('search', 'Claude Code')} className="hover:text-teal-400 transition-colors cursor-pointer">
-                Claude Code CLI
-              </button>
-            </li>
-          </ul>
-        </div>
-
-        {/* Navigation & Actions */}
-        <div>
-          <h4 className="font-bold text-white mb-3 text-xs uppercase tracking-wider">Navigation & Platform</h4>
-          <ul className="space-y-2 text-xs">
-            <li>
-              <button onClick={() => setActiveModal('about')} className="hover:text-teal-400 transition-colors cursor-pointer">
+              <button 
+                onClick={() => setActiveModal('about')} 
+                className="hover:text-teal-400 transition-colors cursor-pointer text-left flex items-center gap-1.5"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-teal-400" />
                 About OpenSourceHub
               </button>
             </li>
             <li>
-              <button onClick={() => setActiveModal('api')} className="hover:text-teal-400 transition-colors cursor-pointer">
-                REST & GraphQL API
+              <button 
+                onClick={handleCategoriesClick} 
+                className="hover:text-teal-400 transition-colors cursor-pointer text-left flex items-center gap-1.5"
+              >
+                <Layers className="w-3.5 h-3.5 text-cyan-400" />
+                Explore Categories
               </button>
             </li>
             <li>
               <button 
-                onClick={() => {
-                  if (onOpenSubmitModal) onOpenSubmitModal();
-                  else onSelectTab('search');
-                }} 
-                className="hover:text-teal-400 transition-colors cursor-pointer text-teal-300 font-semibold flex items-center gap-1"
+                onClick={() => onSelectTab('blog')} 
+                className="hover:text-teal-400 transition-colors cursor-pointer text-left flex items-center gap-1.5"
               >
-                <Send className="w-3 h-3 text-teal-400" /> Submit Project
+                <BookOpen className="w-3.5 h-3.5 text-emerald-400" />
+                Blog & Insights
               </button>
             </li>
             <li>
-              <a 
-                href="https://github.com" 
-                target="_blank" 
-                rel="noreferrer" 
-                className="hover:text-teal-400 transition-colors cursor-pointer inline-flex items-center gap-1"
+              <button 
+                onClick={() => setActiveModal('docs')} 
+                className="hover:text-teal-400 transition-colors cursor-pointer text-left flex items-center gap-1.5"
               >
-                <Github className="w-3 h-3" /> GitHub Index Repo
-              </a>
+                <HelpCircle className="w-3.5 h-3.5 text-cyan-400" />
+                Documentation
+              </button>
             </li>
           </ul>
-        </div>
+        </nav>
 
         {/* Legal & Contact */}
-        <div>
+        <nav aria-label="Legal & Support Navigation">
           <h4 className="font-bold text-white mb-3 text-xs uppercase tracking-wider">Legal & Contact</h4>
-          <ul className="space-y-2 text-xs">
+          <ul className="space-y-2.5 text-xs">
             <li>
-              <button onClick={() => setActiveModal('privacy')} className="hover:text-teal-400 transition-colors cursor-pointer">
+              <button 
+                onClick={() => setActiveModal('privacy')} 
+                className="hover:text-teal-400 transition-colors cursor-pointer text-left flex items-center gap-1.5"
+              >
+                <Shield className="w-3.5 h-3.5 text-emerald-400" />
                 Privacy Policy
               </button>
             </li>
             <li>
-              <button onClick={() => setActiveModal('terms')} className="hover:text-teal-400 transition-colors cursor-pointer">
+              <button 
+                onClick={() => setActiveModal('terms')} 
+                className="hover:text-teal-400 transition-colors cursor-pointer text-left flex items-center gap-1.5"
+              >
+                <FileText className="w-3.5 h-3.5 text-amber-400" />
                 Terms of Service
               </button>
             </li>
             <li>
-              <button onClick={() => setActiveModal('contact')} className="hover:text-teal-400 transition-colors cursor-pointer">
-                Contact & Support
+              <button 
+                onClick={() => setActiveModal('contact')} 
+                className="hover:text-teal-400 transition-colors cursor-pointer text-left flex items-center gap-1.5"
+              >
+                <Mail className="w-3.5 h-3.5 text-teal-400" />
+                Contact Us
               </button>
             </li>
           </ul>
-        </div>
+        </nav>
+      </div>
+
+      {/* Disclaimer Row */}
+      <div className="max-w-[1600px] mx-auto pt-6 border-t border-slate-800/60 pb-6 text-xs text-slate-400 leading-relaxed">
+        <p className="max-w-4xl">
+          Data is indexed from publicly available sources including GitHub and Hugging Face. OpenSourceHub is an independent search and discovery platform and is not affiliated with GitHub, Hugging Face, or any other organization.
+        </p>
       </div>
 
       {/* Bottom Bar */}
-      <div className="max-w-7xl mx-auto pt-6 border-t border-slate-800/60 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-4">
-        <p>© 2026 OpenSourceHub. MIT Licensed Open Data Directory.</p>
-        <div className="flex items-center gap-5">
-          <a href="https://github.com" target="_blank" rel="noreferrer" className="flex items-center gap-1.5 hover:text-slate-200 transition-colors">
-            <Github className="w-3.5 h-3.5 text-slate-400" /> GitHub REST API
-          </a>
-          <a href="https://huggingface.co" target="_blank" rel="noreferrer" className="flex items-center gap-1.5 hover:text-slate-200 transition-colors">
-            <Globe className="w-3.5 h-3.5 text-amber-400" /> Hugging Face Hub
-          </a>
+      <div className="max-w-[1600px] mx-auto pt-6 border-t border-slate-800/60 flex flex-col lg:flex-row items-start lg:items-center justify-between text-xs text-slate-400 gap-6">
+        <div className="space-y-1">
+          <p className="font-semibold text-slate-200">© 2026 OpenSourceHub. All rights reserved.</p>
         </div>
+
+        {/* Public navigation links only */}
+        <nav aria-label="Footer Quick Links" className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+          <button onClick={() => setActiveModal('about')} className="hover:text-teal-300 transition-colors cursor-pointer">
+            About OpenSourceHub
+          </button>
+          <span className="text-slate-700">•</span>
+          <button onClick={handleCategoriesClick} className="hover:text-teal-300 transition-colors cursor-pointer">
+            Explore Categories
+          </button>
+          <span className="text-slate-700">•</span>
+          <button onClick={() => setActiveModal('docs')} className="hover:text-teal-300 transition-colors cursor-pointer">
+            Documentation
+          </button>
+          <span className="text-slate-700">•</span>
+          <button onClick={() => setActiveModal('privacy')} className="hover:text-teal-300 transition-colors cursor-pointer">
+            Privacy Policy
+          </button>
+          <span className="text-slate-700">•</span>
+          <button onClick={() => setActiveModal('terms')} className="hover:text-teal-300 transition-colors cursor-pointer">
+            Terms of Service
+          </button>
+          <span className="text-slate-700">•</span>
+          <button onClick={() => setActiveModal('contact')} className="hover:text-teal-300 transition-colors cursor-pointer">
+            Contact Us
+          </button>
+        </nav>
       </div>
 
-      {/* About / API / Privacy / Terms / Contact Dialog Modals */}
+      {/* Modals for Public Pages */}
       {activeModal && (
         <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl relative animate-in fade-in zoom-in-95 duration-200 text-left">
+          <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl relative animate-in fade-in zoom-in-95 duration-200 text-left">
             <button
               onClick={() => setActiveModal(null)}
-              className="absolute top-4 right-4 text-slate-400 hover:text-white p-1 rounded-lg bg-slate-800/80 hover:bg-slate-800"
+              className="absolute top-4 right-4 text-slate-400 hover:text-white p-1 rounded-lg bg-slate-800/80 hover:bg-slate-800 cursor-pointer"
+              aria-label="Close dialog"
             >
               <X className="w-4 h-4" />
             </button>
@@ -162,26 +178,28 @@ export const Footer: React.FC<FooterProps> = ({
                   <h3 className="text-lg font-bold text-white">About OpenSourceHub</h3>
                 </div>
                 <p className="text-xs text-slate-300 leading-relaxed">
-                  OpenSourceHub is a real-time index for open source AI models, autonomous coding agents, MCP servers, frameworks, and developer tools. We aggregate live open weights and repositories from GitHub and Hugging Face to provide developers with instant search, matrix comparisons, and benchmarking.
+                  OpenSourceHub is an open-source search engine and discovery platform for artificial intelligence models, autonomous software engineering agents, Model Context Protocol (MCP) servers, frameworks, and developer tools.
+                </p>
+                <p className="text-xs text-slate-300 leading-relaxed">
+                  Our platform synchronizes publicly available metadata from top AI organizations including DeepSeek, Alibaba Cloud, Meta AI, Google, Mistral AI, and All-Hands AI to empower developers with instant search, matrix comparisons, and local model execution guidance.
                 </p>
               </div>
             )}
 
-            {activeModal === 'api' && (
+            {activeModal === 'docs' && (
               <div className="space-y-3">
-                <div className="flex items-center gap-2 text-cyan-400">
-                  <Terminal className="w-5 h-5" />
-                  <h3 className="text-lg font-bold text-white">OpenSourceHub REST API</h3>
+                <div className="flex items-center gap-2 text-emerald-400">
+                  <BookOpen className="w-5 h-5" />
+                  <h3 className="text-lg font-bold text-white">Documentation & Guide</h3>
                 </div>
                 <p className="text-xs text-slate-300 leading-relaxed">
-                  Access live index data programmatically:
+                  Welcome to the OpenSourceHub user guide. Here is how you can search, compare, and deploy open-source AI:
                 </p>
-                <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 font-mono text-[11px] text-teal-300 space-y-1">
-                  <p>GET /api/items?type=model</p>
-                  <p>GET /api/search?q=deepseek</p>
-                  <p>GET /api/companies/google</p>
-                </div>
-                <p className="text-[11px] text-slate-400">All responses are MIT-licensed JSON format.</p>
+                <ul className="text-xs text-slate-300 space-y-2 list-disc list-inside">
+                  <li><strong>Search Engine:</strong> Use natural keywords or filter by domain (Models, Agents, Repositories).</li>
+                  <li><strong>Matrix Comparison:</strong> Compare model parameter sizes, license types, MMLU benchmarks, and context windows side-by-side.</li>
+                  <li><strong>Local Execution:</strong> Find terminal flags and Ollama commands (<code>ollama run</code>) on each model detail page for local inference.</li>
+                </ul>
               </div>
             )}
 
@@ -192,7 +210,7 @@ export const Footer: React.FC<FooterProps> = ({
                   <h3 className="text-lg font-bold text-white">Privacy Policy</h3>
                 </div>
                 <p className="text-xs text-slate-300 leading-relaxed">
-                  OpenSourceHub does not sell or share user data. We store minimal local preferences for bookmarks and search filters in your browser context. Data indexed from GitHub and Hugging Face consists solely of publicly available open source metadata.
+                  OpenSourceHub respects user privacy. We do not sell or track personal user data. Browser storage is used strictly for storing non-sensitive user preferences such as bookmarked items and theme settings.
                 </p>
               </div>
             )}
@@ -204,7 +222,7 @@ export const Footer: React.FC<FooterProps> = ({
                   <h3 className="text-lg font-bold text-white">Terms of Service</h3>
                 </div>
                 <p className="text-xs text-slate-300 leading-relaxed">
-                  OpenSourceHub is provided under the open-source MIT license. Project metrics and descriptions are updated via automated GitHub and Hugging Face public APIs.
+                  OpenSourceHub provides open information discovery for publicly available artificial intelligence software. All project descriptions and trademarks belong to their respective authors and open-source licenses.
                 </p>
               </div>
             )}
@@ -213,14 +231,14 @@ export const Footer: React.FC<FooterProps> = ({
               <div className="space-y-3">
                 <div className="flex items-center gap-2 text-teal-400">
                   <Mail className="w-5 h-5" />
-                  <h3 className="text-lg font-bold text-white">Contact & Support</h3>
+                  <h3 className="text-lg font-bold text-white">Contact Us</h3>
                 </div>
                 <p className="text-xs text-slate-300 leading-relaxed">
-                  Have a suggestion or want your AI repository indexed?
+                  Have questions, feedback, or general inquiries? Contact the OpenSourceHub team:
                 </p>
-                <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 text-xs text-slate-200">
-                  <p className="font-semibold text-white">Email Support:</p>
-                  <p className="text-teal-400 font-mono">support@opensourcehub.dev</p>
+                <div className="bg-slate-950 p-3.5 rounded-xl border border-slate-800 text-xs text-slate-200">
+                  <p className="font-semibold text-white">Email Address:</p>
+                  <p className="text-teal-400 font-mono mt-0.5">support@opensourcehub.in</p>
                 </div>
               </div>
             )}
@@ -239,3 +257,5 @@ export const Footer: React.FC<FooterProps> = ({
     </footer>
   );
 };
+
+

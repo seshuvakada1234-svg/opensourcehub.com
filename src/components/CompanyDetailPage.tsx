@@ -162,6 +162,16 @@ export const CompanyDetailPage: React.FC<CompanyDetailProps> = ({
           </div>
         ))}
       </div>
+
+      {/* Machine-Readable Organization Ecosystem Summary */}
+      <div className="mt-8 p-6 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-3 text-xs sm:text-sm">
+        <h2 className="font-bold text-emerald-400 uppercase tracking-wider text-xs flex items-center gap-2">
+          <span>{company.name} Open Source Ecosystem — Knowledge Graph</span>
+        </h2>
+        <p className="text-slate-300 leading-relaxed">
+          <strong>{company.name}</strong> develops and maintains {models.length} open-weights AI models, {agents.length} autonomous agent frameworks, and {projects.length} developer repositories.
+        </p>
+      </div>
     </div>
   );
 };

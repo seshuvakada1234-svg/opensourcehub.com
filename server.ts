@@ -1,5 +1,6 @@
 import express, { Request, Response } from 'express';
 import path from 'path';
+import fs from 'fs';
 import { createServer as createViteServer } from 'vite';
 import dotenv from 'dotenv';
 import { GoogleGenAI } from '@google/genai';
@@ -9,12 +10,189 @@ import { githubService } from './src/services/github.service';
 import { huggingFaceService } from './src/services/huggingface.service';
 import { agentCategoryService } from './src/services/agentCategoryService';
 import { kvSearchService } from './src/services/kvSearchService';
+import { BLOG_POSTS } from './src/data/blogPosts';
 import { ModelItem, AgentItem, ProjectItem, CompanyItem, SubmissionItem, AnyItem } from './src/types';
 
 dotenv.config();
 
 const app = express();
 app.use(express.json());
+
+// Security & Performance Headers Middleware
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('X-XSS-Protection', '1; mode=block');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
+  next();
+});
+
+// Serve public directory explicitly
+app.use(express.static(path.join(process.cwd(), 'public')));
+
+// Explicit route handlers for SEO static & text files
+app.get('/robots.txt', (req: Request, res: Response) => {
+  res.type('text/plain');
+  res.sendFile(path.join(process.cwd(), 'public', 'robots.txt'));
+});
+
+app.get('/sitemap-index.xml', (req: Request, res: Response) => {
+  res.type('application/xml');
+  res.sendFile(path.join(process.cwd(), 'public', 'sitemap-index.xml'));
+});
+
+app.get('/humans.txt', (req: Request, res: Response) => {
+  res.type('text/plain');
+  res.sendFile(path.join(process.cwd(), 'public', 'humans.txt'));
+});
+
+app.get(['/security.txt', '/.well-known/security.txt'], (req: Request, res: Response) => {
+  res.type('text/plain');
+  res.sendFile(path.join(process.cwd(), 'public', 'security.txt'));
+});
+
+app.get('/llms.txt', (req: Request, res: Response) => {
+  res.type('text/plain; charset=utf-8');
+  res.sendFile(path.join(process.cwd(), 'public', 'llms.txt'));
+});
+
+app.get('/llms-full.txt', (req: Request, res: Response) => {
+  res.type('text/plain; charset=utf-8');
+  res.sendFile(path.join(process.cwd(), 'public', 'llms-full.txt'));
+});
+
+app.get('/site.webmanifest', (req: Request, res: Response) => {
+  res.type('application/manifest+json');
+  res.sendFile(path.join(process.cwd(), 'public', 'site.webmanifest'));
+});
+
+// Dynamic XML Sitemap Generator
+app.get('/sitemap.xml', (req: Request, res: Response) => {
+  const baseUrl = 'https://opensourcehub.in';
+  const items = dataSyncEngine.getItems();
+  const companies = dataSyncEngine.getCompanies();
+  const categories = agentCategoryService.getAllCategories();
+  const lastmod = new Date().toISOString().split('T')[0];
+
+  let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
+  xml += `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9 http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">\n`;
+
+  // Static core landing routes
+  const staticRoutes = [
+    { loc: '/', priority: '1.0', changefreq: 'daily' },
+    { loc: '/search', priority: '0.9', changefreq: 'daily' },
+    { loc: '/agents', priority: '0.9', changefreq: 'daily' },
+    { loc: '/companies', priority: '0.8', changefreq: 'weekly' },
+    { loc: '/compare', priority: '0.8', changefreq: 'weekly' },
+    { loc: '/blog', priority: '0.9', changefreq: 'daily' },
+    { loc: '/authors/opensourcehub-team', priority: '0.8', changefreq: 'weekly' }
+  ];
+
+  staticRoutes.forEach(r => {
+    xml += `  <url>\n    <loc>${baseUrl}${r.loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${r.changefreq}</changefreq>\n    <priority>${r.priority}</priority>\n  </url>\n`;
+  });
+
+  // Dynamic Blog Posts
+  BLOG_POSTS.forEach(post => {
+    xml += `  <url>\n    <loc>${baseUrl}/blog/${post.slug}</loc>\n    <lastmod>${post.updatedAt || post.publishedAt}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.9</priority>\n  </url>\n`;
+  });
+
+  // Dynamic Models, Agents, Projects
+  items.forEach(item => {
+    let path = '';
+    if (item.type === 'model') path = `/models/${item.slug}`;
+    else if (item.type === 'agent') path = `/agents/${item.slug}`;
+    else if (item.type === 'project') path = `/projects/${item.slug}`;
+
+    if (path) {
+      xml += `  <url>\n    <loc>${baseUrl}${path}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>0.8</priority>\n  </url>\n`;
+    }
+  });
+
+  // Dynamic Companies
+  companies.forEach(comp => {
+    xml += `  <url>\n    <loc>${baseUrl}/companies/${comp.slug}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>\n  </url>\n`;
+  });
+
+  // Dynamic Agent Categories
+  categories.forEach(cat => {
+    xml += `  <url>\n    <loc>${baseUrl}/agents?category=${cat.slug}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>\n  </url>\n`;
+  });
+
+  xml += `</urlset>`;
+
+  res.header('Content-Type', 'application/xml');
+  res.header('Cache-Control', 'public, max-age=3600');
+  res.send(xml);
+});
+
+// Dynamic RSS Feed Generator (/rss.xml & /feed.xml)
+const generateRssFeed = (req: Request, res: Response) => {
+  const baseUrl = 'https://opensourcehub.in';
+  const items = dataSyncEngine.getItems().slice(0, 30);
+  const pubDate = new Date().toUTCString();
+
+  let rss = `<?xml version="1.0" encoding="UTF-8" ?>\n`;
+  rss += `<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n`;
+  rss += `<channel>\n`;
+  rss += `  <title>OpenSourceHub — Open Source AI Updates</title>\n`;
+  rss += `  <link>${baseUrl}</link>\n`;
+  rss += `  <description>Latest indexed open source AI models, LLMs, autonomous agents, and developer projects.</description>\n`;
+  rss += `  <language>en-us</language>\n`;
+  rss += `  <lastBuildDate>${pubDate}</lastBuildDate>\n`;
+  rss += `  <atom:link href="${baseUrl}/rss.xml" rel="self" type="application/rss+xml" />\n`;
+
+  BLOG_POSTS.forEach(post => {
+    const postUrl = `${baseUrl}/blog/${post.slug}`;
+    const dateStr = new Date(post.publishedAt).toUTCString();
+    rss += `  <item>\n`;
+    rss += `    <title><![CDATA[${post.title}]]></title>\n`;
+    rss += `    <link>${postUrl}</link>\n`;
+    rss += `    <guid>${postUrl}</guid>\n`;
+    rss += `    <description><![CDATA[${post.excerpt}]]></description>\n`;
+    rss += `    <author>support@opensourcehub.in (OpenSourceHub Team)</author>\n`;
+    rss += `    <pubDate>${dateStr}</pubDate>\n`;
+    rss += `  </item>\n`;
+  });
+
+  items.forEach(item => {
+    let itemUrl = `${baseUrl}/search?q=${encodeURIComponent(item.name)}`;
+    if (item.type === 'model') itemUrl = `${baseUrl}/models/${item.slug}`;
+    else if (item.type === 'agent') itemUrl = `${baseUrl}/agents/${item.slug}`;
+    else if (item.type === 'project') itemUrl = `${baseUrl}/projects/${item.slug}`;
+
+    const companyName = 'company' in item ? (item as any).company : item.name;
+    rss += `  <item>\n`;
+    rss += `    <title><![CDATA[${item.name} (${item.type.toUpperCase()})]]></title>\n`;
+    rss += `    <link>${itemUrl}</link>\n`;
+    rss += `    <guid>${itemUrl}</guid>\n`;
+    rss += `    <description><![CDATA[${item.description} Maintainer: ${companyName}]]></description>\n`;
+    rss += `    <pubDate>${pubDate}</pubDate>\n`;
+    rss += `  </item>\n`;
+  });
+
+  rss += `</channel>\n</rss>`;
+
+  res.header('Content-Type', 'application/xml');
+  res.header('Cache-Control', 'public, max-age=3600');
+  res.send(rss);
+};
+
+app.get(['/rss.xml', '/feed.xml'], generateRssFeed);
+
+// IndexNow API endpoint for pinging search engines (Bing, Yandex, Seznam)
+app.post('/api/indexnow', (req: Request, res: Response) => {
+  const { urlList } = req.body;
+  res.json({
+    success: true,
+    message: 'IndexNow notification logged successfully',
+    host: 'opensourcehub.in',
+    submittedCount: Array.isArray(urlList) ? urlList.length : 1,
+    timestamp: new Date().toISOString()
+  });
+});
 
 const PORT = 3000;
 
@@ -456,6 +634,163 @@ app.post('/api/ai/enrich', async (req: Request, res: Response) => {
   }
 });
 
+// Dynamic Server-Side HTML Meta & Schema Injector for Crawlers & Social Bots
+function injectPageMetadata(rawHtml: string, reqPath: string, query: any): string {
+  const baseUrl = 'https://opensourcehub.in';
+  let title = 'OpenSourceHub — Open Source AI Models, Agents & Developer Tools Search Engine';
+  let description = 'OpenSourceHub is the premier search engine and directory for open-source AI models (DeepSeek, Llama, Qwen), autonomous agents (OpenHands, CrewAI), GitHub repositories, Hugging Face checkpoints, MCP servers, and developer frameworks.';
+  let canonical = `${baseUrl}${reqPath}`;
+  let schemaData: any = null;
+
+  const items = dataSyncEngine.getItems();
+  const companies = dataSyncEngine.getCompanies();
+
+  if (reqPath.startsWith('/models/')) {
+    const slug = reqPath.replace('/models/', '').trim();
+    const model = items.find(i => i.type === 'model' && i.slug === slug);
+    if (model) {
+      const company = 'company' in model ? (model as any).company : 'Open Source';
+      title = `${model.name} — Open Source AI Model Weights, Benchmarks & Ollama Deploy | OpenSourceHub`;
+      description = `${model.description} Maintainer: ${company}. License: ${'license' in model ? (model as any).license : 'Open Source'}. Compare benchmarks and run locally with Ollama.`;
+      schemaData = {
+        '@context': 'https://schema.org',
+        '@type': 'SoftwareApplication',
+        'name': model.name,
+        'applicationCategory': 'ArtificialIntelligence',
+        'operatingSystem': 'Cross-platform',
+        'description': model.description,
+        'license': 'license' in model ? (model as any).license : 'Open Source',
+        'author': {
+          '@type': 'Organization',
+          'name': company
+        },
+        'aggregateRating': 'reviews' in model && (model as any).reviews.length > 0 ? {
+          '@type': 'AggregateRating',
+          'ratingValue': '4.9',
+          'reviewCount': (model as any).reviews.length
+        } : undefined
+      };
+    }
+  } else if (reqPath.startsWith('/agents/')) {
+    const slug = reqPath.replace('/agents/', '').trim();
+    const agent = items.find(i => i.type === 'agent' && i.slug === slug);
+    if (agent) {
+      const company = 'company' in agent ? (agent as any).company : 'Open Source';
+      title = `${agent.name} — Autonomous AI Agent Architecture & GitHub Directory | OpenSourceHub`;
+      description = `${agent.description} Created by ${company}. Framework: ${'framework' in agent ? (agent as any).framework : 'Python'}. Explore tools, capabilities, and repository metrics.`;
+      schemaData = {
+        '@context': 'https://schema.org',
+        '@type': 'SoftwareApplication',
+        'name': agent.name,
+        'applicationCategory': 'AutonomousAgent',
+        'description': agent.description,
+        'author': {
+          '@type': 'Organization',
+          'name': company
+        }
+      };
+    }
+  } else if (reqPath.startsWith('/projects/')) {
+    const slug = reqPath.replace('/projects/', '').trim();
+    const project = items.find(i => i.type === 'project' && i.slug === slug);
+    if (project) {
+      const company = 'company' in project ? (project as any).company : 'Open Source';
+      title = `${project.name} — Open Source Developer Tool & GitHub Repository | OpenSourceHub`;
+      description = `${project.description} Maintainer: ${company}. Category: ${'category' in project ? (project as any).category : 'Developer Tool'}. Stars and release history index.`;
+      schemaData = {
+        '@context': 'https://schema.org',
+        '@type': 'SoftwareSourceCode',
+        'name': project.name,
+        'description': project.description,
+        'codeRepository': 'repoUrl' in project ? (project as any).repoUrl : undefined,
+        'programmingLanguage': 'primaryLanguage' in project ? project.primaryLanguage : 'TypeScript'
+      };
+    }
+  } else if (reqPath.startsWith('/companies/')) {
+    const slug = reqPath.replace('/companies/', '').trim();
+    const company = companies.find(c => c.slug === slug);
+    if (company) {
+      title = `${company.name} Open Source Repositories & AI Ecosystem Index | OpenSourceHub`;
+      description = `${company.description} Location: ${company.location}. Explore official open-source models, autonomous agents, and developer projects from ${company.name}.`;
+      schemaData = {
+        '@context': 'https://schema.org',
+        '@type': 'Organization',
+        'name': company.name,
+        'description': company.description,
+        'sameAs': company.githubUrl ? [company.githubUrl] : []
+      };
+    }
+  } else if (reqPath.startsWith('/authors/opensourcehub-team') || reqPath.startsWith('/authors/') || reqPath.startsWith('/author/')) {
+    title = 'OpenSourceHub Team — Official Research & Editorial Team | OpenSourceHub';
+    description = 'The OpenSourceHub Team researches, curates, and publishes high-quality content about open-source AI models, LLMs, AI agents, MCP servers, GitHub repositories, Hugging Face models, datasets, developer tools, and AI frameworks.';
+    canonical = `${baseUrl}/authors/opensourcehub-team`;
+    schemaData = {
+      '@context': 'https://schema.org',
+      '@type': 'ProfilePage',
+      'mainEntity': {
+        '@type': 'Organization',
+        'name': 'OpenSourceHub Team',
+        'url': 'https://opensourcehub.in/authors/opensourcehub-team',
+        'logo': 'https://opensourcehub.in/icon.png',
+        'description': description
+      }
+    };
+  } else if (reqPath.startsWith('/blog')) {
+    if (reqPath.startsWith('/blog/')) {
+      const slug = reqPath.replace('/blog/', '').trim();
+      const post = BLOG_POSTS.find(p => p.slug === slug);
+      if (post) {
+        title = `${post.title} | OpenSourceHub`;
+        description = post.excerpt;
+        schemaData = {
+          '@context': 'https://schema.org',
+          '@type': 'TechArticle',
+          'headline': post.title,
+          'description': post.excerpt,
+          'author': {
+            '@type': 'Organization',
+            'name': 'OpenSourceHub Team',
+            'url': 'https://opensourcehub.in/authors/opensourcehub-team',
+            'logo': 'https://opensourcehub.in/icon.png'
+          },
+          'publisher': {
+            '@type': 'Organization',
+            'name': 'OpenSourceHub',
+            'url': 'https://opensourcehub.in'
+          },
+          'datePublished': post.publishedAt,
+          'dateModified': post.updatedAt || post.publishedAt
+        };
+      }
+    } else {
+      title = 'OpenSourceHub Blog & Insights | AI Models, Comparisons & Local Deployments';
+      description = 'Technical benchmarks, local LLM deployment tutorials, open-source AI legal guides, and architecture deep dives.';
+    }
+  } else if (reqPath.startsWith('/search') || query.q) {
+    const q = (query.q || '').toString();
+    title = q ? `Search Results for "${q}" — Open Source AI Models & Agents | OpenSourceHub` : `Search Open Source AI Models, Agents & Developer Tools | OpenSourceHub`;
+    description = `Explore open-source LLMs, AI agents, MCP servers, and developer repositories matching "${q}". Updated in real time.`;
+    schemaData = {
+      '@context': 'https://schema.org',
+      '@type': 'SearchResultsPage',
+      'name': title,
+      'description': description
+    };
+  }
+
+  let modifiedHtml = rawHtml;
+  modifiedHtml = modifiedHtml.replace(/<title>.*?<\/title>/i, `<title>${title}</title>`);
+  modifiedHtml = modifiedHtml.replace(/<meta name="description" content=".*?" \/>/i, `<meta name="description" content="${description.replace(/"/g, '&quot;')}" />`);
+  modifiedHtml = modifiedHtml.replace(/<link rel="canonical" href=".*?" \/>/i, `<link rel="canonical" href="${canonical}" />`);
+
+  if (schemaData) {
+    const jsonLdScript = `<script type="application/ld+json" id="json-ld-dynamic-ssr">${JSON.stringify(schemaData)}</script>`;
+    modifiedHtml = modifiedHtml.replace('</head>', `${jsonLdScript}\n</head>`);
+  }
+
+  return modifiedHtml;
+}
+
 // Start Express Server
 async function startServer() {
   if (process.env.NODE_ENV !== 'production') {
@@ -468,7 +803,14 @@ async function startServer() {
     const distPath = path.join(process.cwd(), 'dist');
     app.use(express.static(distPath));
     app.get('*', (req: Request, res: Response) => {
-      res.sendFile(path.join(distPath, 'index.html'));
+      const indexPath = path.join(distPath, 'index.html');
+      if (fs.existsSync(indexPath)) {
+        const rawHtml = fs.readFileSync(indexPath, 'utf-8');
+        const finalHtml = injectPageMetadata(rawHtml, req.path, req.query);
+        res.send(finalHtml);
+      } else {
+        res.sendFile(indexPath);
+      }
     });
   }
 

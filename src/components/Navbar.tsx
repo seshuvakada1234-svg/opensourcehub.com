@@ -11,6 +11,7 @@ import {
   Building2,
   RefreshCw,
   Bookmark,
+  BookOpen,
   Menu,
   X
 } from 'lucide-react';
@@ -139,6 +140,19 @@ export const Navbar: React.FC<NavbarProps> = ({
             <span>Compare</span>
           </button>
 
+          <button
+            id="nav-tab-blog"
+            onClick={() => handleNavClick('blog')}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
+              currentTab === 'blog'
+                ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                : 'text-slate-300 hover:text-white hover:bg-slate-900'
+            }`}
+          >
+            <BookOpen className="w-4 h-4 text-emerald-400" />
+            <span>Blog</span>
+          </button>
+
           {user?.role === 'admin' && (
             <button
               id="nav-tab-admin"
@@ -232,6 +246,18 @@ export const Navbar: React.FC<NavbarProps> = ({
             >
               <BarChart3 className="w-5 h-5 text-teal-400" />
               <span>Compare</span>
+            </button>
+
+            <button
+              onClick={() => handleNavClick('blog')}
+              className={`flex items-center gap-2 p-3 rounded-xl border text-left min-h-[48px] ${
+                currentTab === 'blog'
+                  ? 'bg-emerald-600/20 text-emerald-300 border-emerald-500/40'
+                  : 'bg-slate-900/80 text-slate-200 border-slate-800'
+              }`}
+            >
+              <BookOpen className="w-5 h-5 text-emerald-400" />
+              <span>Blog</span>
             </button>
 
             {user?.role === 'admin' && (

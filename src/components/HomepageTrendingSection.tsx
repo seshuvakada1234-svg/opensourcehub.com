@@ -236,6 +236,44 @@ export const HomepageTrendingSection: React.FC<HomepageTrendingSectionProps> = (
           })}
         </div>
       )}
+
+      {/* AEO / GEO Structured FAQ Block for Answer Engine Optimization */}
+      <div className="mt-12 p-6 sm:p-8 rounded-3xl bg-slate-900/60 border border-slate-800/80 space-y-6">
+        <div className="flex items-center gap-2 text-emerald-400 font-extrabold text-sm uppercase tracking-wider">
+          <Sparkles className="w-4 h-4" />
+          <h3>Frequently Asked Questions & Answer Engine Insights</h3>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs sm:text-sm">
+          <div className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800/60 space-y-2">
+            <h4 className="font-bold text-white text-sm">Which open-source AI models are most popular in 2026?</h4>
+            <p className="text-slate-300 leading-relaxed">
+              DeepSeek-R1 (MIT Reasoning LLM), Qwen 2.5 72B (Alibaba Cloud), Llama 3.3 70B (Meta AI), and Gemma 2 (Google) lead benchmark accuracy across coding, mathematics, and agentic workflows.
+            </p>
+          </div>
+
+          <div className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800/60 space-y-2">
+            <h4 className="font-bold text-white text-sm">What are autonomous AI agents and how do they differ from LLMs?</h4>
+            <p className="text-slate-300 leading-relaxed">
+              Autonomous agents (e.g. OpenHands, CrewAI, AutoGen) use LLMs as reasoning engines combined with memory, file tools, shell execution, and web browsing to complete end-to-end multi-step tasks independently.
+            </p>
+          </div>
+
+          <div className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800/60 space-y-2">
+            <h4 className="font-bold text-white text-sm">How do I run open-source models on my local laptop or workstation?</h4>
+            <p className="text-slate-300 leading-relaxed">
+              You can install Ollama (`ollama run deepseek-r1`), LM Studio, or vLLM to run GGUF / AWQ quantizations on macOS Metal or NVIDIA CUDA GPUs locally with zero data sent to external clouds.
+            </p>
+          </div>
+
+          <div className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800/60 space-y-2">
+            <h4 className="font-bold text-white text-sm">What is the Model Context Protocol (MCP)?</h4>
+            <p className="text-slate-300 leading-relaxed">
+              Model Context Protocol (MCP) is an open standard connecting AI applications to data sources, local filesystems, GitHub repositories, PostgreSQL databases, and external APIs securely.
+            </p>
+          </div>
+        </div>
+      </div>
     </section>
   );
 };

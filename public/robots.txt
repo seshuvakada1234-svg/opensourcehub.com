@@ -1,0 +1,40 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/admin
+
+# Sitemap Indexes
+Sitemap: https://opensourcehub.in/sitemap.xml
+Sitemap: https://opensourcehub.in/sitemap-index.xml
+
+# LLM Crawler Access
+User-agent: GPTBot
+Allow: /
+Allow: /llms.txt
+Allow: /llms-full.txt
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+User-agent: Anthropic-AI
+Allow: /
+
+User-agent: Cohere-ai
+Allow: /
+
+User-agent: Bytespider
+Allow: /
+
+Host: https://opensourcehub.in

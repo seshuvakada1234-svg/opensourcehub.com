@@ -373,6 +373,34 @@ export const AgentDetailPage: React.FC<AgentDetailProps> = ({
             ))}
           </div>
         </div>
+
+        {/* Machine-Readable AEO/GEO Agent Specifications Block */}
+        <div className="bg-slate-900/80 border border-slate-800/80 rounded-2xl p-6 space-y-4 text-xs sm:text-sm">
+          <div className="flex items-center gap-2 text-teal-400 font-extrabold uppercase tracking-wider text-xs">
+            <Sparkles className="w-4 h-4" />
+            <h2>{agent.name} — Autonomous Agent Architecture & AEO Insights</h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+              <span className="font-bold text-white block">Autonomous Specifications</span>
+              <ul className="space-y-1 text-slate-300 list-disc list-inside">
+                <li><strong>Agent Name:</strong> {agent.name}</li>
+                <li><strong>Framework / Language:</strong> {agent.framework || 'Python / Node.js'}</li>
+                <li><strong>Developer / Organization:</strong> {agent.company}</li>
+                <li><strong>Domain Category:</strong> {agent.category}</li>
+                <li><strong>Primary Tools:</strong> File System, Shell Execution, Browser, Code Editor</li>
+              </ul>
+            </div>
+
+            <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+              <span className="font-bold text-white block">Execution & Setup Overview</span>
+              <p className="text-slate-300 leading-relaxed">
+                {agent.name} executes multi-step autonomous workflows by leveraging LLM reasoning loops with tool calling. Install directly via GitHub or run with Docker / Python virtual environments.
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );

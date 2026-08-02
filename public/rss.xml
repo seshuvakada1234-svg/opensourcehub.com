@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>OpenSourceHub — Open Source AI Updates</title>
+  <link>https://opensourcehub.in</link>
+  <description>Latest indexed open source AI models, LLMs, autonomous agents, and developer projects.</description>
+  <language>en-us</language>
+  <lastBuildDate>Sat, 01 Aug 2026 22:00:00 GMT</lastBuildDate>
+  <atom:link href="https://opensourcehub.in/rss.xml" rel="self" type="application/rss+xml" />
+  <item>
+    <title><![CDATA[DeepSeek-R1 (MODEL)]]></title>
+    <link>https://opensourcehub.in/models/deepseek-r1</link>
+    <guid>https://opensourcehub.in/models/deepseek-r1</guid>
+    <description><![CDATA[Inference-focused open weights model with reinforcement learning reasoning capabilities. Maintainer: DeepSeek]]></description>
+    <pubDate>Sat, 01 Aug 2026 22:00:00 GMT</pubDate>
+  </item>
+  <item>
+    <title><![CDATA[OpenHands (AGENT)]]></title>
+    <link>https://opensourcehub.in/agents/openhands</link>
+    <guid>https://opensourcehub.in/agents/openhands</guid>
+    <description><![CDATA[Autonomous AI software developer agent capable of writing code, running bash scripts, and browsing the web. Maintainer: All-Hands AI]]></description>
+    <pubDate>Sat, 01 Aug 2026 22:00:00 GMT</pubDate>
+  </item>
+</channel>
+</rss>

@@ -20,6 +20,11 @@ import { AdminDashboard } from './components/AdminDashboard';
 import { AuthModal } from './components/AuthModal';
 import { SubmitProjectModal } from './components/SubmitProjectModal';
 import { AgentCategoriesExplorer } from './components/AgentCategoriesExplorer';
+import { BlogListPage } from './components/BlogListPage';
+import { BlogPostPage } from './components/BlogPostPage';
+import { BlogAuthorPage } from './components/BlogAuthorPage';
+import { BlogHomepageSection } from './components/BlogHomepageSection';
+import { BLOG_POSTS, BlogPost } from './data/blogPosts';
 import { SEOHead } from './components/SEOHead';
 import { SearchProvider, useSearch } from './context/SearchContext';
 
@@ -40,7 +45,19 @@ function AppContent() {
     if (path === '/companies') return 'companies';
     if (path === '/compare') return 'compare';
     if (path === '/admin') return 'admin';
+    if (path === '/blog' || path.startsWith('/blog/')) return 'blog';
+    if (path === '/authors/opensourcehub-team' || path.startsWith('/authors/') || path.startsWith('/author/')) return 'author';
     return 'home';
+  });
+
+  const [selectedBlogSlug, setSelectedBlogSlug] = useState<string | null>(() => {
+    if (typeof window === 'undefined') return null;
+    const path = window.location.pathname;
+    if (path.startsWith('/blog/')) {
+      const slug = path.replace('/blog/', '').trim();
+      return slug || null;
+    }
+    return null;
   });
 
   const [selectedItem, setSelectedItem] = useState<AnyItem | null>(null);
@@ -95,6 +112,9 @@ function AppContent() {
     setCurrentTab(tab);
     setSelectedItem(null);
     setSelectedCompanyData(null);
+    if (tab !== 'blog') {
+      setSelectedBlogSlug(null);
+    }
 
     if (param) {
       if (param.startsWith('type=')) {
@@ -232,23 +252,156 @@ function AppContent() {
   const allItems: AnyItem[] = [...models, ...agents, ...projects, ...companies];
   const bookmarkedItems = allItems.filter((item) => (user?.favorites || []).includes(item.id));
 
-  // Dynamic SEO details
-  let pageTitle = 'OpenSourceHub — Discover Open Source AI Models, Agents & Developer Tools';
-  let pageDesc = 'Discover, compare, and deploy open source models (DeepSeek, Qwen), autonomous agents (OpenHands), and dev frameworks.';
+  // Dynamic SEO details & Schema.org Structured Data
+  let pageTitle = 'OpenSourceHub — Open Source AI Models, Agents & Developer Tools Search Engine';
+  let pageDesc = 'Discover, compare, and deploy open source models (DeepSeek, Qwen, Llama), autonomous agents (OpenHands), GitHub repositories, and dev frameworks.';
+  let canonicalPath = '/';
+  let schemaType = 'WebSite';
+  let schemaData: any = undefined;
+  let breadcrumbs: Array<{ name: string; item: string }> = [{ name: 'Home', item: '/' }];
+  let faqs: Array<{ question: string; answer: string }> | undefined = [
+    {
+      question: 'What is OpenSourceHub?',
+      answer: 'OpenSourceHub is the premier search engine, directory, and real-time index for open-source AI models, autonomous agents, GitHub repositories, Hugging Face checkpoints, MCP servers, and developer frameworks.'
+    },
+    {
+      question: 'How often is OpenSourceHub updated?',
+      answer: 'OpenSourceHub features a 24-hour background synchronization engine connecting directly with official APIs from GitHub, Hugging Face, Ollama, Docker Hub, PyPI, and npm.'
+    },
+    {
+      question: 'How do I deploy open-source AI models locally?',
+      answer: 'Models indexed on OpenSourceHub include single-click Ollama terminal commands, vLLM server flags, and LM Studio configuration files for instant local execution.'
+    }
+  ];
 
   if (currentTab === 'detail' && selectedItem) {
-    pageTitle = `${selectedItem.name} — OpenSourceHub Index`;
+    pageTitle = `${selectedItem.name} — Open Source AI Model & Repo Index | OpenSourceHub`;
     pageDesc = selectedItem.description;
+
+    if (selectedItem.type === 'model') {
+      canonicalPath = `/models/${selectedItem.slug}`;
+      schemaType = 'SoftwareApplication';
+      breadcrumbs = [
+        { name: 'Home', item: '/' },
+        { name: 'Models', item: '/search?type=model' },
+        { name: selectedItem.name, item: `/models/${selectedItem.slug}` }
+      ];
+      faqs = [
+        {
+          question: `What is ${selectedItem.name}?`,
+          answer: `${selectedItem.description} Maintained by ${selectedItem.company}.`
+        },
+        {
+          question: `How do I run ${selectedItem.name} locally?`,
+          answer: `Run 'ollama run ${selectedItem.slug}' in your terminal or serve via vLLM and Hugging Face Transformers.`
+        }
+      ];
+    } else if (selectedItem.type === 'agent') {
+      canonicalPath = `/agents/${selectedItem.slug}`;
+      schemaType = 'SoftwareApplication';
+      breadcrumbs = [
+        { name: 'Home', item: '/' },
+        { name: 'Agents', item: '/agents' },
+        { name: selectedItem.name, item: `/agents/${selectedItem.slug}` }
+      ];
+      faqs = [
+        {
+          question: `What is the ${selectedItem.name} agent?`,
+          answer: `${selectedItem.description} Developed by ${selectedItem.company}.`
+        },
+        {
+          question: `What capabilities does ${selectedItem.name} support?`,
+          answer: `Supports multi-agent orchestration, tool usage, file system access, and autonomous task completion.`
+        }
+      ];
+    } else if (selectedItem.type === 'project') {
+      canonicalPath = `/projects/${selectedItem.slug}`;
+      schemaType = 'SoftwareSourceCode';
+      breadcrumbs = [
+        { name: 'Home', item: '/' },
+        { name: 'Projects', item: '/search?type=project' },
+        { name: selectedItem.name, item: `/projects/${selectedItem.slug}` }
+      ];
+    }
   } else if (currentTab === 'companyDetail' && selectedCompanyData) {
-    pageTitle = `${selectedCompanyData.company.name} Open Source Repositories — OpenSourceHub`;
+    canonicalPath = `/companies/${selectedCompanyData.company.slug}`;
+    pageTitle = `${selectedCompanyData.company.name} Open Source AI Repositories & Models | OpenSourceHub`;
     pageDesc = selectedCompanyData.company.description;
+    schemaType = 'Organization';
+    breadcrumbs = [
+      { name: 'Home', item: '/' },
+      { name: 'Companies', item: '/companies' },
+      { name: selectedCompanyData.company.name, item: `/companies/${selectedCompanyData.company.slug}` }
+    ];
+  } else if (currentTab === 'search') {
+    canonicalPath = searchCtx.query ? `/search?q=${encodeURIComponent(searchCtx.query)}` : '/search';
+    pageTitle = searchCtx.query ? `Search Results for "${searchCtx.query}" — OpenSourceHub` : 'Universal Search — Open Source AI Models & Agents | OpenSourceHub';
+    pageDesc = `Browse open-source AI models, LLMs, autonomous agents, and developer tools matching "${searchCtx.query || 'all'}".`;
+    schemaType = 'SearchResultsPage';
+    breadcrumbs = [
+      { name: 'Home', item: '/' },
+      { name: 'Search', item: canonicalPath }
+    ];
+  } else if (currentTab === 'agents') {
+    canonicalPath = '/agents';
+    pageTitle = 'Explore 40+ Autonomous AI Agent Domains & Frameworks — OpenSourceHub';
+    pageDesc = 'Discover autonomous coding agents, multi-agent frameworks, web automation tools, and research agents across 40 specialized categories.';
+    breadcrumbs = [
+      { name: 'Home', item: '/' },
+      { name: 'Autonomous Agents Explorer', item: '/agents' }
+    ];
+  } else if (currentTab === 'companies') {
+    canonicalPath = '/companies';
+    pageTitle = 'Top Open Source AI Companies & Organizations Index — OpenSourceHub';
+    pageDesc = 'Explore official open-source model repositories and developer projects from Google, Meta, Microsoft, DeepSeek, Alibaba Cloud, and Mistral AI.';
+    breadcrumbs = [
+      { name: 'Home', item: '/' },
+      { name: 'Companies & Organizations', item: '/companies' }
+    ];
   } else if (currentTab === 'compare') {
-    pageTitle = 'Compare AI Models Side-by-Side — OpenSourceHub Matrix';
+    canonicalPath = '/compare';
+    pageTitle = 'Side-by-Side AI Model Comparison Matrix — OpenSourceHub';
+    pageDesc = 'Compare context length, MMLU benchmarks, parameter counts, licenses, and local inference capabilities across open-source models.';
+    breadcrumbs = [
+      { name: 'Home', item: '/' },
+      { name: 'Model Comparison Matrix', item: '/compare' }
+    ];
+  } else if (currentTab === 'blog') {
+    if (selectedBlogSlug) {
+      const post = BLOG_POSTS.find((p) => p.slug === selectedBlogSlug);
+      if (post) {
+        canonicalPath = `/blog/${post.slug}`;
+        pageTitle = `${post.title} | OpenSourceHub`;
+        pageDesc = post.excerpt;
+        schemaType = 'TechArticle';
+        breadcrumbs = [
+          { name: 'Home', item: '/' },
+          { name: 'Blog', item: '/blog' },
+          { name: post.title, item: `/blog/${post.slug}` }
+        ];
+      }
+    } else {
+      canonicalPath = '/blog';
+      pageTitle = 'OpenSourceHub Blog & Insights | AI Models, Comparisons & Local Deployments';
+      pageDesc = 'Technical benchmarks, local LLM deployment tutorials, open-source AI legal guides, and architecture deep dives.';
+      breadcrumbs = [
+        { name: 'Home', item: '/' },
+        { name: 'Blog', item: '/blog' }
+      ];
+    }
   }
 
   return (
     <div className="min-[#050816] min-h-screen flex flex-col bg-slate-950 text-slate-100 font-sans selection:bg-emerald-500 selection:text-white">
-      <SEOHead title={pageTitle} description={pageDesc} />
+      <SEOHead
+        title={pageTitle}
+        description={pageDesc}
+        canonicalPath={canonicalPath}
+        schemaType={schemaType}
+        schemaData={schemaData}
+        breadcrumbs={breadcrumbs}
+        faqs={faqs}
+      />
 
       {/* Top Notification Toast */}
       {notification && (
@@ -311,6 +464,10 @@ function AppContent() {
               companies={companies}
               onSelectCompany={handleSelectCompany}
               onSelectTab={handleSelectTab}
+            />
+            <BlogHomepageSection
+              onSelectTab={handleSelectTab}
+              onSelectPostSlug={(slug) => setSelectedBlogSlug(slug)}
             />
           </>
         )}
@@ -394,6 +551,50 @@ function AppContent() {
 
         {currentTab === 'compare' && (
           <ComparePage allModels={models} onSelectTab={handleSelectTab} />
+        )}
+
+        {currentTab === 'blog' && (
+          <>
+            {selectedBlogSlug ? (
+              (() => {
+                const post = BLOG_POSTS.find((p) => p.slug === selectedBlogSlug);
+                if (post) {
+                  return (
+                    <BlogPostPage
+                      post={post}
+                      onBackToBlog={() => setSelectedBlogSlug(null)}
+                      onSelectPostSlug={(slug) => setSelectedBlogSlug(slug)}
+                      onSelectTab={handleSelectTab}
+                      allPosts={BLOG_POSTS}
+                      allCatalogItems={allItems}
+                    />
+                  );
+                }
+                return (
+                  <BlogListPage
+                    onSelectPostSlug={(slug) => setSelectedBlogSlug(slug)}
+                    onSelectTab={handleSelectTab}
+                  />
+                );
+              })()
+            ) : (
+              <BlogListPage
+                onSelectPostSlug={(slug) => setSelectedBlogSlug(slug)}
+                onSelectTab={handleSelectTab}
+              />
+            )}
+          </>
+        )}
+
+        {currentTab === 'author' && (
+          <BlogAuthorPage
+            onSelectPostSlug={(slug) => {
+              setSelectedBlogSlug(slug);
+              setCurrentTab('blog');
+            }}
+            onSelectTab={handleSelectTab}
+            onBackToBlog={() => setCurrentTab('blog')}
+          />
         )}
 
         {currentTab === 'admin' && (

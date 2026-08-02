@@ -1,0 +1,14 @@
+/* TEAM */
+  Platform: OpenSourceHub
+  Website: https://opensourcehub.in
+  Contact: team@opensourcehub.in
+  Twitter: @OpenSourceHubAI
+  Location: Global Open Source Community
+
+/* SITE */
+  Last update: 2026-08-01
+  Language: English
+  Doctype: HTML5
+  Standards: HTML5, CSS3, ES2024, Schema.org, JSON-LD, Web Vitals
+  Components: React 19, TypeScript, Tailwind CSS, Express, Vite
+  Integrations: GitHub REST API, Hugging Face Hub API, Ollama Library, Docker Hub API, PyPI, npm

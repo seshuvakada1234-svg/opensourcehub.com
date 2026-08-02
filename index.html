@@ -1,11 +1,103 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
-    <title>My Google AI Studio App</title>
+    
+    <!-- Primary Title & Meta Description -->
+    <title>OpenSourceHub — Open Source AI Models, Agents & Developer Tools Search Engine</title>
+    <meta name="description" content="OpenSourceHub is the premier search engine and directory for open-source AI models (DeepSeek, Llama, Qwen), autonomous agents (OpenHands, CrewAI), GitHub repositories, Hugging Face checkpoints, MCP servers, and developer frameworks." />
+    <meta name="keywords" content="open source AI, AI models, LLMs, DeepSeek R1, Llama 3.3, Qwen 2.5, autonomous AI agents, OpenHands, CrewAI, MCP servers, Hugging Face, GitHub repositories, AI search engine, developer tools" />
+    <meta name="author" content="OpenSourceHub Community" />
+    <meta name="publisher" content="OpenSourceHub" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+
+    <!-- Canonical URL & Hreflang -->
+    <link rel="canonical" href="https://opensourcehub.in" />
+    <link rel="alternate" hreflang="x-default" href="https://opensourcehub.in" />
+    <link rel="alternate" hreflang="en" href="https://opensourcehub.in" />
+    <link rel="alternate" hreflang="en-US" href="https://opensourcehub.in" />
+
+    <!-- Search Engine Verifications -->
+    <meta name="google-site-verification" content="google_verification_token_opensourcehub_2026" />
+    <meta name="msvalidate.01" content="bing_verification_token_opensourcehub_2026" />
+    <meta name="yandex-verification" content="yandex_verification_token_opensourcehub_2026" />
+
+    <!-- Mobile & PWA Theme -->
+    <meta name="theme-color" content="#020617" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="OpenSourceHub" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="https://api.iconify.design/carbon:code.svg" />
+    <link rel="apple-touch-icon" href="https://api.iconify.design/carbon:code.svg" />
+
+    <!-- Open Graph / Facebook / LinkedIn / Discord -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="OpenSourceHub" />
+    <meta property="og:url" content="https://opensourcehub.in" />
+    <meta property="og:title" content="OpenSourceHub — Open Source AI Models, Agents & Tools Index" />
+    <meta property="og:description" content="Discover, compare, and deploy open-source AI models (DeepSeek, Qwen), autonomous agents (OpenHands), GitHub repositories, and developer tools in real time." />
+    <meta property="og:image" content="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=80" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="OpenSourceHub Platform Interface Preview" />
+    <meta property="og:locale" content="en_US" />
+
+    <!-- Twitter / X Cards -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@OpenSourceHubAI" />
+    <meta name="twitter:creator" content="@OpenSourceHubAI" />
+    <meta name="twitter:title" content="OpenSourceHub — Open Source AI Index" />
+    <meta name="twitter:description" content="Search engine for open-source LLMs, autonomous agents, Hugging Face models, and GitHub developer tools." />
+    <meta name="twitter:image" content="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=80" />
+
+    <!-- Core Web Vitals Optimization: Preconnect & Preload -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://api.iconify.design" />
+    <link rel="dns-prefetch" href="https://api.github.com" />
+    <link rel="dns-prefetch" href="https://huggingface.co" />
+
+    <!-- RSS & LLM Indexes -->
+    <link rel="alternate" type="application/rss+xml" title="OpenSourceHub Feed" href="/rss.xml" />
+    <link rel="author" type="text/plain" href="/humans.txt" />
+    <link rel="help" type="text/plain" href="/llms.txt" />
+
+    <!-- Schema.org Website & SearchAction Structured Data -->
+    <script type="application/ld+json" id="json-ld-website-root">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "OpenSourceHub",
+      "alternateName": ["OpenSourceHub.in", "Open Source AI Index"],
+      "url": "https://opensourcehub.in",
+      "description": "Search engine and directory for open-source AI models, LLMs, autonomous agents, GitHub repositories, Hugging Face checkpoints, and developer tools.",
+      "publisher": {
+        "@type": "Organization",
+        "name": "OpenSourceHub",
+        "url": "https://opensourcehub.in",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://api.iconify.design/carbon:code.svg"
+        },
+        "sameAs": [
+          "https://github.com/opensourcehub",
+          "https://x.com/OpenSourceHubAI"
+        ]
+      },
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": {
+          "@type": "EntryPoint",
+          "urlTemplate": "https://opensourcehub.in/search?q={search_term_string}"
+        },
+        "query-input": "required name=search_term_string"
+      }
+    }
+    </script>
   </head>
-  <body>
+  <body class="bg-slate-950 text-slate-100 antialiased selection:bg-emerald-500 selection:text-white">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
