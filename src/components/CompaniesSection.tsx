@@ -47,7 +47,7 @@ export const CompaniesSection: React.FC<CompaniesProps> = ({
   }, [companies]);
 
   return (
-    <section className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-slate-800/60">
+    <section className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 max-w-[1600px] mx-auto border-t border-slate-800/60">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <div>
           <div className="flex items-center gap-2 text-amber-400 text-xs font-bold uppercase tracking-wider mb-1">
@@ -72,7 +72,7 @@ export const CompaniesSection: React.FC<CompaniesProps> = ({
         </button>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5 xl:gap-6">
         {featuredCompanies.map((comp) => {
           const totalRepos = comp.featuredModelsCount + comp.featuredProjectsCount + comp.featuredAgentsCount;
           return (

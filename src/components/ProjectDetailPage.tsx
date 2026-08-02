@@ -231,7 +231,7 @@ export const ProjectDetailPage: React.FC<ProjectDetailProps> = ({
     <div className="min-h-screen bg-slate-950 text-slate-100 pb-20">
       {/* Sticky Top Bar for Mobile & Desktop */}
       <div className="sticky top-16 z-30 bg-slate-950/90 border-b border-slate-800 backdrop-blur-md px-4 sm:px-6 py-3">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
+        <div className="max-w-[1600px] mx-auto flex items-center justify-between gap-3">
           {/* Back Button & Title */}
           <div className="flex items-center gap-3 min-w-0">
             <button
@@ -288,7 +288,7 @@ export const ProjectDetailPage: React.FC<ProjectDetailProps> = ({
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-8">
+      <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-8">
         {/* Main Hero Card */}
         <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-8 shadow-2xl relative overflow-hidden space-y-6">
           <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 via-teal-500 to-indigo-500" />

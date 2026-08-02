@@ -29,7 +29,7 @@ export const TrendingAgentsSection: React.FC<TrendingAgentsProps> = ({
   }, [agents, period]);
 
   return (
-    <section className="py-10 sm:py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-slate-800/60">
+    <section className="py-10 sm:py-12 px-4 sm:px-6 lg:px-8 max-w-[1600px] mx-auto border-t border-slate-800/60">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 sm:mb-8">
         <div>
           <div className="flex items-center gap-2 text-cyan-400 text-xs font-bold uppercase tracking-wider mb-1">
@@ -84,7 +84,7 @@ export const TrendingAgentsSection: React.FC<TrendingAgentsProps> = ({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-5 gap-4 sm:gap-5 xl:gap-6">
         {displayedAgents.map((agent) => {
           const badges = getItemBadges(agent, period);
 
@@ -101,7 +101,7 @@ export const TrendingAgentsSection: React.FC<TrendingAgentsProps> = ({
               <div>
                 {/* Header */}
                 <div className="flex items-start justify-between gap-3 mb-3">
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
                     <div className="w-10 h-10 rounded-xl bg-slate-950 border border-slate-800 p-1.5 flex items-center justify-center shrink-0">
                       <img
                         src={agent.logo}
@@ -114,7 +114,7 @@ export const TrendingAgentsSection: React.FC<TrendingAgentsProps> = ({
                       />
                     </div>
                     <div className="min-w-0">
-                      <h3 className="font-bold text-white text-base group-hover:text-cyan-300 transition-colors truncate">
+                      <h3 className="font-bold text-white text-base group-hover:text-cyan-300 transition-colors line-clamp-2 break-words">
                         {agent.name}
                       </h3>
                       <p className="text-xs text-slate-400 truncate">{agent.company}</p>

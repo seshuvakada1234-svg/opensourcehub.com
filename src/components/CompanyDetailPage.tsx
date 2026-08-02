@@ -32,7 +32,7 @@ export const CompanyDetailPage: React.FC<CompanyDetailProps> = ({
   });
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 text-slate-100">
+    <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 text-slate-100">
       {/* Back button */}
       <button
         id="btn-back-from-company"
@@ -145,15 +145,15 @@ export const CompanyDetailPage: React.FC<CompanyDetailProps> = ({
       </div>
 
       {/* Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-5 gap-4 sm:gap-5 xl:gap-6">
         {displayed.map((item) => (
           <div
             key={item.id}
             onClick={() => onSelectItem(item)}
-            className="p-5 bg-slate-900 border border-slate-800 hover:border-indigo-500 rounded-2xl cursor-pointer space-y-3"
+            className="p-5 bg-slate-900 border border-slate-800 hover:border-indigo-500 rounded-2xl cursor-pointer space-y-3 h-full flex flex-col justify-between"
           >
-            <div className="flex items-center justify-between">
-              <h3 className="font-bold text-white text-base">{item.name}</h3>
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="font-bold text-white text-base line-clamp-2 break-words">{item.name}</h3>
               <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300">
                 {item.type.toUpperCase()}
               </span>

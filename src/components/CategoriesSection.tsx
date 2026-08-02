@@ -133,7 +133,7 @@ const CATEGORIES = [
 
 export const CategoriesSection: React.FC<CategoriesSectionProps> = ({ onSelectTab }) => {
   return (
-    <section className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-slate-800/60">
+    <section className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 max-w-[1600px] mx-auto border-t border-slate-800/60">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <div>
           <div className="flex items-center gap-2 text-indigo-400 text-xs font-bold uppercase tracking-wider mb-1">
@@ -158,7 +158,7 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({ onSelectTa
         </button>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 gap-4 sm:gap-5 xl:gap-6">
         {CATEGORIES.map((cat) => {
           const IconComp = cat.icon;
           return (

@@ -440,7 +440,7 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
                       #{itemRank}
                     </span>
                   )}
-                  <h3 className="font-bold text-white text-base group-hover:text-indigo-300 transition-colors truncate">
+                  <h3 className="font-bold text-white text-base group-hover:text-indigo-300 transition-colors line-clamp-2 break-words">
                     {item.name}
                   </h3>
                 </div>
@@ -590,7 +590,7 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+    <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
       {/* Universal Search Input Header */}
       <div className="space-y-4">
         {/* API Error / Warning Banner */}
@@ -1021,7 +1021,7 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
                 </div>
 
                 {/* Grid for this Category */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-5 gap-4 sm:gap-5 xl:gap-6">
                   {catItems.map((item) => renderCard(item))}
                 </div>
               </section>
@@ -1031,7 +1031,7 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
       ) : (
         /* Standard Grid View with Paginated Items */
         <div className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-5 gap-4 sm:gap-5 xl:gap-6">
             {paginatedItems.map((item) => renderCard(item))}
           </div>
 

@@ -253,7 +253,7 @@ export const AgentCategoriesExplorer: React.FC<AgentCategoriesExplorerProps> = (
   }, [filteredAndSortedItems, currentPage, paginationMode, visibleCount]);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+    <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
       {!selectedCategory ? (
         /* ========================================================= */
         /* CATEGORIES INDEX PAGE (40 Modern Responsive Grid Cards)  */
@@ -324,7 +324,7 @@ export const AgentCategoriesExplorer: React.FC<AgentCategoriesExplorerProps> = (
           </div>
 
           {/* Categories Grid (40 Categories) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 gap-4 sm:gap-5 xl:gap-6">
             {filteredCategories.map((cat) => (
               <div
                 key={cat.id}
@@ -612,7 +612,7 @@ export const AgentCategoriesExplorer: React.FC<AgentCategoriesExplorerProps> = (
           ) : (
             /* Live Cards Grid */
             <div className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-5 gap-4 sm:gap-5 xl:gap-6">
                 {paginatedItems.map((item) => (
                   <div
                     key={item.id}
@@ -635,7 +635,7 @@ export const AgentCategoriesExplorer: React.FC<AgentCategoriesExplorerProps> = (
                             />
                           </div>
                           <div className="min-w-0">
-                            <h3 className="font-bold text-white text-sm group-hover:text-cyan-300 transition-colors truncate">
+                            <h3 className="font-bold text-white text-sm group-hover:text-cyan-300 transition-colors line-clamp-2 break-words">
                               {item.name}
                             </h3>
                             <div className="flex items-center gap-1 text-[11px] text-slate-400 truncate">

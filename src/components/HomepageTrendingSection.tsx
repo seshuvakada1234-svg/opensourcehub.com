@@ -55,7 +55,7 @@ export const HomepageTrendingSection: React.FC<HomepageTrendingSectionProps> = (
   }, [items, typeFilter]);
 
   return (
-    <section className="py-10 sm:py-14 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <section className="py-10 sm:py-14 px-4 sm:px-6 lg:px-8 max-w-[1600px] mx-auto">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 sm:mb-8">
         <div>
@@ -134,7 +134,7 @@ export const HomepageTrendingSection: React.FC<HomepageTrendingSectionProps> = (
           <p className="text-sm text-slate-400">No items available under this KV cache filter key.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-5 gap-4 sm:gap-5 xl:gap-6">
           {filteredItems.map((item) => {
             const badges = getItemBadges(item);
             const stars = 'stars' in item ? (item.stars || 0) : 'likes' in item ? (item.likes || 0) : 0;
@@ -166,7 +166,7 @@ export const HomepageTrendingSection: React.FC<HomepageTrendingSectionProps> = (
                         />
                       </div>
                       <div className="min-w-0">
-                        <h3 className="font-bold text-white text-base group-hover:text-indigo-300 transition-colors truncate">
+                        <h3 className="font-bold text-white text-base group-hover:text-indigo-300 transition-colors line-clamp-2 break-words">
                           {item.name}
                         </h3>
                         <p className="text-xs text-slate-400 truncate">{item.company}</p>

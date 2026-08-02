@@ -56,7 +56,7 @@ export const RecentlyAddedSection: React.FC<RecentlyAddedProps> = ({
   };
 
   return (
-    <section className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-slate-800/60">
+    <section className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 max-w-[1600px] mx-auto border-t border-slate-800/60">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <div>
           <div className="flex items-center gap-2 text-emerald-400 text-xs font-bold uppercase tracking-wider mb-1">
@@ -81,7 +81,7 @@ export const RecentlyAddedSection: React.FC<RecentlyAddedProps> = ({
         </button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-5 gap-4 sm:gap-5 xl:gap-6">
         {recentItems.map((item) => {
           const source = getSourceDetails(item);
           const SourceIcon = source.icon;
@@ -93,7 +93,7 @@ export const RecentlyAddedSection: React.FC<RecentlyAddedProps> = ({
               key={item.id}
               id={`recent-card-${item.slug}`}
               onClick={() => onSelectItem(item)}
-              className="group relative flex flex-col justify-between bg-slate-900/90 backdrop-blur-md border border-slate-800 hover:border-emerald-500/50 rounded-2xl p-5 shadow-lg hover:shadow-emerald-500/10 transition-all duration-300 cursor-pointer hover:scale-[1.01] overflow-hidden"
+              className="group relative flex flex-col justify-between bg-slate-900/90 backdrop-blur-md border border-slate-800 hover:border-emerald-500/50 rounded-2xl p-5 shadow-lg hover:shadow-emerald-500/10 transition-all duration-300 cursor-pointer hover:scale-[1.01] overflow-hidden h-full"
             >
               {/* Subtle top indicator line */}
               <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -121,7 +121,7 @@ export const RecentlyAddedSection: React.FC<RecentlyAddedProps> = ({
                     </div>
 
                     <div className="min-w-0">
-                      <h3 className="font-bold text-white text-base group-hover:text-emerald-300 transition-colors truncate">
+                      <h3 className="font-bold text-white text-base group-hover:text-emerald-300 transition-colors line-clamp-2 break-words">
                         {item.name}
                       </h3>
                       <p className="text-xs text-slate-400 truncate">{item.company || 'Open Source'}</p>
