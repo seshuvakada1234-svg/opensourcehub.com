@@ -30,6 +30,10 @@ const QUERY_EXPANSION_MAP = {
   'chat': ['Chatbot', 'ChatGPT', 'Open-WebUI', 'ChatUI'],
   'rag': ['RAG', '"retrieval augmented generation"', 'LlamaIndex', 'LangChain'],
   'ai agent': ['"AI Agent"', '"Autonomous Agent"', 'AutoGPT', 'CrewAI'],
+  'general ai': ['"AI Agent"', '"Autonomous Agent"', 'AutoGPT', 'CrewAI'],
+  'general-ai': ['"AI Agent"', '"Autonomous Agent"', 'AutoGPT', 'CrewAI'],
+  'general ai assistant': ['"AI Agent"', '"Autonomous Agent"', 'AutoGPT', 'CrewAI'],
+  'general-ai-assistant': ['"AI Agent"', '"Autonomous Agent"', 'AutoGPT', 'CrewAI'],
   'coding agent': ['"coding agent"', '"AI software engineer"', 'Aider', 'OpenDevin', 'Devin', 'SWE-bench'],
   'browser agent': ['"browser agent"', '"web automation agent"', 'WebArena'],
   'research agent': ['"research agent"', '"deep research"', 'GPT-Researcher'],
@@ -407,6 +411,9 @@ export default {
       normalizedQuery: normalizedKey,
       cached: false,
       count: results.length,
+      githubCount: formattedGitHub.length,
+      huggingFaceCount: formattedHF.length,
+      items: results,
       results
     }), {
       status: 200,
