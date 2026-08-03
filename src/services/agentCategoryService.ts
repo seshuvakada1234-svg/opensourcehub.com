@@ -404,7 +404,15 @@ class AgentCategoryService {
     cachedAt?: string;
     isRateLimited?: boolean;
   }> {
-    const category = AGENT_CATEGORIES.find((c) => c.slug === categorySlug || c.id === categorySlug) || AGENT_CATEGORIES[0];
+    const cleanSlug = (categorySlug || '').toLowerCase().trim();
+    const category = AGENT_CATEGORIES.find(
+      (c) =>
+        c.slug === cleanSlug ||
+        c.id === cleanSlug ||
+        c.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') === cleanSlug ||
+        c.name.toLowerCase().replace(/[^a-z0-9]+/g, '') === cleanSlug.replace(/[^a-z0-9]+/g, '') ||
+        (c.id === 'general-ai' && (cleanSlug === 'general-ai-assistant' || cleanSlug === 'general-ai-assistants'))
+    ) || AGENT_CATEGORIES[0];
     const cacheKey = `agent:${category.slug}`;
     const now = Date.now();
 

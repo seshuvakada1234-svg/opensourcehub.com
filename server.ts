@@ -379,15 +379,32 @@ app.get('/api/models/:idOrSlug', (req: Request, res: Response) => {
 });
 
 // Agents Category API & Live Search with 24h Cloudflare KV cache
-app.get('/api/agent-categories', (req: Request, res: Response) => {
-  res.setHeader('Content-Type', 'application/json');
+app.get(['/api/agent-categories', '/api/categories'], (req: Request, res: Response) => {
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
   const categories = agentCategoryService.getAllCategories();
   res.json({ categories });
 });
 
-app.get(['/api/agents/category', '/api/agents/category/:slug', '/api/agent-categories/:slug'], async (req: Request, res: Response) => {
-  res.setHeader('Content-Type', 'application/json');
-  const rawSlug = req.params.slug || (req.query.slug as string) || (req.query.category as string) || (req.query.id as string) || 'general-ai';
+app.get([
+  '/api/agents/category',
+  '/api/agents/category/:slug',
+  '/api/agent-categories/:slug',
+  '/api/general-ai-assistant',
+  '/api/general-ai',
+  '/api/agents/general-ai-assistant',
+  '/api/agents/general-ai'
+], async (req: Request, res: Response) => {
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  let rawSlug = req.params.slug || (req.query.slug as string) || (req.query.category as string) || (req.query.id as string);
+  
+  if (!rawSlug) {
+    if (req.path.includes('general-ai-assistant') || req.path.includes('general-ai')) {
+      rawSlug = 'general-ai-assistant';
+    } else {
+      rawSlug = 'general-ai';
+    }
+  }
+
   const slug = rawSlug.toLowerCase().trim();
   const q = ((req.query.q as string) || '').toLowerCase().trim();
 
@@ -405,13 +422,35 @@ app.get(['/api/agents/category', '/api/agents/category/:slug', '/api/agent-categ
 
 // Agents API
 app.get('/api/agents', (req: Request, res: Response) => {
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
   const agents = dataSyncEngine.getItems().filter((i) => i.type === 'agent');
   res.json(agents);
 });
 
-app.get('/api/agents/:idOrSlug', (req: Request, res: Response) => {
+app.get('/api/agents/:idOrSlug', async (req: Request, res: Response) => {
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
   const { idOrSlug } = req.params;
   totalViewsCount++;
+
+  // Check if requested idOrSlug is a category slug or alias (e.g. general-ai-assistant)
+  const isCategoryMatch = agentCategoryService.getAllCategories().some(
+    (c) =>
+      c.slug === idOrSlug ||
+      c.id === idOrSlug ||
+      c.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') === idOrSlug ||
+      (c.id === 'general-ai' && (idOrSlug === 'general-ai-assistant' || idOrSlug === 'general-ai'))
+  );
+
+  if (isCategoryMatch) {
+    try {
+      const q = ((req.query.q as string) || '').toLowerCase().trim();
+      const result = await agentCategoryService.getLiveAgentsByCategory(idOrSlug, q);
+      return res.json(result);
+    } catch (err: any) {
+      return res.status(500).json({ error: 'Failed to fetch category agents', details: err?.message });
+    }
+  }
+
   const agents = dataSyncEngine.getItems().filter((i) => i.type === 'agent') as AgentItem[];
   const agent = agents.find(
     (a) => a.id === idOrSlug || a.slug === idOrSlug
@@ -419,7 +458,7 @@ app.get('/api/agents/:idOrSlug', (req: Request, res: Response) => {
   if (!agent) {
     return res.status(404).json({ error: 'Agent not found' });
   }
-  res.json(agent);
+  return res.json(agent);
 });
 
 // Projects API

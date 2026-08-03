@@ -258,15 +258,25 @@ export default {
       });
     }
 
-    // Endpoint Check: Only GET /search is supported
-    if (pathname !== '/search') {
-      return new Response(JSON.stringify({ success: false, error: 'Not Found. Available endpoints: GET / and GET /search?q=<query>' }), {
+    // Support /search, /api/search, /api/agents/category, /api/general-ai-assistant, /api/agent-categories, etc.
+    const isCategoryRoute = pathname.includes('/category') || pathname.includes('general-ai') || pathname.includes('/agent-categories');
+    const isSearchRoute = pathname === '/search' || pathname === '/api/search' || pathname === '/api/agents';
+
+    if (!isSearchRoute && !isCategoryRoute && pathname !== '/') {
+      return new Response(JSON.stringify({ success: false, error: 'Not Found. Available endpoints: GET /, GET /search, GET /api/agents/category' }), {
         status: 404,
         headers: corsHeaders
       });
     }
 
-    const rawQuery = url.searchParams.get('q') || 'ai';
+    let categorySlug = url.searchParams.get('slug') || url.searchParams.get('category') || 'general-ai';
+    if (pathname.includes('general-ai-assistant')) {
+      categorySlug = 'general-ai-assistant';
+    } else if (pathname.includes('general-ai')) {
+      categorySlug = 'general-ai';
+    }
+
+    const rawQuery = url.searchParams.get('q') || categorySlug || 'ai';
     const normalizedKey = normalizeQuery(rawQuery);
     const cacheKey = `search:${normalizedKey}`;
 
