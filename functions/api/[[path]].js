@@ -91,11 +91,15 @@ export async function onRequest(context) {
       }));
     }
 
+    const categoryName = categorySlug
+      .replace(/-/g, ' ')
+      .replace(/\b\w/g, (char) => char.toUpperCase());
+
     return new Response(JSON.stringify({
       category: {
-        id: 'general-ai',
-        slug: 'general-ai',
-        name: 'General AI Assistant'
+        id: categorySlug,
+        slug: categorySlug,
+        name: categoryName
       },
       items,
       githubCount: items.length,

@@ -1,5 +1,6 @@
 import { AnyItem, ModelItem, AgentItem, ProjectItem, CompanyItem, SubmissionItem, ReviewItem, CommentItem } from '../types';
 import { kvSearchService } from './kvSearchService';
+import { agentCategoryService } from './agentCategoryService';
 
 export const apiClient = {
   async search(
@@ -294,9 +295,19 @@ export const apiClient = {
   },
 
   async getAgentCategories(): Promise<{ categories: any[] }> {
-    const res = await fetch('/api/agent-categories');
-    if (!res.ok) throw new Error('Failed to fetch categories');
-    return await res.json();
+    try {
+      const res = await fetch('/api/agent-categories');
+      if (res.ok) {
+        const contentType = res.headers.get('content-type') || '';
+        if (contentType.includes('application/json')) {
+          const json = await res.json();
+          if (json && Array.isArray(json.categories)) {
+            return json;
+          }
+        }
+      }
+    } catch (_) {}
+    return { categories: agentCategoryService.getAllCategories() };
   },
 
   async getLiveCategoryAgents(slug: string, q?: string): Promise<{
@@ -312,43 +323,45 @@ export const apiClient = {
     query.set('slug', slug);
     if (q) query.set('q', q);
 
-    let res: Response;
     try {
-      res = await fetch(`/api/agents/category?${query.toString()}`);
-    } catch (netErr: any) {
-      throw new Error(`Failed to reach category API: ${netErr?.message || 'Network error'}`);
-    }
-
-    const contentType = res.headers.get('content-type') || '';
-    const isHtmlContentType = contentType.includes('text/html');
-
-    if (!res.ok || isHtmlContentType) {
-      const text = await res.text();
-      if (isHtmlContentType || text.trim().startsWith('<!doctype html') || text.trim().startsWith('<html')) {
-        throw new Error('API route returned HTML instead of JSON. Please verify network routing or retry.');
-      }
-      let serverErrorMsg = `Failed to fetch category agents (HTTP ${res.status})`;
-      try {
-        const json = JSON.parse(text);
-        if (json.error || json.details) {
-          serverErrorMsg = json.error + (json.details ? `: ${json.details}` : '');
+      const res = await fetch(`/api/agents/category?${query.toString()}`);
+      if (res && res.ok) {
+        const contentType = res.headers.get('content-type') || '';
+        if (contentType.includes('application/json')) {
+          const text = await res.text();
+          if (!text.trim().startsWith('<!doctype html') && !text.trim().startsWith('<html')) {
+            const json = JSON.parse(text);
+            if (json && (Array.isArray(json.items) || json.category)) {
+              return json;
+            }
+          }
         }
-      } catch (_) {}
-      throw new Error(serverErrorMsg);
+      }
+    } catch (err) {
+      console.warn('[apiClient] Backend API route unavailable or returned HTML, using client live fetch:', err);
     }
 
+    // Direct client-side live search fallback via agentCategoryService
     try {
-      const clone = res.clone();
-      const text = await res.text();
-      if (text.trim().startsWith('<!doctype html') || text.trim().startsWith('<html')) {
-        throw new Error('API route returned HTML instead of JSON. Please verify network routing or retry.');
-      }
-      return JSON.parse(text);
-    } catch (parseErr: any) {
-      if (parseErr?.message?.includes('HTML instead of JSON')) {
-        throw parseErr;
-      }
-      throw new Error(`Failed to parse category response JSON: ${parseErr?.message || 'Invalid JSON format'}`);
+      return await agentCategoryService.getLiveAgentsByCategory(slug, q);
+    } catch (fallbackErr: any) {
+      console.error('[apiClient] Client-side live category fallback error:', fallbackErr);
+      const allCats = agentCategoryService.getAllCategories();
+      const matchedCat = allCats.find((c) => c.slug === slug || c.id === slug) || {
+        id: slug,
+        slug: slug,
+        name: slug.replace(/-/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase()),
+        icon: 'Bot',
+        shortDesc: 'Live Open Source Agents',
+        keywords: [slug]
+      };
+      return {
+        category: matchedCat,
+        items: [],
+        githubCount: 0,
+        huggingFaceCount: 0,
+        fromCache: false
+      };
     }
   },
 
