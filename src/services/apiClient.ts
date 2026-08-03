@@ -323,14 +323,23 @@ export const apiClient = {
     query.set('slug', slug);
     if (q) query.set('q', q);
 
+    const requestUrl = `/api/agents/category?${query.toString()}`;
     try {
-      const res = await fetch(`/api/agents/category?${query.toString()}`);
+      const res = await fetch(requestUrl);
+      const contentType = res.headers.get('content-type') || '';
+      const clone = res.clone();
+      const bodyText = await clone.text();
+
+      // Temporary logging for General AI Assistant page fetch calls
+      console.log(`[Fetch Log] Full request URL: ${res.url || requestUrl}`);
+      console.log(`[Fetch Log] HTTP status: ${res.status}`);
+      console.log(`[Fetch Log] Response Content-Type: ${contentType}`);
+      console.log(`[Fetch Log] First 200 characters of response: ${bodyText.slice(0, 200)}`);
+
       if (res && res.ok) {
-        const contentType = res.headers.get('content-type') || '';
         if (contentType.includes('application/json')) {
-          const text = await res.text();
-          if (!text.trim().startsWith('<!doctype html') && !text.trim().startsWith('<html')) {
-            const json = JSON.parse(text);
+          if (!bodyText.trim().startsWith('<!doctype html') && !bodyText.trim().startsWith('<html')) {
+            const json = JSON.parse(bodyText);
             if (json && (Array.isArray(json.items) || json.category)) {
               return json;
             }

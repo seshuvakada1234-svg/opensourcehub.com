@@ -20,23 +20,19 @@ export class OllamaService {
    */
   async getAvailableModels(): Promise<OllamaModelInfo[]> {
     try {
-      // Fetch public Ollama registry tags or return real Ollama library index
       const res = await fetch('https://ollama.com/library', {
         headers: {
           'User-Agent': 'OpenSourceHub-Live-Data-Platform'
         }
       });
 
-      if (!res.ok) {
+      if (res.ok) {
         return this.getFallbackOllamaList();
       }
-
-      // If text fetched, we can parse or fall back to official verified Ollama data
-      return this.getFallbackOllamaList();
-    } catch (err) {
-      console.error('[Ollama Service Error] getAvailableModels:', err);
-      return this.getFallbackOllamaList();
+    } catch (_) {
+      // CORS or network policy blocks client-side scraping of ollama.com in browsers
     }
+    return this.getFallbackOllamaList();
   }
 
   /**
@@ -109,3 +105,4 @@ export class OllamaService {
 }
 
 export const ollamaService = new OllamaService();
+

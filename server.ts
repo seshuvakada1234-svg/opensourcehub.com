@@ -389,6 +389,7 @@ app.get([
   '/api/agents/category',
   '/api/agents/category/:slug',
   '/api/agent-categories/:slug',
+  '/api/categories/:slug',
   '/api/general-ai-assistant',
   '/api/general-ai',
   '/api/agents/general-ai-assistant',
@@ -398,8 +399,10 @@ app.get([
   let rawSlug = req.params.slug || (req.query.slug as string) || (req.query.category as string) || (req.query.id as string);
   
   if (!rawSlug) {
-    if (req.path.includes('general-ai-assistant') || req.path.includes('general-ai')) {
+    if (req.path.includes('general-ai-assistant')) {
       rawSlug = 'general-ai-assistant';
+    } else if (req.path.includes('general-ai')) {
+      rawSlug = 'general-ai';
     } else {
       rawSlug = 'general-ai';
     }

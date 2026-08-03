@@ -66,30 +66,6 @@ export class GitHubService {
   }
 
   /**
-   * Fetch repositories for an organization (e.g., google, microsoft, facebook, etc.)
-   */
-  async getOrgRepositories(org: string, limit = 15): Promise<GitHubRepoInfo[]> {
-    try {
-      const res = await fetch(`https://api.github.com/orgs/${encodeURIComponent(org)}/repos?sort=updated&per_page=${limit}`, {
-        headers: this.getHeaders()
-      });
-
-      if (!res.ok) {
-        if (res.status === 403 || res.status === 429) {
-          console.warn(`[GitHub API Rate Limited] for org: ${org}`);
-        }
-        return [];
-      }
-
-      const data = await res.json();
-      return Array.isArray(data) ? data : [];
-    } catch (err) {
-      console.error(`[GitHub Service Error] getOrgRepositories (${org}):`, err);
-      return [];
-    }
-  }
-
-  /**
    * Fetch details for a specific repository
    */
   async getRepository(owner: string, repo: string): Promise<GitHubRepoInfo | null> {

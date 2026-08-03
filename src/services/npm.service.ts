@@ -55,7 +55,7 @@ export class NpmService {
         npmUrl: `https://www.npmjs.com/package/${packageName}`
       };
     } catch (err) {
-      console.error(`[npm Service Error] getPackageInfo (${packageName}):`, err);
+      console.warn(`[npm Service Warning] getPackageInfo (${packageName}):`, err);
       return null;
     }
   }

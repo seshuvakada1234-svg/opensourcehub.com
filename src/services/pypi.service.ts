@@ -51,7 +51,7 @@ export class PyPIService {
         pypiUrl: `https://pypi.org/project/${packageName}/`
       };
     } catch (err) {
-      console.error(`[PyPI Service Error] getPackageInfo (${packageName}):`, err);
+      console.warn(`[PyPI Service Warning] getPackageInfo (${packageName}):`, err);
       return null;
     }
   }

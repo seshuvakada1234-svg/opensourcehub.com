@@ -9,7 +9,6 @@ import { RecentlyAddedSection } from './components/RecentlyAddedSection';
 import { TrendingModelsSection } from './components/TrendingModelsSection';
 import { TrendingAgentsSection } from './components/TrendingAgentsSection';
 import { TrendingProjectsSection } from './components/TrendingProjectsSection';
-import { CompaniesSection } from './components/CompaniesSection';
 import { UniversalSearchPage } from './components/UniversalSearchPage';
 import { ModelDetailPage } from './components/ModelDetailPage';
 import { AgentDetailPage } from './components/AgentDetailPage';
@@ -460,11 +459,6 @@ function AppContent() {
               onSelectProject={handleSelectProjectBySlug}
               onSelectTab={handleSelectTab}
             />
-            <CompaniesSection
-              companies={companies}
-              onSelectCompany={handleSelectCompany}
-              onSelectTab={handleSelectTab}
-            />
             <BlogHomepageSection
               onSelectTab={handleSelectTab}
               onSelectPostSlug={(slug) => setSelectedBlogSlug(slug)}
@@ -539,15 +533,6 @@ function AppContent() {
           />
         )}
 
-        {currentTab === 'companies' && (
-          <div className="py-8">
-            <CompaniesSection
-              companies={companies}
-              onSelectCompany={handleSelectCompany}
-              onSelectTab={handleSelectTab}
-            />
-          </div>
-        )}
 
         {currentTab === 'compare' && (
           <ComparePage allModels={models} onSelectTab={handleSelectTab} />
