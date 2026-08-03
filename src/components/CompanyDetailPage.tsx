@@ -152,9 +152,11 @@ export const CompanyDetailPage: React.FC<CompanyDetailProps> = ({
             onClick={() => onSelectItem(item)}
             className="p-5 bg-slate-900 border border-slate-800 hover:border-emerald-500 rounded-2xl cursor-pointer space-y-3 h-full flex flex-col justify-between"
           >
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="font-bold text-white text-base line-clamp-2 break-words">{item.name}</h3>
-              <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300">
+            <div className="card-header flex items-start justify-between gap-3 mb-3">
+              <div className="card-title-wrapper flex-1 min-w-0">
+                <h3 className="card-title font-bold text-white text-base">{item.name}</h3>
+              </div>
+              <span className="card-badge px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300 shrink-0">
                 {item.type.toUpperCase()}
               </span>
             </div>

@@ -37,7 +37,7 @@ export const SubmitProjectModal: React.FC<SubmitModalProps> = ({ isOpen, onClose
         repoUrl,
         websiteUrl,
         isOpenSource,
-        submittedBy: userEmail || 'community@opensourcehub.dev'
+        submittedBy: userEmail || 'contact@opensourcehub.in'
       });
       setSubmitted(true);
       setTimeout(() => {

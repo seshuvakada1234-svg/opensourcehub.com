@@ -78,7 +78,7 @@ function AppContent() {
     id: 'user-guest',
     name: 'Developer',
     avatar: 'https://avatars.githubusercontent.com/u/100000',
-    email: 'dev@opensourcehub.io',
+    email: 'contact@opensourcehub.in',
     role: 'user',
     favorites: [],
     submittedProjectIds: []

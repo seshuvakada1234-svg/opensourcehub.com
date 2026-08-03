@@ -17,7 +17,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onLogin }
   const handleGoogleLogin = () => {
     onLogin({
       id: `usr-google-${Date.now()}`,
-      email: 'user.google@opensourcehub.dev',
+      email: 'contact@opensourcehub.in',
       name: 'Google Developer',
       avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=GoogleUser',
       role: 'user',
@@ -117,7 +117,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onLogin }
             <input
               type="email"
               required
-              placeholder="developer@opensourcehub.dev"
+              placeholder="contact@opensourcehub.in"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white focus:outline-none focus:ring-1 focus:ring-emerald-500"

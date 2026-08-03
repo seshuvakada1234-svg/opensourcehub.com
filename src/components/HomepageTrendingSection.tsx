@@ -152,8 +152,8 @@ export const HomepageTrendingSection: React.FC<HomepageTrendingSectionProps> = (
 
                 <div>
                   {/* Header */}
-                  <div className="flex items-start justify-between gap-3 mb-3">
-                    <div className="flex items-center gap-3 min-w-0">
+                  <div className="card-header flex items-start justify-between gap-3 mb-3">
+                    <div className="card-title-wrapper flex items-start gap-3 flex-1 min-w-0">
                       <div className="w-10 h-10 rounded-xl bg-slate-950 border border-slate-800 p-1.5 flex items-center justify-center shrink-0">
                         <img
                           src={item.logo}
@@ -165,15 +165,15 @@ export const HomepageTrendingSection: React.FC<HomepageTrendingSectionProps> = (
                           }}
                         />
                       </div>
-                      <div className="min-w-0">
-                        <h3 className="font-bold text-white text-base group-hover:text-emerald-300 transition-colors line-clamp-2 break-words">
+                      <div className="card-title-content flex-1 min-w-0">
+                        <h3 className="card-title font-bold text-white text-base group-hover:text-emerald-300 transition-colors">
                           {item.name}
                         </h3>
-                        <p className="text-xs text-slate-400 truncate">{item.company}</p>
+                        <p className="text-xs text-slate-400 truncate mt-0.5">{item.company}</p>
                       </div>
                     </div>
 
-                    <span className="px-2 py-0.5 text-[10px] font-bold rounded-full uppercase tracking-wider shrink-0 bg-slate-950 text-emerald-300 border border-slate-800">
+                    <span className="card-badge px-2 py-0.5 text-[10px] font-bold rounded-full uppercase tracking-wider shrink-0 bg-slate-950 text-emerald-300 border border-slate-800">
                       {item.type}
                     </span>
                   </div>

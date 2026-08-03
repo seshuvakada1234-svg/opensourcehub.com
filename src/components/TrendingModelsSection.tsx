@@ -101,8 +101,8 @@ export const TrendingModelsSection: React.FC<TrendingModelsProps> = ({
 
               <div>
                 {/* Header: Logo, Name, Badge */}
-                <div className="flex items-start justify-between gap-3 mb-3">
-                  <div className="flex items-center gap-3 min-w-0">
+                <div className="card-header flex items-start justify-between gap-3 mb-3">
+                  <div className="card-title-wrapper flex items-start gap-3 flex-1 min-w-0">
                     <div className="w-10 h-10 rounded-xl bg-slate-950 border border-slate-800 p-1.5 flex items-center justify-center shrink-0">
                       <img
                         src={model.logo}
@@ -114,17 +114,17 @@ export const TrendingModelsSection: React.FC<TrendingModelsProps> = ({
                         }}
                       />
                     </div>
-                    <div className="min-w-0">
-                      <h3 className="font-bold text-white text-base group-hover:text-emerald-300 transition-colors line-clamp-2 break-words">
+                    <div className="card-title-content flex-1 min-w-0">
+                      <h3 className="card-title font-bold text-white text-base group-hover:text-emerald-300 transition-colors">
                         {model.name}
                       </h3>
-                      <p className="text-xs text-slate-400 truncate">{model.company}</p>
+                      <p className="text-xs text-slate-400 truncate mt-0.5">{model.company}</p>
                     </div>
                   </div>
 
                   {/* Open/Closed Badge */}
                   <span
-                    className={`px-2 py-0.5 text-[10px] font-bold rounded-full uppercase tracking-wider shrink-0 border ${
+                    className={`card-badge px-2 py-0.5 text-[10px] font-bold rounded-full uppercase tracking-wider shrink-0 border ${
                       model.isOpenSource
                         ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
                         : 'bg-amber-500/10 text-amber-400 border-amber-500/20'

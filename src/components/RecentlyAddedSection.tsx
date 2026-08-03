@@ -100,8 +100,8 @@ export const RecentlyAddedSection: React.FC<RecentlyAddedProps> = ({
 
               <div>
                 {/* Header: Logo/Type Icon, Name, Source Badge */}
-                <div className="flex items-start justify-between gap-3 mb-3">
-                  <div className="flex items-center gap-3 min-w-0">
+                <div className="card-header flex items-start justify-between gap-3 mb-3">
+                  <div className="card-title-wrapper flex items-start gap-3 flex-1 min-w-0">
                     <div className="w-10 h-10 rounded-xl bg-slate-950 border border-slate-800 p-1.5 flex items-center justify-center shrink-0">
                       {item.logo ? (
                         <img
@@ -120,16 +120,16 @@ export const RecentlyAddedSection: React.FC<RecentlyAddedProps> = ({
                       )}
                     </div>
 
-                    <div className="min-w-0">
-                      <h3 className="font-bold text-white text-base group-hover:text-emerald-300 transition-colors line-clamp-2 break-words">
+                    <div className="card-title-content flex-1 min-w-0">
+                      <h3 className="card-title font-bold text-white text-base group-hover:text-emerald-300 transition-colors">
                         {item.name}
                       </h3>
-                      <p className="text-xs text-slate-400 truncate">{item.company || 'Open Source'}</p>
+                      <p className="text-xs text-slate-400 truncate mt-0.5">{item.company || 'Open Source'}</p>
                     </div>
                   </div>
 
                   {/* Source Badge */}
-                  <span className={`inline-flex items-center gap-1 px-2.5 py-1 text-[10px] font-bold rounded-full border shrink-0 ${source.color}`}>
+                  <span className={`card-badge inline-flex items-center gap-1 px-2.5 py-1 text-[10px] font-bold rounded-full border shrink-0 ${source.color}`}>
                     <SourceIcon className="w-3 h-3" />
                     <span>{source.name}</span>
                   </span>

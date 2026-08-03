@@ -152,7 +152,7 @@ const generateRssFeed = (req: Request, res: Response) => {
     rss += `    <link>${postUrl}</link>\n`;
     rss += `    <guid>${postUrl}</guid>\n`;
     rss += `    <description><![CDATA[${post.excerpt}]]></description>\n`;
-    rss += `    <author>support@opensourcehub.in (OpenSourceHub Team)</author>\n`;
+    rss += `    <author>contact@opensourcehub.in (OpenSourceHub Team)</author>\n`;
     rss += `    <pubDate>${dateStr}</pubDate>\n`;
     rss += `  </item>\n`;
   });
@@ -380,19 +380,26 @@ app.get('/api/models/:idOrSlug', (req: Request, res: Response) => {
 
 // Agents Category API & Live Search with 24h Cloudflare KV cache
 app.get('/api/agent-categories', (req: Request, res: Response) => {
+  res.setHeader('Content-Type', 'application/json');
   const categories = agentCategoryService.getAllCategories();
   res.json({ categories });
 });
 
-app.get('/api/agents/category', async (req: Request, res: Response) => {
-  const slug = (req.query.slug as string || 'general-ai').toLowerCase();
-  const q = (req.query.q as string || '').toLowerCase();
+app.get(['/api/agents/category', '/api/agents/category/:slug', '/api/agent-categories/:slug'], async (req: Request, res: Response) => {
+  res.setHeader('Content-Type', 'application/json');
+  const rawSlug = req.params.slug || (req.query.slug as string) || (req.query.category as string) || (req.query.id as string) || 'general-ai';
+  const slug = rawSlug.toLowerCase().trim();
+  const q = ((req.query.q as string) || '').toLowerCase().trim();
 
   try {
     const result = await agentCategoryService.getLiveAgentsByCategory(slug, q);
-    res.json(result);
+    return res.json(result);
   } catch (err: any) {
-    res.status(500).json({ error: 'Failed to fetch live agent category data', details: err?.message });
+    console.error('[API Agent Category Error]', err);
+    return res.status(500).json({
+      error: 'Failed to fetch live agent category data',
+      details: err?.message || 'Internal server error'
+    });
   }
 });
 
@@ -548,7 +555,7 @@ app.post('/api/submissions', (req: Request, res: Response) => {
     repoUrl,
     websiteUrl,
     isOpenSource: isOpenSource !== false,
-    submittedBy: submittedBy || 'user@opensourcehub.dev',
+    submittedBy: submittedBy || 'contact@opensourcehub.in',
     submittedAt: new Date().toISOString(),
     status: 'pending'
   };
@@ -756,7 +763,20 @@ function injectPageMetadata(rawHtml: string, reqPath: string, query: any): strin
           'publisher': {
             '@type': 'Organization',
             'name': 'OpenSourceHub',
-            'url': 'https://opensourcehub.in'
+            'url': 'https://opensourcehub.in',
+            'logo': 'https://opensourcehub.in/icon.png',
+            'contactPoint': [
+              {
+                '@type': 'ContactPoint',
+                'contactType': 'general inquiries',
+                'email': 'contact@opensourcehub.in'
+              },
+              {
+                '@type': 'ContactPoint',
+                'contactType': 'customer support',
+                'email': 'support@opensourcehub.in'
+              }
+            ]
           },
           'datePublished': post.publishedAt,
           'dateModified': post.updatedAt || post.publishedAt

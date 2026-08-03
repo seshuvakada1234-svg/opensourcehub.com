@@ -77,11 +77,11 @@ export const ComparePage: React.FC<ComparePageProps> = ({ allModels, onSelectTab
               {selectedModels.map((m) => (
                 <th key={m.id} className="p-4 text-sm font-bold text-white border-l border-slate-800 min-w-[200px]">
                   <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <img src={m.logo} alt={m.name} className="w-6 h-6 object-contain rounded bg-slate-900 p-0.5" />
-                      <div>
-                        <p className="font-extrabold text-teal-300 line-clamp-1">{m.name}</p>
-                        <p className="text-[10px] text-slate-400 font-normal">{m.company}</p>
+                    <div className="flex items-center gap-2 flex-1 min-w-0">
+                      <img src={m.logo} alt={m.name} className="w-6 h-6 object-contain rounded bg-slate-900 p-0.5 shrink-0" />
+                      <div className="flex-1 min-w-0">
+                        <p className="font-extrabold text-teal-300 line-clamp-2 break-words leading-snug">{m.name}</p>
+                        <p className="text-[10px] text-slate-400 font-normal truncate mt-0.5">{m.company}</p>
                       </div>
                     </div>
                     {selectedModels.length > 1 && (

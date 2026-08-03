@@ -110,7 +110,19 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
           '@type': 'Organization',
           name: 'OpenSourceHub',
           url: 'https://opensourcehub.in',
-          logo: 'https://api.iconify.design/carbon:code.svg'
+          logo: 'https://api.iconify.design/carbon:code.svg',
+          contactPoint: [
+            {
+              '@type': 'ContactPoint',
+              contactType: 'general inquiries',
+              email: 'contact@opensourcehub.in'
+            },
+            {
+              '@type': 'ContactPoint',
+              contactType: 'customer support',
+              email: 'support@opensourcehub.in'
+            }
+          ]
         },
         ...schemaData
       });

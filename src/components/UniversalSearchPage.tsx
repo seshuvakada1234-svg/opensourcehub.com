@@ -420,8 +420,8 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
       >
         <div className="space-y-3">
           {/* Top Header Row: Logo, Title, Owner, Type & OS Badge */}
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex items-center gap-3 min-w-0">
+          <div className="card-header flex items-start justify-between gap-3 mb-3">
+            <div className="card-title-wrapper flex items-start gap-3 flex-1 min-w-0">
               <div className="w-11 h-11 rounded-xl bg-slate-950 border border-slate-800 p-2 flex items-center justify-center shrink-0 shadow-inner group-hover:border-emerald-500/30 transition-colors">
                 <img
                   src={item.logo}
@@ -433,14 +433,14 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
                   }}
                 />
               </div>
-              <div className="min-w-0">
-                <div className="flex items-center gap-2 mb-0.5">
+              <div className="card-title-content flex-1 min-w-0">
+                <div className="flex items-start gap-2 mb-0.5">
                   {itemRank && (
-                    <span className="px-2 py-0.5 text-xs font-black rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/30 font-mono shrink-0">
+                    <span className="px-2 py-0.5 text-xs font-black rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/30 font-mono shrink-0 mt-0.5">
                       #{itemRank}
                     </span>
                   )}
-                  <h3 className="font-bold text-white text-base group-hover:text-emerald-300 transition-colors line-clamp-2 break-words">
+                  <h3 className="card-title font-bold text-white text-base group-hover:text-emerald-300 transition-colors flex-1 min-w-0">
                     {item.name}
                   </h3>
                 </div>
@@ -453,7 +453,7 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
               </div>
             </div>
 
-            <div className="flex flex-col items-end gap-1.5 shrink-0">
+            <div className="card-badge flex flex-col items-end gap-1.5 shrink-0">
               <span className="px-2 py-0.5 text-[10px] font-bold rounded uppercase tracking-wider bg-slate-800 text-slate-300 border border-slate-700">
                 {item.type}
               </span>

@@ -621,8 +621,8 @@ export const AgentCategoriesExplorer: React.FC<AgentCategoriesExplorerProps> = (
                   >
                     <div className="space-y-3">
                       {/* Top Header Row */}
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex items-center gap-3 min-w-0">
+                      <div className="card-header flex items-start justify-between gap-3 mb-3">
+                        <div className="card-title-wrapper flex items-start gap-3 flex-1 min-w-0">
                           <div className="w-10 h-10 rounded-xl bg-slate-950 border border-slate-800 p-1.5 flex items-center justify-center shrink-0">
                             <img
                               src={item.logo}
@@ -634,18 +634,18 @@ export const AgentCategoriesExplorer: React.FC<AgentCategoriesExplorerProps> = (
                               }}
                             />
                           </div>
-                          <div className="min-w-0">
-                            <h3 className="font-bold text-white text-sm group-hover:text-cyan-300 transition-colors line-clamp-2 break-words">
+                          <div className="card-title-content flex-1 min-w-0">
+                            <h3 className="card-title font-bold text-white text-sm group-hover:text-cyan-300 transition-colors">
                               {item.name}
                             </h3>
-                            <div className="flex items-center gap-1 text-[11px] text-slate-400 truncate">
+                            <div className="flex items-center gap-1 text-[11px] text-slate-400 truncate mt-0.5">
                               <Building2 className="w-3 h-3 text-slate-500 shrink-0" />
                               <span className="truncate">{item.company}</span>
                             </div>
                           </div>
                         </div>
 
-                        <div className="flex flex-col items-end gap-1 shrink-0">
+                        <div className="card-badge flex flex-col items-end gap-1 shrink-0">
                           <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                             Open Source
                           </span>

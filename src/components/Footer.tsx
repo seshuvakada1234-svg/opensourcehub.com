@@ -183,6 +183,10 @@ export const Footer: React.FC<FooterProps> = ({
                 <p className="text-xs text-slate-300 leading-relaxed">
                   Our platform synchronizes publicly available metadata from top AI organizations including DeepSeek, Alibaba Cloud, Meta AI, Google, Mistral AI, and All-Hands AI to empower developers with instant search, matrix comparisons, and local model execution guidance.
                 </p>
+                <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 text-xs text-slate-300">
+                  <span className="font-semibold text-white">Get in touch: </span>
+                  <a href="mailto:contact@opensourcehub.in" className="text-teal-400 font-mono hover:underline">contact@opensourcehub.in</a>
+                </div>
               </div>
             )}
 
@@ -200,6 +204,10 @@ export const Footer: React.FC<FooterProps> = ({
                   <li><strong>Matrix Comparison:</strong> Compare model parameter sizes, license types, MMLU benchmarks, and context windows side-by-side.</li>
                   <li><strong>Local Execution:</strong> Find terminal flags and Ollama commands (<code>ollama run</code>) on each model detail page for local inference.</li>
                 </ul>
+                <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 text-xs text-slate-300">
+                  <span className="font-semibold text-white">Need help? </span>
+                  <a href="mailto:support@opensourcehub.in" className="text-teal-400 font-mono hover:underline">support@opensourcehub.in</a>
+                </div>
               </div>
             )}
 
@@ -212,6 +220,10 @@ export const Footer: React.FC<FooterProps> = ({
                 <p className="text-xs text-slate-300 leading-relaxed">
                   OpenSourceHub respects user privacy. We do not sell or track personal user data. Browser storage is used strictly for storing non-sensitive user preferences such as bookmarked items and theme settings.
                 </p>
+                <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 text-xs text-slate-300">
+                  <span className="font-semibold text-white">Privacy Inquiries: </span>
+                  <a href="mailto:contact@opensourcehub.in" className="text-teal-400 font-mono hover:underline">contact@opensourcehub.in</a> or <a href="mailto:support@opensourcehub.in" className="text-teal-400 font-mono hover:underline">support@opensourcehub.in</a>
+                </div>
               </div>
             )}
 
@@ -224,6 +236,10 @@ export const Footer: React.FC<FooterProps> = ({
                 <p className="text-xs text-slate-300 leading-relaxed">
                   OpenSourceHub provides open information discovery for publicly available artificial intelligence software. All project descriptions and trademarks belong to their respective authors and open-source licenses.
                 </p>
+                <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 text-xs text-slate-300">
+                  <span className="font-semibold text-white">Legal Inquiries: </span>
+                  <a href="mailto:contact@opensourcehub.in" className="text-teal-400 font-mono hover:underline">contact@opensourcehub.in</a>
+                </div>
               </div>
             )}
 
@@ -234,11 +250,17 @@ export const Footer: React.FC<FooterProps> = ({
                   <h3 className="text-lg font-bold text-white">Contact Us</h3>
                 </div>
                 <p className="text-xs text-slate-300 leading-relaxed">
-                  Have questions, feedback, or general inquiries? Contact the OpenSourceHub team:
+                  Have questions, feedback, or general inquiries? Connect directly with the OpenSourceHub team via Cloudflare Email Routing:
                 </p>
-                <div className="bg-slate-950 p-3.5 rounded-xl border border-slate-800 text-xs text-slate-200">
-                  <p className="font-semibold text-white">Email Address:</p>
-                  <p className="text-teal-400 font-mono mt-0.5">support@opensourcehub.in</p>
+                <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 text-xs text-slate-200 space-y-2.5">
+                  <div>
+                    <p className="font-semibold text-white">General & Business Inquiries (Contact):</p>
+                    <a href="mailto:contact@opensourcehub.in" className="text-teal-400 font-mono hover:underline block mt-0.5">contact@opensourcehub.in</a>
+                  </div>
+                  <div className="pt-2 border-t border-slate-800/80">
+                    <p className="font-semibold text-white">Technical Support & Assistance (Support):</p>
+                    <a href="mailto:support@opensourcehub.in" className="text-teal-400 font-mono hover:underline block mt-0.5">support@opensourcehub.in</a>
+                  </div>
                 </div>
               </div>
             )}

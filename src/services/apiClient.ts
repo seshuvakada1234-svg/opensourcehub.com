@@ -312,9 +312,44 @@ export const apiClient = {
     query.set('slug', slug);
     if (q) query.set('q', q);
 
-    const res = await fetch(`/api/agents/category?${query.toString()}`);
-    if (!res.ok) throw new Error('Failed to fetch category agents');
-    return await res.json();
+    let res: Response;
+    try {
+      res = await fetch(`/api/agents/category?${query.toString()}`);
+    } catch (netErr: any) {
+      throw new Error(`Failed to reach category API: ${netErr?.message || 'Network error'}`);
+    }
+
+    const contentType = res.headers.get('content-type') || '';
+    const isHtmlContentType = contentType.includes('text/html');
+
+    if (!res.ok || isHtmlContentType) {
+      const text = await res.text();
+      if (isHtmlContentType || text.trim().startsWith('<!doctype html') || text.trim().startsWith('<html')) {
+        throw new Error('API route returned HTML instead of JSON. Please verify network routing or retry.');
+      }
+      let serverErrorMsg = `Failed to fetch category agents (HTTP ${res.status})`;
+      try {
+        const json = JSON.parse(text);
+        if (json.error || json.details) {
+          serverErrorMsg = json.error + (json.details ? `: ${json.details}` : '');
+        }
+      } catch (_) {}
+      throw new Error(serverErrorMsg);
+    }
+
+    try {
+      const clone = res.clone();
+      const text = await res.text();
+      if (text.trim().startsWith('<!doctype html') || text.trim().startsWith('<html')) {
+        throw new Error('API route returned HTML instead of JSON. Please verify network routing or retry.');
+      }
+      return JSON.parse(text);
+    } catch (parseErr: any) {
+      if (parseErr?.message?.includes('HTML instead of JSON')) {
+        throw parseErr;
+      }
+      throw new Error(`Failed to parse category response JSON: ${parseErr?.message || 'Invalid JSON format'}`);
+    }
   },
 
   async getAdminStats() {

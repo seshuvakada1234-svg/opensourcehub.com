@@ -1,4 +1,5 @@
-Contact: mailto:security@opensourcehub.in
+Contact: mailto:contact@opensourcehub.in
+Contact: mailto:support@opensourcehub.in
 Expires: 2027-12-31T23:59:59.000Z
 Preferred-Languages: en
 Canonical: https://opensourcehub.in/.well-known/security.txt
