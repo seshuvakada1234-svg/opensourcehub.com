@@ -44,7 +44,7 @@ export const RecentlyAddedSection: React.FC<RecentlyAddedProps> = ({
   };
 
   const getRelativeTimeString = (dateStr?: string) => {
-    if (!dateStr) return 'Recently synced';
+    if (!dateStr) return 'Recently added';
     const date = new Date(dateStr);
     const now = new Date();
     const diffHours = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60));
@@ -61,13 +61,13 @@ export const RecentlyAddedSection: React.FC<RecentlyAddedProps> = ({
         <div>
           <div className="flex items-center gap-2 text-emerald-400 text-xs font-bold uppercase tracking-wider mb-1">
             <Sparkles className="w-4 h-4 animate-pulse" />
-            <span>Real-Time Index Feed</span>
+            <span>Latest Repositories</span>
           </div>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
             Recently Indexed Repositories & Models
           </h2>
           <p className="text-slate-400 text-xs sm:text-sm mt-1">
-            Freshly synced open weights, developer repositories, and AI tools directly from GitHub and Hugging Face.
+            Recently updated open weights, developer repositories, and AI tools.
           </p>
         </div>
 

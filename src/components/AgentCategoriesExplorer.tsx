@@ -142,8 +142,8 @@ export const AgentCategoriesExplorer: React.FC<AgentCategoriesExplorerProps> = (
       setCachedAt(res.cachedAt || null);
       setIsRateLimited(!!res.isRateLimited);
     } catch (err: any) {
-      console.error('Failed to fetch live category agents:', err);
-      setError(err?.message || 'Failed to connect to live API');
+      console.error('Failed to fetch category agents:', err);
+      setError(err?.message || 'Unable to load category items');
     } finally {
       setIsLoading(false);
     }
@@ -343,7 +343,7 @@ export const AgentCategoriesExplorer: React.FC<AgentCategoriesExplorerProps> = (
 
                     <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 flex items-center gap-1">
                       <Sparkles className="w-3 h-3 text-cyan-400" />
-                      <span>Live Search</span>
+                      <span>Popular</span>
                     </span>
                   </div>
 
@@ -377,7 +377,7 @@ export const AgentCategoriesExplorer: React.FC<AgentCategoriesExplorerProps> = (
         </div>
       ) : (
         /* ========================================================= */
-        /* SINGLE CATEGORY VIEW (Live Results Top 100 Open Source)   */
+        /* SINGLE CATEGORY VIEW                                       */
         /* ========================================================= */
         <div className="space-y-6">
           {/* Header Bar */}
@@ -401,7 +401,7 @@ export const AgentCategoriesExplorer: React.FC<AgentCategoriesExplorerProps> = (
                     <h1 className="text-2xl font-bold text-white flex items-center gap-2">
                       <span>{selectedCategory.name}</span>
                       <span className="text-xs px-2.5 py-0.5 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-500/20 font-mono">
-                        Top 100 Live Open Source
+                        Popular Open Source
                       </span>
                     </h1>
                     <p className="text-xs text-slate-400">{selectedCategory.shortDesc}</p>
@@ -409,19 +409,12 @@ export const AgentCategoriesExplorer: React.FC<AgentCategoriesExplorerProps> = (
                 </div>
               </div>
 
-              {/* Cache Indicator */}
+              {/* Status Badge */}
               <div className="flex items-center gap-2 text-xs shrink-0 self-start sm:self-auto">
-                {isFromCache ? (
-                  <span className="px-3 py-1.5 rounded-xl bg-teal-500/10 text-teal-300 border border-teal-500/30 flex items-center gap-1.5 font-medium">
-                    <Database className="w-3.5 h-3.5 text-teal-400" />
-                    <span>Cloudflare KV Cached (24h)</span>
-                  </span>
-                ) : (
-                  <span className="px-3 py-1.5 rounded-xl bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5 font-medium">
-                    <RefreshCw className="w-3.5 h-3.5 text-emerald-400 animate-spin-slow" />
-                    <span>Live API Synced</span>
-                  </span>
-                )}
+                <span className="px-3 py-1.5 rounded-xl bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5 font-medium">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>Verified Repositories</span>
+                </span>
               </div>
             </div>
 
@@ -535,7 +528,7 @@ export const AgentCategoriesExplorer: React.FC<AgentCategoriesExplorerProps> = (
             <div className="bg-amber-950/40 border border-amber-500/30 rounded-2xl p-4 flex items-center gap-3 text-amber-300 text-xs">
               <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0" />
               <div>
-                <strong>Rate Limit Notice:</strong> GitHub or Hugging Face API rate limit reached. Displaying valid cached open source results.
+                <strong>Notice:</strong> Displaying cached open source results.
               </div>
             </div>
           )}
@@ -545,7 +538,7 @@ export const AgentCategoriesExplorer: React.FC<AgentCategoriesExplorerProps> = (
             <div>
               Showing <strong className="text-white">{totalResults > 0 ? (currentPage - 1) * ITEMS_PER_PAGE + 1 : 0}</strong>–
               <strong className="text-white">{Math.min(currentPage * ITEMS_PER_PAGE, totalResults)}</strong> of{' '}
-              <strong className="text-cyan-400">{totalResults}</strong> live agents
+              <strong className="text-cyan-400">{totalResults}</strong> projects
             </div>
 
             <button
@@ -580,13 +573,13 @@ export const AgentCategoriesExplorer: React.FC<AgentCategoriesExplorerProps> = (
             /* Error State */
             <div className="text-center py-16 bg-slate-900/40 border border-slate-800 rounded-2xl p-8 space-y-3">
               <AlertTriangle className="w-10 h-10 text-rose-400 mx-auto" />
-              <h3 className="text-lg font-bold text-white">Failed to connect to live API</h3>
+              <h3 className="text-lg font-bold text-white">Unable to load category items</h3>
               <p className="text-xs text-slate-400 max-w-md mx-auto">{error}</p>
               <button
                 onClick={() => fetchCategoryItems(selectedCategory)}
                 className="px-4 py-2 bg-teal-600 hover:bg-teal-500 text-white rounded-xl text-xs font-semibold"
               >
-                Retry API Request
+                Retry Request
               </button>
             </div>
           ) : filteredAndSortedItems.length === 0 ? (

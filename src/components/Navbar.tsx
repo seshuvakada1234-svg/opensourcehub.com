@@ -153,6 +153,19 @@ export const Navbar: React.FC<NavbarProps> = ({
             <span>Blog</span>
           </button>
 
+          <button
+            id="nav-tab-docs"
+            onClick={() => handleNavClick('docs')}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
+              currentTab === 'docs'
+                ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                : 'text-slate-300 hover:text-white hover:bg-slate-900'
+            }`}
+          >
+            <BookOpen className="w-4 h-4 text-cyan-400" />
+            <span>Docs</span>
+          </button>
+
           {user?.role === 'admin' && (
             <button
               id="nav-tab-admin"

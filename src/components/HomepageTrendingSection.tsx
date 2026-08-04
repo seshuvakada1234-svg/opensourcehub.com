@@ -131,7 +131,7 @@ export const HomepageTrendingSection: React.FC<HomepageTrendingSectionProps> = (
         </div>
       ) : filteredItems.length === 0 ? (
         <div className="text-center py-12 bg-slate-900/40 border border-slate-800 rounded-2xl p-6">
-          <p className="text-sm text-slate-400">No items available under this KV cache filter key.</p>
+          <p className="text-sm text-slate-400">No items available under this category filter.</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-5 gap-4 sm:gap-5 xl:gap-6">

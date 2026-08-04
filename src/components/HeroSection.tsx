@@ -390,8 +390,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-xs">
               <div className="p-3 rounded-xl bg-slate-950/80 border border-slate-800/60">
-                <span className="font-semibold text-emerald-300 block mb-1">Real-Time Data Sync</span>
-                <span>Updated every 24 hours via official APIs from GitHub, Hugging Face, Ollama, PyPI, and npm.</span>
+                <span className="font-semibold text-emerald-300 block mb-1">Public Directory Index</span>
+                <span>Indexed from official repositories across GitHub, Hugging Face, PyPI, and npm.</span>
               </div>
               <div className="p-3 rounded-xl bg-slate-950/80 border border-slate-800/60">
                 <span className="font-semibold text-teal-300 block mb-1">Local Model Execution</span>

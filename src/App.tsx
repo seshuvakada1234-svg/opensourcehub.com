@@ -23,6 +23,11 @@ import { BlogListPage } from './components/BlogListPage';
 import { BlogPostPage } from './components/BlogPostPage';
 import { BlogAuthorPage } from './components/BlogAuthorPage';
 import { BlogHomepageSection } from './components/BlogHomepageSection';
+import { AboutPage } from './components/AboutPage';
+import { DocsPage } from './components/DocsPage';
+import { PrivacyPage } from './components/PrivacyPage';
+import { TermsPage } from './components/TermsPage';
+import { ContactPage } from './components/ContactPage';
 import { BLOG_POSTS, BlogPost } from './data/blogPosts';
 import { SEOHead } from './components/SEOHead';
 import { SearchProvider, useSearch } from './context/SearchContext';
@@ -43,6 +48,11 @@ function AppContent() {
     if (path === '/agents') return 'agents';
     if (path === '/companies') return 'companies';
     if (path === '/compare') return 'compare';
+    if (path === '/about') return 'about';
+    if (path === '/docs') return 'docs';
+    if (path === '/privacy') return 'privacy';
+    if (path === '/terms') return 'terms';
+    if (path === '/contact') return 'contact';
     if (path === '/admin') return 'admin';
     if (path === '/blog' || path.startsWith('/blog/')) return 'blog';
     if (path === '/authors/opensourcehub-team' || path.startsWith('/authors/') || path.startsWith('/author/')) return 'author';
@@ -388,6 +398,46 @@ function AppContent() {
         { name: 'Blog', item: '/blog' }
       ];
     }
+  } else if (currentTab === 'about') {
+    canonicalPath = '/about';
+    pageTitle = 'About OpenSourceHub — Open Source AI Search & Discovery Engine';
+    pageDesc = 'Learn about OpenSourceHub, our mission to unify open-source AI models, autonomous agents, and developer tools discovery.';
+    breadcrumbs = [
+      { name: 'Home', item: '/' },
+      { name: 'About', item: '/about' }
+    ];
+  } else if (currentTab === 'docs') {
+    canonicalPath = '/docs';
+    pageTitle = 'Documentation & User Guide — OpenSourceHub';
+    pageDesc = 'Complete user documentation for search operators, categories, Ollama CLI commands, and model comparison matrices.';
+    breadcrumbs = [
+      { name: 'Home', item: '/' },
+      { name: 'Documentation', item: '/docs' }
+    ];
+  } else if (currentTab === 'privacy') {
+    canonicalPath = '/privacy';
+    pageTitle = 'Privacy Policy — OpenSourceHub';
+    pageDesc = 'OpenSourceHub Privacy Policy outlining data practices, browser storage usage, and privacy contact information.';
+    breadcrumbs = [
+      { name: 'Home', item: '/' },
+      { name: 'Privacy Policy', item: '/privacy' }
+    ];
+  } else if (currentTab === 'terms') {
+    canonicalPath = '/terms';
+    pageTitle = 'Terms of Service — OpenSourceHub';
+    pageDesc = 'OpenSourceHub Terms of Service detailing open-source license compliance, repository attribution, and warranty disclaimers.';
+    breadcrumbs = [
+      { name: 'Home', item: '/' },
+      { name: 'Terms of Service', item: '/terms' }
+    ];
+  } else if (currentTab === 'contact') {
+    canonicalPath = '/contact';
+    pageTitle = 'Contact Us — OpenSourceHub';
+    pageDesc = 'Get in touch with the OpenSourceHub team for general inquiries (contact@opensourcehub.in) and technical support (support@opensourcehub.in).';
+    breadcrumbs = [
+      { name: 'Home', item: '/' },
+      { name: 'Contact', item: '/contact' }
+    ];
   }
 
   return (
@@ -580,6 +630,26 @@ function AppContent() {
             onSelectTab={handleSelectTab}
             onBackToBlog={() => setCurrentTab('blog')}
           />
+        )}
+
+        {currentTab === 'about' && (
+          <AboutPage onSelectTab={handleSelectTab} />
+        )}
+
+        {currentTab === 'docs' && (
+          <DocsPage onSelectTab={handleSelectTab} />
+        )}
+
+        {currentTab === 'privacy' && (
+          <PrivacyPage onSelectTab={handleSelectTab} />
+        )}
+
+        {currentTab === 'terms' && (
+          <TermsPage onSelectTab={handleSelectTab} />
+        )}
+
+        {currentTab === 'contact' && (
+          <ContactPage onSelectTab={handleSelectTab} />
         )}
 
         {currentTab === 'admin' && (

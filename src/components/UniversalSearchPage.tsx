@@ -939,9 +939,9 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
       {(isLoading || isSearching) && filteredAndSortedItems.length === 0 ? (
         <div className="text-center py-24 bg-slate-900/40 border border-slate-800 rounded-2xl p-8 space-y-4">
           <Loader2 className="w-10 h-10 text-emerald-400 animate-spin mx-auto" />
-          <h3 className="text-lg font-bold text-slate-200">Searching GitHub & Hugging Face...</h3>
+          <h3 className="text-lg font-bold text-slate-200">Searching OpenSourceHub...</h3>
           <p className="text-xs text-slate-400 max-w-md mx-auto">
-            Fetching live repositories, models, and cache data for "{query || 'search query'}".
+            Searching open-source repositories, models, and developer tools for "{query || 'search query'}".
           </p>
         </div>
       ) : filteredAndSortedItems.length === 0 ? (

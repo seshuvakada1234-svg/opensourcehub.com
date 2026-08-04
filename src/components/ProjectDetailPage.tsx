@@ -614,7 +614,7 @@ export const ProjectDetailPage: React.FC<ProjectDetailProps> = ({
               <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-8 space-y-6 shadow-xl">
                 <h3 className="text-xl font-bold text-white flex items-center gap-2">
                   <GitCommit className="w-5 h-5 text-cyan-400" />
-                  <span>Recent Commit History (GitHub Live API)</span>
+                  <span>Recent Commit History</span>
                 </h3>
 
                 {githubData?.commits && githubData.commits.length > 0 ? (
@@ -850,13 +850,13 @@ export const ProjectDetailPage: React.FC<ProjectDetailProps> = ({
               </div>
             )}
 
-            {/* Live Data Verification Tag */}
+            {/* Verified Repository Tag */}
             <div className="p-4 rounded-2xl bg-emerald-950/20 border border-emerald-500/30 text-xs text-emerald-300 flex items-start gap-3">
-              <Sparkles className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5 animate-pulse" />
+              <Sparkles className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
               <div>
-                <p className="font-bold text-white">Live Data Synchronization</p>
+                <p className="font-bold text-white">Verified Repository</p>
                 <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
-                  Real-time metrics & documentation synced directly with GitHub and Hugging Face public REST APIs.
+                  Repository metrics and documentation verified directly from official open-source sources.
                 </p>
               </div>
             </div>
