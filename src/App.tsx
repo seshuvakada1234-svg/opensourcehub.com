@@ -28,6 +28,7 @@ import { DocsPage } from './components/DocsPage';
 import { PrivacyPage } from './components/PrivacyPage';
 import { TermsPage } from './components/TermsPage';
 import { ContactPage } from './components/ContactPage';
+import { AILeaderboardPage } from './components/AILeaderboardPage';
 import { BLOG_POSTS, BlogPost } from './data/blogPosts';
 import { SEOHead } from './components/SEOHead';
 import { SearchProvider, useSearch } from './context/SearchContext';
@@ -45,6 +46,7 @@ function AppContent() {
     if (path === '/search' || search.includes('q=') || search.includes('type=') || search.includes('company=')) {
       return 'search';
     }
+    if (path === '/leaderboard' || path === '/ai-leaderboard' || path === '/ai-models' || path === '/stats') return 'leaderboard';
     if (path === '/agents') return 'agents';
     if (path === '/companies') return 'companies';
     if (path === '/compare') return 'compare';
@@ -441,7 +443,7 @@ function AppContent() {
   }
 
   return (
-    <div className="min-[#050816] min-h-screen flex flex-col bg-slate-950 text-slate-100 font-sans selection:bg-emerald-500 selection:text-white">
+    <div className="min-h-screen flex flex-col bg-black text-zinc-100 font-sans selection:bg-zinc-100 selection:text-black">
       <SEOHead
         title={pageTitle}
         description={pageDesc}
@@ -454,7 +456,7 @@ function AppContent() {
 
       {/* Top Notification Toast */}
       {notification && (
-        <div className="fixed bottom-5 right-5 z-50 bg-emerald-600 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-2xl border border-emerald-400 flex items-center gap-2 animate-bounce">
+        <div className="fixed bottom-5 right-5 z-50 bg-white text-black text-xs font-bold px-4 py-2.5 rounded-xl shadow-2xl border border-zinc-200 flex items-center gap-2 animate-bounce">
           <span>{notification}</span>
         </div>
       )}
@@ -586,6 +588,16 @@ function AppContent() {
 
         {currentTab === 'compare' && (
           <ComparePage allModels={models} onSelectTab={handleSelectTab} />
+        )}
+
+        {currentTab === 'leaderboard' && (
+          <AILeaderboardPage
+            onSelectTab={handleSelectTab}
+            onSelectModel={(id) => {
+              const m = models.find(item => item.id === id || item.slug === id);
+              if (m) handleSelectItem(m);
+            }}
+          />
         )}
 
         {currentTab === 'blog' && (

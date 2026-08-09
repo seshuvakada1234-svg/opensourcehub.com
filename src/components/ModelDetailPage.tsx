@@ -25,6 +25,7 @@ import {
   Globe
 } from 'lucide-react';
 import { apiClient } from '../services/apiClient';
+import { StarHistoryChart } from './StarHistoryChart';
 
 interface ModelDetailProps {
   model: ModelItem;
@@ -242,37 +243,40 @@ export const ModelDetailPage: React.FC<ModelDetailProps> = ({
 
         {/* Specifications Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3 mt-8 pt-6 border-t border-slate-800 text-xs">
-          <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
-            <p className="text-slate-500 uppercase font-semibold text-[10px]">Context Window</p>
-            <p className="text-sm font-bold text-cyan-300 mt-0.5">{model.contextLength}</p>
+          <div className="p-3 rounded-xl bg-black border border-zinc-800">
+            <p className="text-zinc-500 uppercase font-semibold text-[10px]">Context Window</p>
+            <p className="text-sm font-bold text-white mt-0.5">{model.contextLength}</p>
           </div>
 
-          <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
-            <p className="text-slate-500 uppercase font-semibold text-[10px]">License</p>
-            <p className="text-sm font-bold text-teal-300 mt-0.5">{model.license}</p>
+          <div className="p-3 rounded-xl bg-black border border-zinc-800">
+            <p className="text-zinc-500 uppercase font-semibold text-[10px]">License</p>
+            <p className="text-sm font-bold text-zinc-200 mt-0.5">{model.license}</p>
           </div>
 
-          <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
-            <p className="text-slate-500 uppercase font-semibold text-[10px]">Downloads</p>
-            <p className="text-sm font-bold text-teal-300 mt-0.5">{formatNumber(model.downloads)}</p>
+          <div className="p-3 rounded-xl bg-black border border-zinc-800">
+            <p className="text-zinc-500 uppercase font-semibold text-[10px]">Downloads</p>
+            <p className="text-sm font-bold text-zinc-200 mt-0.5">{formatNumber(model.downloads)}</p>
           </div>
 
-          <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
-            <p className="text-slate-500 uppercase font-semibold text-[10px]">Likes / Stars</p>
-            <p className="text-sm font-bold text-emerald-300 mt-0.5">{formatNumber(model.likes)}</p>
+          <div className="p-3 rounded-xl bg-black border border-zinc-800">
+            <p className="text-zinc-500 uppercase font-semibold text-[10px]">Likes / Stars</p>
+            <p className="text-sm font-bold text-white mt-0.5">{formatNumber(model.likes)}</p>
           </div>
 
-          <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
-            <p className="text-slate-500 uppercase font-semibold text-[10px]">Category</p>
-            <p className="text-sm font-bold text-amber-300 mt-0.5">{model.category}</p>
+          <div className="p-3 rounded-xl bg-black border border-zinc-800">
+            <p className="text-zinc-500 uppercase font-semibold text-[10px]">Category</p>
+            <p className="text-sm font-bold text-zinc-200 mt-0.5">{model.category}</p>
           </div>
 
-          <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
-            <p className="text-slate-500 uppercase font-semibold text-[10px]">Last Updated</p>
-            <p className="text-sm font-bold text-slate-300 mt-0.5">{formatDate(model.updatedAt)}</p>
+          <div className="p-3 rounded-xl bg-black border border-zinc-800">
+            <p className="text-zinc-500 uppercase font-semibold text-[10px]">Last Updated</p>
+            <p className="text-sm font-bold text-zinc-300 mt-0.5">{formatDate(model.updatedAt)}</p>
           </div>
         </div>
       </div>
+
+      {/* STAR HISTORY CHART SECTION */}
+      <StarHistoryChart currentStars={model.likes} itemName={model.name} createdAt={model.updatedAt} />
 
       {/* Model Sizes & Runtimes */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

@@ -12,6 +12,7 @@ import {
   RefreshCw,
   Bookmark,
   BookOpen,
+  Trophy,
   Menu,
   X
 } from 'lucide-react';
@@ -51,7 +52,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-slate-800/80 bg-slate-950/95 backdrop-blur-md">
+    <header className="sticky top-0 z-50 w-full border-b border-zinc-800 bg-black/90 backdrop-blur-md">
       <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
         {/* Brand Logo */}
         <button
@@ -59,15 +60,13 @@ export const Navbar: React.FC<NavbarProps> = ({
           onClick={() => handleNavClick('home')}
           className="flex items-center gap-2 text-left group cursor-pointer shrink-0"
         >
-          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-tr from-emerald-600 via-teal-600 to-cyan-400 p-0.5 shadow-lg shadow-emerald-500/20 group-hover:scale-105 transition-transform">
-            <div className="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
-              <Code2 className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400 group-hover:text-teal-300 transition-colors" />
-            </div>
+          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white text-black p-0.5 shadow-lg group-hover:scale-105 transition-transform flex items-center justify-center">
+            <Code2 className="w-4 h-4 sm:w-5 sm:h-5 text-black" />
           </div>
           <div>
             <div className="flex items-center gap-1.5 sm:gap-2">
-              <span className="font-bold text-base sm:text-lg tracking-tight text-white group-hover:text-emerald-300 transition-colors">
-                OpenSource<span className="text-emerald-400">Hub</span>
+              <span className="font-bold text-base sm:text-lg tracking-tight text-white group-hover:text-zinc-300 transition-colors">
+                OpenSource<span className="text-zinc-400">Hub</span>
               </span>
             </div>
           </div>
@@ -76,15 +75,28 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* Desktop Navigation Links */}
         <nav className="hidden lg:flex items-center gap-1 text-sm font-medium">
           <button
+            id="nav-tab-leaderboard"
+            onClick={() => handleNavClick('leaderboard')}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
+              currentTab === 'leaderboard'
+                ? 'bg-white text-black font-extrabold'
+                : 'text-zinc-300 hover:text-white hover:bg-zinc-900'
+            }`}
+          >
+            <Trophy className={`w-4 h-4 ${currentTab === 'leaderboard' ? 'text-black' : 'text-zinc-300'}`} />
+            <span>AI Leaderboard</span>
+          </button>
+
+          <button
             id="nav-tab-models"
             onClick={() => handleNavClick('search', 'type=model')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
               currentTab === 'search' && searchTypeParam === 'model'
-                ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-                : 'text-slate-300 hover:text-white hover:bg-slate-900'
+                ? 'bg-zinc-800 text-white border border-zinc-700 font-bold'
+                : 'text-zinc-400 hover:text-white hover:bg-zinc-900'
             }`}
           >
-            <Cpu className="w-4 h-4 text-teal-400" />
+            <Cpu className="w-4 h-4 text-zinc-300" />
             <span>Models</span>
           </button>
 
@@ -93,11 +105,11 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => handleNavClick('agents')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
               currentTab === 'agents'
-                ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-                : 'text-slate-300 hover:text-white hover:bg-slate-900'
+                ? 'bg-zinc-800 text-white border border-zinc-700 font-bold'
+                : 'text-zinc-400 hover:text-white hover:bg-zinc-900'
             }`}
           >
-            <Bot className="w-4 h-4 text-cyan-400" />
+            <Bot className="w-4 h-4 text-zinc-300" />
             <span>Agents</span>
           </button>
 
@@ -106,11 +118,11 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => handleNavClick('search', 'type=project')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
               currentTab === 'search' && searchTypeParam === 'project'
-                ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-                : 'text-slate-300 hover:text-white hover:bg-slate-900'
+                ? 'bg-zinc-800 text-white border border-zinc-700 font-bold'
+                : 'text-zinc-400 hover:text-white hover:bg-zinc-900'
             }`}
           >
-            <FolderGit2 className="w-4 h-4 text-emerald-400" />
+            <FolderGit2 className="w-4 h-4 text-zinc-300" />
             <span>Projects</span>
           </button>
 
@@ -119,11 +131,11 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => handleNavClick('companies')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
               currentTab === 'companies'
-                ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-                : 'text-slate-300 hover:text-white hover:bg-slate-900'
+                ? 'bg-zinc-800 text-white border border-zinc-700 font-bold'
+                : 'text-zinc-400 hover:text-white hover:bg-zinc-900'
             }`}
           >
-            <Building2 className="w-4 h-4 text-amber-400" />
+            <Building2 className="w-4 h-4 text-zinc-300" />
             <span>Companies</span>
           </button>
 
@@ -132,11 +144,11 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => handleNavClick('compare')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
               currentTab === 'compare'
-                ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-                : 'text-slate-300 hover:text-white hover:bg-slate-900'
+                ? 'bg-zinc-800 text-white border border-zinc-700 font-bold'
+                : 'text-zinc-400 hover:text-white hover:bg-zinc-900'
             }`}
           >
-            <BarChart3 className="w-4 h-4 text-teal-400" />
+            <BarChart3 className="w-4 h-4 text-zinc-300" />
             <span>Compare</span>
           </button>
 
@@ -145,11 +157,11 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => handleNavClick('blog')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
               currentTab === 'blog'
-                ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-                : 'text-slate-300 hover:text-white hover:bg-slate-900'
+                ? 'bg-zinc-800 text-white border border-zinc-700 font-bold'
+                : 'text-zinc-400 hover:text-white hover:bg-zinc-900'
             }`}
           >
-            <BookOpen className="w-4 h-4 text-emerald-400" />
+            <BookOpen className="w-4 h-4 text-zinc-300" />
             <span>Blog</span>
           </button>
 
@@ -158,11 +170,11 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => handleNavClick('docs')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
               currentTab === 'docs'
-                ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-                : 'text-slate-300 hover:text-white hover:bg-slate-900'
+                ? 'bg-zinc-800 text-white border border-zinc-700 font-bold'
+                : 'text-zinc-400 hover:text-white hover:bg-zinc-900'
             }`}
           >
-            <BookOpen className="w-4 h-4 text-cyan-400" />
+            <BookOpen className="w-4 h-4 text-zinc-300" />
             <span>Docs</span>
           </button>
 
@@ -172,11 +184,11 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick={() => handleNavClick('admin')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
                 currentTab === 'admin'
-                  ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
-                  : 'text-slate-300 hover:text-white hover:bg-slate-900'
+                  ? 'bg-zinc-800 text-white border border-zinc-700 font-bold'
+                  : 'text-zinc-400 hover:text-white hover:bg-zinc-900'
               }`}
             >
-              <ShieldCheck className="w-4 h-4 text-amber-400" />
+              <ShieldCheck className="w-4 h-4 text-zinc-300" />
               <span>Admin</span>
             </button>
           )}
@@ -188,7 +200,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             id="nav-mobile-menu-toggle"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="lg:hidden flex items-center justify-center p-2 rounded-xl text-slate-300 hover:text-white bg-slate-900 border border-slate-800 min-w-[44px] min-h-[44px] cursor-pointer"
+            className="lg:hidden flex items-center justify-center p-2 rounded-xl text-zinc-300 hover:text-white bg-zinc-900 border border-zinc-800 min-w-[44px] min-h-[44px] cursor-pointer"
             aria-label="Toggle Navigation Menu"
           >
             {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -198,18 +210,18 @@ export const Navbar: React.FC<NavbarProps> = ({
 
       {/* Mobile Slide-down Menu Drawer */}
       {isMobileMenuOpen && (
-        <div className="lg:hidden border-t border-slate-800 bg-slate-950 p-4 space-y-4 animate-in slide-in-from-top duration-200">
+        <div className="lg:hidden border-t border-zinc-800 bg-black p-4 space-y-4 animate-in slide-in-from-top duration-200">
           {/* Navigation Links */}
           <div className="grid grid-cols-2 gap-2 text-sm font-semibold pt-2">
             <button
               onClick={() => handleNavClick('search', 'type=model')}
               className={`flex items-center gap-2 p-3 rounded-xl border text-left min-h-[48px] ${
                 currentTab === 'search' && searchTypeParam === 'model'
-                  ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-                  : 'bg-slate-900/80 text-slate-200 border-slate-800'
+                  ? 'bg-zinc-800 text-white border-zinc-600'
+                  : 'bg-zinc-900/80 text-zinc-200 border-zinc-800'
               }`}
             >
-              <Cpu className="w-5 h-5 text-teal-400" />
+              <Cpu className="w-5 h-5 text-white" />
               <span>AI Models</span>
             </button>
 
@@ -217,11 +229,11 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick={() => handleNavClick('agents')}
               className={`flex items-center gap-2 p-3 rounded-xl border text-left min-h-[48px] ${
                 currentTab === 'agents'
-                  ? 'bg-cyan-600/20 text-cyan-300 border-cyan-500/40'
-                  : 'bg-slate-900/80 text-slate-200 border-slate-800'
+                  ? 'bg-zinc-800 text-white border-zinc-600'
+                  : 'bg-zinc-900/80 text-zinc-200 border-zinc-800'
               }`}
             >
-              <Bot className="w-5 h-5 text-cyan-400" />
+              <Bot className="w-5 h-5 text-white" />
               <span>Agents</span>
             </button>
 
@@ -229,11 +241,11 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick={() => handleNavClick('search', 'type=project')}
               className={`flex items-center gap-2 p-3 rounded-xl border text-left min-h-[48px] ${
                 currentTab === 'search' && searchTypeParam === 'project'
-                  ? 'bg-emerald-600/20 text-emerald-300 border-emerald-500/40'
-                  : 'bg-slate-900/80 text-slate-200 border-slate-800'
+                  ? 'bg-zinc-800 text-white border-zinc-600'
+                  : 'bg-zinc-900/80 text-zinc-200 border-zinc-800'
               }`}
             >
-              <FolderGit2 className="w-5 h-5 text-emerald-400" />
+              <FolderGit2 className="w-5 h-5 text-white" />
               <span>Projects</span>
             </button>
 
@@ -241,11 +253,11 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick={() => handleNavClick('companies')}
               className={`flex items-center gap-2 p-3 rounded-xl border text-left min-h-[48px] ${
                 currentTab === 'companies'
-                  ? 'bg-amber-600/20 text-amber-300 border-amber-500/40'
-                  : 'bg-slate-900/80 text-slate-200 border-slate-800'
+                  ? 'bg-zinc-800 text-white border-zinc-600'
+                  : 'bg-zinc-900/80 text-zinc-200 border-zinc-800'
               }`}
             >
-              <Building2 className="w-5 h-5 text-amber-400" />
+              <Building2 className="w-5 h-5 text-white" />
               <span>Companies</span>
             </button>
 
@@ -253,11 +265,11 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick={() => handleNavClick('compare')}
               className={`flex items-center gap-2 p-3 rounded-xl border text-left min-h-[48px] ${
                 currentTab === 'compare'
-                  ? 'bg-teal-600/20 text-teal-300 border-teal-500/40'
-                  : 'bg-slate-900/80 text-slate-200 border-slate-800'
+                  ? 'bg-zinc-800 text-white border-zinc-600'
+                  : 'bg-zinc-900/80 text-zinc-200 border-zinc-800'
               }`}
             >
-              <BarChart3 className="w-5 h-5 text-teal-400" />
+              <BarChart3 className="w-5 h-5 text-white" />
               <span>Compare</span>
             </button>
 
@@ -265,11 +277,11 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick={() => handleNavClick('blog')}
               className={`flex items-center gap-2 p-3 rounded-xl border text-left min-h-[48px] ${
                 currentTab === 'blog'
-                  ? 'bg-emerald-600/20 text-emerald-300 border-emerald-500/40'
-                  : 'bg-slate-900/80 text-slate-200 border-slate-800'
+                  ? 'bg-zinc-800 text-white border-zinc-600'
+                  : 'bg-zinc-900/80 text-zinc-200 border-zinc-800'
               }`}
             >
-              <BookOpen className="w-5 h-5 text-emerald-400" />
+              <BookOpen className="w-5 h-5 text-white" />
               <span>Blog</span>
             </button>
 
@@ -278,11 +290,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onClick={() => handleNavClick('admin')}
                 className={`flex items-center gap-2 p-3 rounded-xl border text-left min-h-[48px] ${
                   currentTab === 'admin'
-                    ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
-                    : 'bg-slate-900/80 text-slate-200 border-slate-800'
+                    ? 'bg-zinc-800 text-white border-zinc-600'
+                    : 'bg-zinc-900/80 text-zinc-200 border-zinc-800'
                 }`}
               >
-                <ShieldCheck className="w-5 h-5 text-amber-400" />
+                <ShieldCheck className="w-5 h-5 text-white" />
                 <span>Admin</span>
               </button>
             )}

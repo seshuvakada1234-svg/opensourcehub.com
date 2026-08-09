@@ -380,35 +380,35 @@ export function getItemBadges(item: AnyItem, period: 'today' | 'week' = 'today')
       type: 'trending_today',
       label: 'Trending Today',
       icon: '🔥',
-      colorClass: 'bg-orange-500/15 text-orange-300 border-orange-500/30'
+      colorClass: 'bg-zinc-800 text-zinc-200 border-zinc-700'
     });
   } else if (badgePreset === 'homepage:trending:week') {
     badges.push({
       type: 'trending_week',
       label: 'Trending This Week',
       icon: '📈',
-      colorClass: 'bg-orange-500/15 text-orange-300 border-orange-500/30'
+      colorClass: 'bg-zinc-800 text-zinc-200 border-zinc-700'
     });
   } else if (badgePreset === 'homepage:most-starred') {
     badges.push({
       type: 'most_starred',
       label: 'Most Starred',
       icon: '⭐',
-      colorClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+      colorClass: 'bg-zinc-800 text-zinc-200 border-zinc-700'
     });
   } else if (badgePreset === 'homepage:fastest-growing') {
     badges.push({
       type: 'fastest_growing',
       label: 'Fastest Growing',
       icon: '🚀',
-      colorClass: 'bg-teal-500/15 text-teal-300 border-teal-500/30'
+      colorClass: 'bg-zinc-800 text-zinc-200 border-zinc-700'
     });
   } else if (badgePreset === 'homepage:new') {
     badges.push({
       type: 'new',
       label: 'New',
       icon: '🆕',
-      colorClass: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30'
+      colorClass: 'bg-zinc-800 text-zinc-200 border-zinc-700'
     });
   } else {
     // 1. Trending Today / Week Badges
@@ -417,28 +417,28 @@ export function getItemBadges(item: AnyItem, period: 'today' | 'week' = 'today')
         type: 'trending_today',
         label: 'Trending Today',
         icon: '🔥',
-        colorClass: 'bg-orange-500/15 text-orange-300 border-orange-500/30'
+        colorClass: 'bg-zinc-800 text-zinc-200 border-zinc-700'
       });
     } else if (period === 'week' && (trendingRank <= 15 || rawItem.trendingPeriod === 'week')) {
       badges.push({
         type: 'trending_week',
         label: 'Trending This Week',
         icon: '📈',
-        colorClass: 'bg-orange-500/15 text-orange-300 border-orange-500/30'
+        colorClass: 'bg-zinc-800 text-zinc-200 border-zinc-700'
       });
     } else if (trendingRank <= 5) {
       badges.push({
         type: 'trending_today',
         label: 'Trending Today',
         icon: '🔥',
-        colorClass: 'bg-orange-500/15 text-orange-300 border-orange-500/30'
+        colorClass: 'bg-zinc-800 text-zinc-200 border-zinc-700'
       });
     } else if (trendingRank <= 15) {
       badges.push({
         type: 'trending_week',
         label: 'Trending This Week',
         icon: '📈',
-        colorClass: 'bg-orange-500/15 text-orange-300 border-orange-500/30'
+        colorClass: 'bg-zinc-800 text-zinc-200 border-zinc-700'
       });
     }
 
@@ -448,7 +448,7 @@ export function getItemBadges(item: AnyItem, period: 'today' | 'week' = 'today')
         type: 'most_starred',
         label: 'Most Starred',
         icon: '⭐',
-        colorClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+        colorClass: 'bg-zinc-800 text-zinc-200 border-zinc-700'
       });
     }
 
@@ -458,7 +458,7 @@ export function getItemBadges(item: AnyItem, period: 'today' | 'week' = 'today')
         type: 'fastest_growing',
         label: 'Fastest Growing',
         icon: '🚀',
-        colorClass: 'bg-teal-500/15 text-teal-300 border-teal-500/30'
+        colorClass: 'bg-zinc-800 text-zinc-200 border-zinc-700'
       });
     }
 
@@ -468,7 +468,7 @@ export function getItemBadges(item: AnyItem, period: 'today' | 'week' = 'today')
         type: 'new',
         label: 'New',
         icon: '🆕',
-        colorClass: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30'
+        colorClass: 'bg-zinc-800 text-zinc-200 border-zinc-700'
       });
     }
   }

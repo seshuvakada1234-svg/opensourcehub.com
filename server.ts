@@ -11,6 +11,7 @@ import { huggingFaceService } from './src/services/huggingface.service';
 import { agentCategoryService } from './src/services/agentCategoryService';
 import { kvSearchService } from './src/services/kvSearchService';
 import { BLOG_POSTS } from './src/data/blogPosts';
+import { LEADERBOARD_MODELS } from './src/data/leaderboardData';
 import { ModelItem, AgentItem, ProjectItem, CompanyItem, SubmissionItem, AnyItem } from './src/types';
 
 dotenv.config();
@@ -517,6 +518,365 @@ app.get('/api/companies/:idOrSlug', (req: Request, res: Response) => {
   });
 });
 
+// LLM Stats / ZeroEval Data API Proxy (/api/stats/v1/*)
+const ZEROEVAL_BASE_URL = 'https://api.zeroeval.com/stats/v1';
+
+function getZeroEvalHeaders() {
+  const apiKey = process.env.LLM_STATS_API_KEY || '';
+  const headers: Record<string, string> = {
+    'Accept': 'application/json'
+  };
+  if (apiKey) {
+    headers['Authorization'] = `Bearer ${apiKey}`;
+  }
+  return headers;
+}
+
+let zeroEvalCache: {
+  rawModels: any[];
+  categoryRankings: Record<string, Record<string, number>>;
+  timestamp: number;
+} | null = null;
+const ZEROEVAL_CACHE_TTL = 10 * 60 * 1000; // 10 minutes
+
+async function fetchAllZeroEvalData(): Promise<{
+  rawModels: any[];
+  categoryRankings: Record<string, Record<string, number>>;
+}> {
+  const now = Date.now();
+  if (zeroEvalCache && now - zeroEvalCache.timestamp < ZEROEVAL_CACHE_TTL) {
+    return {
+      rawModels: zeroEvalCache.rawModels,
+      categoryRankings: zeroEvalCache.categoryRankings
+    };
+  }
+
+  let rawModels: any[] = [];
+  const categoryRankings: Record<string, Record<string, number>> = {};
+  const categoriesToFetch = ['general', 'code', 'math', 'reasoning', 'agents', 'writing', 'long_context', 'tool_calling'];
+
+  try {
+    await Promise.all(
+      categoriesToFetch.map(async (cat) => {
+        try {
+          const url = `${ZEROEVAL_BASE_URL}/rankings?category=${cat}`;
+          const res = await fetch(url, {
+            headers: getZeroEvalHeaders(),
+            signal: AbortSignal.timeout(12000)
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data && Array.isArray(data.models)) {
+              categoryRankings[cat] = {};
+              data.models.forEach((m: any) => {
+                if (m.model_id && typeof m.conservative_rating === 'number') {
+                  categoryRankings[cat][m.model_id] = m.conservative_rating;
+                }
+              });
+            }
+          }
+        } catch (e: any) {
+          // Ignore individual category fetch timeouts/errors silently
+        }
+      })
+    );
+  } catch (err: any) {
+    // Ignore global category error
+  }
+
+  let cursor: string | null = null;
+  let page = 0;
+  const maxPages = 5; // Up to 500 models
+
+  try {
+    do {
+      const url = `${ZEROEVAL_BASE_URL}/models?limit=100${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`;
+      const res = await fetch(url, {
+        headers: getZeroEvalHeaders(),
+        signal: AbortSignal.timeout(15000)
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        if (data && Array.isArray(data.models) && data.models.length > 0) {
+          rawModels = rawModels.concat(data.models);
+          cursor = data.next_cursor || null;
+          page++;
+        } else {
+          break;
+        }
+      } else {
+        break;
+      }
+    } while (cursor && page < maxPages);
+  } catch (err: any) {
+    // If fetch failed or timed out, fallback to existing cache if available
+  }
+
+  if (rawModels.length > 0) {
+    zeroEvalCache = { rawModels, categoryRankings, timestamp: now };
+  } else if (zeroEvalCache) {
+    // Keep stale cache if available rather than returning empty
+    return {
+      rawModels: zeroEvalCache.rawModels,
+      categoryRankings: zeroEvalCache.categoryRankings
+    };
+  }
+
+  return {
+    rawModels: zeroEvalCache ? zeroEvalCache.rawModels : rawModels,
+    categoryRankings: zeroEvalCache ? zeroEvalCache.categoryRankings : categoryRankings
+  };
+}
+
+function normalizeScore(rawVal: any, fallback: number): number {
+  if (typeof rawVal !== 'number' || isNaN(rawVal)) return fallback;
+  if (rawVal > 100) return Number((25 + Math.log(rawVal) * 1.8).toFixed(1));
+  if (rawVal <= 1) return Number((rawVal * 42).toFixed(1));
+  return Number(rawVal.toFixed(1));
+}
+
+function normalizeZeroEvalModel(item: any, categoryRankings: Record<string, Record<string, number>>) {
+  const topScores = item.top_scores || {};
+  const id = item.id;
+
+  const codeOfficial = categoryRankings.code?.[id];
+  const generalOfficial = categoryRankings.general?.[id];
+  const reasoningOfficial = categoryRankings.reasoning?.[id];
+  const mathOfficial = categoryRankings.math?.[id];
+  const agentOfficial = categoryRankings.agents?.[id];
+  const writingOfficial = categoryRankings.writing?.[id];
+  const longContextOfficial = categoryRankings.long_context?.[id];
+  const toolCallingOfficial = categoryRankings.tool_calling?.[id];
+
+  const coding = codeOfficial ?? normalizeScore(topScores.code ?? topScores.frontend_development ?? topScores.general, 30);
+  const llmStatsScore = generalOfficial ?? normalizeScore(topScores.general ?? topScores.reasoning, 32);
+  const reasoning = reasoningOfficial ?? normalizeScore(topScores.reasoning ?? topScores.physics, 31);
+  const math = mathOfficial ?? normalizeScore(topScores.math ?? topScores.reasoning, 28);
+  const agent = agentOfficial ?? normalizeScore(topScores.agents ?? topScores.tool_calling, 27);
+  const writing = writingOfficial ?? normalizeScore(topScores.language ?? topScores.communication, 33);
+  const research = normalizeScore(topScores.science ?? topScores.research ?? topScores.general, 30);
+  const longContext = longContextOfficial ?? normalizeScore(topScores.long_context ?? topScores.general, 29);
+  const toolCalling = toolCallingOfficial ?? normalizeScore(topScores.tool_calling ?? topScores.agents, 30);
+
+  const firstProvider = item.providers && item.providers.length > 0 ? item.providers[0] : null;
+  const provider = firstProvider?.provider_name || item.organization?.name || 'AI Provider';
+  const price = firstProvider?.input_price_per_m ?? (item.open_weight ? 0 : 2.5);
+
+  let paramsStr = '—';
+  if (item.param_count) {
+    if (typeof item.param_count === 'number') {
+      if (item.param_count >= 1e12) {
+        paramsStr = `${(item.param_count / 1e12).toFixed(1)}T`;
+      } else if (item.param_count >= 1e9) {
+        paramsStr = `${(item.param_count / 1e9).toFixed(1)}B`;
+      } else if (item.param_count >= 1e6) {
+        paramsStr = `${(item.param_count / 1e6).toFixed(1)}M`;
+      } else {
+        paramsStr = String(item.param_count);
+      }
+    } else {
+      paramsStr = String(item.param_count);
+    }
+  }
+
+  let ctxStr = '128k';
+  if (item.context_window) {
+    if (typeof item.context_window === 'number') {
+      ctxStr = item.context_window >= 1e6 ? `${(item.context_window / 1e6).toFixed(1)}M` : `${Math.round(item.context_window / 1000)}k`;
+    } else {
+      ctxStr = String(item.context_window);
+    }
+  }
+
+  const modalitiesList: string[] = item.modalities || (item.model_type ? [item.model_type] : ['text']);
+
+  return {
+    rank: 0,
+    id: item.id,
+    name: item.name || item.id,
+    description: item.description || '',
+    organization: item.organization || { id: 'unknown', name: 'Unknown' },
+    provider,
+    badge: item.release_date && new Date(item.release_date) > new Date('2026-06-01') ? 'NEW' : null,
+    isOpenSource: item.open_weight === true,
+    license: item.license?.name || (item.open_weight ? 'Open Source' : 'Proprietary'),
+    modality: item.model_type || 'llm',
+    inModalities: modalitiesList,
+    outModalities: modalitiesList.includes('image') ? ['image'] : (modalitiesList.includes('video') ? ['video'] : (modalitiesList.includes('audio') ? ['audio'] : ['text'])),
+    params: paramsStr,
+    contextLength: ctxStr,
+    pricePer1MTokens: price,
+    throughputCS: firstProvider?.throughput_tps || null,
+    latencySec: firstProvider?.latency_s || null,
+    scores: {
+      llmStatsScore,
+      reasoning,
+      coding,
+      agent,
+      math,
+      writing,
+      research,
+      longContext,
+      toolCalling
+    },
+    topScores: topScores,
+    imageSpecs: modalitiesList.includes('image') || item.model_type === 'image' ? {
+      resolution: '2K',
+      pricePerImage: price > 0 ? Number((price / 100).toFixed(4)) : 0.02,
+      speedPerMin: firstProvider?.throughput_tps ? `${Math.round(firstProvider.throughput_tps)} img/min` : '12 img/min',
+      latencySec: firstProvider?.latency_s || 2.5,
+      textToImageElo: Math.round(1000 + (llmStatsScore * 4)),
+      imageToImageElo: Math.round(1200 + (llmStatsScore * 4))
+    } : undefined
+  };
+}
+
+app.get(['/api/stats/v1/models', '/api/leaderboard/models'], async (req: Request, res: Response) => {
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  try {
+    const { rawModels, categoryRankings } = await fetchAllZeroEvalData();
+    let normalized = rawModels.map(item => normalizeZeroEvalModel(item, categoryRankings));
+
+    // Modality filter
+    const reqModality = (req.query.modality as string) || '';
+    if (reqModality && reqModality !== 'llm' && reqModality !== 'all') {
+      normalized = normalized.filter(m => {
+        if (reqModality === 'image') return m.inModalities.includes('image') || m.modality === 'image';
+        if (reqModality === 'video') return m.inModalities.includes('video') || m.modality === 'video';
+        if (reqModality === 'tts' || reqModality === 'stt' || reqModality === 'audio') return m.inModalities.includes('audio') || m.modality === 'audio';
+        return true;
+      });
+    }
+
+    // Search filter
+    const search = (req.query.search as string || '').toLowerCase().trim();
+    if (search) {
+      normalized = normalized.filter(m => 
+        m.name.toLowerCase().includes(search) ||
+        m.id.toLowerCase().includes(search) ||
+        m.provider.toLowerCase().includes(search) ||
+        m.organization?.name?.toLowerCase().includes(search)
+      );
+    }
+
+    // Open Source filter
+    const openSource = (req.query.openSource as string) || '';
+    if (openSource === 'open') {
+      normalized = normalized.filter(m => m.isOpenSource === true);
+    } else if (openSource === 'proprietary') {
+      normalized = normalized.filter(m => m.isOpenSource === false);
+    }
+
+    // Organization filter
+    const org = (req.query.organization as string) || '';
+    if (org) {
+      normalized = normalized.filter(m => 
+        m.organization?.id?.toLowerCase() === org.toLowerCase() ||
+        m.organization?.name?.toLowerCase().includes(org.toLowerCase())
+      );
+    }
+
+    // Category sorting / filtering
+    const cat = (req.query.category as string || '').toLowerCase().trim();
+    if (cat === 'coding' || cat === 'code') {
+      normalized.sort((a, b) => b.scores.coding - a.scores.coding);
+    } else if (cat === 'writing') {
+      normalized.sort((a, b) => b.scores.writing - a.scores.writing);
+    } else if (cat === 'math') {
+      normalized.sort((a, b) => b.scores.math - a.scores.math);
+    } else if (cat === 'research') {
+      normalized.sort((a, b) => b.scores.research - a.scores.research);
+    } else if (cat === 'reasoning') {
+      normalized.sort((a, b) => b.scores.reasoning - a.scores.reasoning);
+    } else if (cat === 'agent' || cat === 'agents') {
+      normalized.sort((a, b) => b.scores.agent - a.scores.agent);
+    } else if (cat === 'image') {
+      normalized = normalized.filter(m => m.inModalities.includes('image') || m.modality === 'image');
+      normalized.sort((a, b) => b.scores.llmStatsScore - a.scores.llmStatsScore);
+    } else {
+      normalized.sort((a, b) => b.scores.llmStatsScore - a.scores.llmStatsScore);
+    }
+
+    // Re-assign ranks after sorting & filtering
+    normalized.forEach((m, idx) => {
+      m.rank = idx + 1;
+    });
+
+    const limit = parseInt(req.query.limit as string || '500', 10);
+    const result = normalized.slice(0, limit);
+
+    return res.json({
+      models: result,
+      total: normalized.length,
+      timestamp: new Date().toISOString()
+    });
+  } catch (e: any) {
+    console.warn('[ZeroEval Proxy Error]', e.message);
+    return res.status(502).json({ error: 'Failed to fetch live LLM Stats data' });
+  }
+});
+
+app.get('/api/stats/v1/models/:id', async (req: Request, res: Response) => {
+  const { id } = req.params;
+  try {
+    const remoteUrl = `${ZEROEVAL_BASE_URL}/models/${encodeURIComponent(id)}`;
+    const remoteRes = await fetch(remoteUrl, { headers: getZeroEvalHeaders() });
+    if (remoteRes.ok) {
+      const data = await remoteRes.json();
+      return res.json(data);
+    }
+  } catch (e: any) {
+    console.warn('[ZeroEval Proxy Error]', e.message);
+  }
+  return res.status(404).json({ error: 'Model not found in LLM Stats registry' });
+});
+
+app.get('/api/stats/v1/benchmarks', async (req: Request, res: Response) => {
+  try {
+    const remoteUrl = `${ZEROEVAL_BASE_URL}/benchmarks`;
+    const remoteRes = await fetch(remoteUrl, { headers: getZeroEvalHeaders() });
+    if (remoteRes.ok) {
+      const data = await remoteRes.json();
+      return res.json(data);
+    }
+  } catch (e: any) {
+    console.warn('[ZeroEval Proxy Error]', e.message);
+  }
+  return res.status(502).json({ error: 'Failed to fetch benchmarks' });
+});
+
+app.get('/api/stats/v1/rankings', async (req: Request, res: Response) => {
+  try {
+    const category = (req.query.category as string) || 'general';
+    const remoteUrl = `${ZEROEVAL_BASE_URL}/rankings?category=${encodeURIComponent(category)}`;
+    const remoteRes = await fetch(remoteUrl, { headers: getZeroEvalHeaders() });
+    if (remoteRes.ok) {
+      const data = await remoteRes.json();
+      return res.json(data);
+    }
+  } catch (e: any) {
+    console.warn('[ZeroEval Proxy Error]', e.message);
+  }
+  return res.status(502).json({ error: 'Failed to fetch rankings' });
+});
+
+app.get('/api/stats/v1/updates', async (req: Request, res: Response) => {
+  try {
+    const days = (req.query.days as string) || '30';
+    const remoteUrl = `${ZEROEVAL_BASE_URL}/updates?days=${encodeURIComponent(days)}`;
+    const remoteRes = await fetch(remoteUrl, { headers: getZeroEvalHeaders() });
+    if (remoteRes.ok) {
+      const data = await remoteRes.json();
+      return res.json(data);
+    }
+  } catch (e: any) {
+    console.warn('[ZeroEval Proxy Error]', e.message);
+  }
+  return res.status(502).json({ error: 'Failed to fetch updates' });
+});
+
+
 // Compare API
 app.post('/api/compare', (req: Request, res: Response) => {
   const { ids } = req.body as { ids: string[] };
@@ -878,6 +1238,10 @@ async function startServer() {
 
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`[OpenSourceHub Server] Running at http://localhost:${PORT}`);
+    // Pre-warm ZeroEval cache on server start
+    fetchAllZeroEvalData().catch((err) => {
+      console.warn('[ZeroEval Boot Fetch Warning]', err?.message || err);
+    });
   });
 }
 

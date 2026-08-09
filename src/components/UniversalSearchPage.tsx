@@ -107,36 +107,36 @@ const VOICE_CATEGORIES: {
   {
     name: 'Voice AI Agents',
     icon: Bot,
-    color: 'text-cyan-400',
-    badgeBg: 'bg-cyan-500/10 text-cyan-300 border-cyan-500/20',
+    color: 'text-white',
+    badgeBg: 'bg-zinc-800 text-zinc-200 border-zinc-700',
     description: 'Autonomous voice bots, conversational AI agents, and speech assistants.'
   },
   {
     name: 'Speech-to-Text',
     icon: Mic,
-    color: 'text-emerald-400',
-    badgeBg: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20',
+    color: 'text-white',
+    badgeBg: 'bg-zinc-800 text-zinc-200 border-zinc-700',
     description: 'Automatic speech recognition (ASR), transcription, and audio alignment.'
   },
   {
     name: 'Text-to-Speech',
     icon: Volume2,
-    color: 'text-teal-400',
-    badgeBg: 'bg-teal-500/10 text-teal-300 border-teal-500/20',
+    color: 'text-white',
+    badgeBg: 'bg-zinc-800 text-zinc-200 border-zinc-700',
     description: 'Voice synthesis, expressive TTS models, and neural audio generation.'
   },
   {
     name: 'Real-time Voice Models',
     icon: Radio,
-    color: 'text-amber-400',
-    badgeBg: 'bg-amber-500/10 text-amber-300 border-amber-500/20',
+    color: 'text-white',
+    badgeBg: 'bg-zinc-800 text-zinc-200 border-zinc-700',
     description: 'Full-duplex conversational voice models with ultra-low streaming latency.'
   },
   {
     name: 'Audio Frameworks',
     icon: Layers,
-    color: 'text-emerald-400',
-    badgeBg: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20',
+    color: 'text-white',
+    badgeBg: 'bg-zinc-800 text-zinc-200 border-zinc-700',
     description: 'Toolkits, processing engines, and libraries for audio signals and speech.'
   }
 ];
@@ -412,17 +412,13 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
         key={item.id}
         id={`search-card-${item.type}-${item.slug}`}
         onClick={() => onSelectItem(item)}
-        className={`group relative flex flex-col justify-between bg-slate-900/90 border rounded-2xl p-5 shadow-lg transition-all duration-300 cursor-pointer h-full hover:-translate-y-0.5 ${
-          !isOpenSource
-            ? 'border-amber-500/30 hover:border-amber-500/60 bg-amber-950/10'
-            : 'border-slate-800 hover:border-emerald-500/50 hover:shadow-emerald-500/10'
-        }`}
+        className={`group relative flex flex-col justify-between bg-zinc-900/90 border rounded-2xl p-5 shadow-lg transition-all duration-300 cursor-pointer h-full hover:-translate-y-0.5 border-zinc-800 hover:border-zinc-500`}
       >
         <div className="space-y-3">
           {/* Top Header Row: Logo, Title, Owner, Type & OS Badge */}
           <div className="card-header flex items-start justify-between gap-3 mb-3">
             <div className="card-title-wrapper flex items-start gap-3 flex-1 min-w-0">
-              <div className="w-11 h-11 rounded-xl bg-slate-950 border border-slate-800 p-2 flex items-center justify-center shrink-0 shadow-inner group-hover:border-emerald-500/30 transition-colors">
+              <div className="w-11 h-11 rounded-xl bg-black border border-zinc-800 p-2 flex items-center justify-center shrink-0 shadow-inner group-hover:border-zinc-600 transition-colors">
                 <img
                   src={item.logo}
                   alt={item.name}
@@ -436,36 +432,32 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
               <div className="card-title-content flex-1 min-w-0">
                 <div className="flex items-start gap-2 mb-0.5">
                   {itemRank && (
-                    <span className="px-2 py-0.5 text-xs font-black rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/30 font-mono shrink-0 mt-0.5">
+                    <span className="px-2 py-0.5 text-xs font-black rounded-md bg-zinc-800 text-zinc-200 border border-zinc-700 font-mono shrink-0 mt-0.5">
                       #{itemRank}
                     </span>
                   )}
-                  <h3 className="card-title font-bold text-white text-base group-hover:text-emerald-300 transition-colors flex-1 min-w-0">
+                  <h3 className="card-title font-bold text-white text-base group-hover:text-zinc-300 transition-colors flex-1 min-w-0">
                     {item.name}
                   </h3>
                 </div>
-                <div className="flex items-center gap-2 text-xs text-slate-400 truncate">
-                  <Building2 className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                <div className="flex items-center gap-2 text-xs text-zinc-400 truncate">
+                  <Building2 className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
                   <span className="truncate font-medium">{companyName}</span>
-                  <span className="text-slate-600">•</span>
-                  <span className="text-[10px] text-emerald-400 font-semibold">{itemSource}</span>
+                  <span className="text-zinc-600">•</span>
+                  <span className="text-[10px] text-zinc-400 font-semibold">{itemSource}</span>
                 </div>
               </div>
             </div>
 
             <div className="card-badge flex flex-col items-end gap-1.5 shrink-0">
-              <span className="px-2 py-0.5 text-[10px] font-bold rounded uppercase tracking-wider bg-slate-800 text-slate-300 border border-slate-700">
+              <span className="px-2 py-0.5 text-[10px] font-bold rounded uppercase tracking-wider bg-zinc-800 text-zinc-300 border border-zinc-700">
                 {item.type}
               </span>
               {item.type !== 'company' && (
                 <span
-                  className={`px-2 py-0.5 text-[10px] font-bold rounded-full uppercase tracking-wider border flex items-center gap-1 ${
-                    isOpenSource
-                      ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
-                      : 'bg-amber-500/10 text-amber-400 border-amber-500/20'
-                  }`}
+                  className="px-2 py-0.5 text-[10px] font-bold rounded-full uppercase tracking-wider border flex items-center gap-1 bg-zinc-800/80 text-zinc-300 border-zinc-700"
                 >
-                  <span className={`w-1.5 h-1.5 rounded-full ${isOpenSource ? 'bg-emerald-400' : 'bg-amber-400'}`} />
+                  <span className={`w-1.5 h-1.5 rounded-full ${isOpenSource ? 'bg-white' : 'bg-zinc-500'}`} />
                   {isOpenSource ? 'Open Source' : 'Closed Source'}
                 </span>
               )}
@@ -492,7 +484,7 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
           })()}
 
           {/* Description */}
-          <p className="text-xs text-slate-300 line-clamp-2 leading-relaxed">
+          <p className="text-xs text-zinc-300 line-clamp-2 leading-relaxed">
             {item.description}
           </p>
 
@@ -500,23 +492,23 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
           <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
             {/* Programming Language */}
             {languageVal && languageVal !== 'No official data available.' && (
-              <span className="px-2 py-0.5 font-medium rounded bg-slate-950 text-cyan-300 border border-slate-800 flex items-center gap-1">
-                <Code2 className="w-3 h-3 text-cyan-400 shrink-0" />
+              <span className="px-2 py-0.5 font-medium rounded bg-black text-zinc-300 border border-zinc-800 flex items-center gap-1">
+                <Code2 className="w-3 h-3 text-zinc-400 shrink-0" />
                 <span>{languageVal}</span>
               </span>
             )}
 
             {/* License */}
             {licenseVal && licenseVal !== 'No official data available.' && (
-              <span className="px-2 py-0.5 font-medium rounded bg-slate-950 text-teal-300 border border-slate-800 flex items-center gap-1">
-                <Shield className="w-3 h-3 text-teal-400 shrink-0" />
+              <span className="px-2 py-0.5 font-medium rounded bg-black text-zinc-300 border border-zinc-800 flex items-center gap-1">
+                <Shield className="w-3 h-3 text-zinc-400 shrink-0" />
                 <span>{licenseVal}</span>
               </span>
             )}
 
             {/* Last Updated */}
-            <span className="px-2 py-0.5 font-medium rounded bg-slate-950 text-slate-400 border border-slate-800 flex items-center gap-1">
-              <Clock className="w-3 h-3 text-slate-500 shrink-0" />
+            <span className="px-2 py-0.5 font-medium rounded bg-black text-zinc-400 border border-zinc-800 flex items-center gap-1">
+              <Clock className="w-3 h-3 text-zinc-500 shrink-0" />
               <span>{updatedAtVal ? formatDate(updatedAtVal) : 'Recently'}</span>
             </span>
 
@@ -527,12 +519,12 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={(e) => e.stopPropagation()}
-                className="px-2 py-0.5 font-medium rounded bg-slate-950 text-emerald-400 border border-slate-800 hover:border-emerald-500/50 flex items-center gap-1 transition-colors ml-auto"
+                className="px-2 py-0.5 font-medium rounded bg-black text-white border border-zinc-800 hover:border-white flex items-center gap-1 transition-colors ml-auto"
                 title="View Repository or Site"
               >
-                <Globe className="w-3 h-3 text-emerald-400 shrink-0" />
+                <Globe className="w-3 h-3 text-white shrink-0" />
                 <span>Repo</span>
-                <ExternalLink className="w-2.5 h-2.5 text-slate-500" />
+                <ExternalLink className="w-2.5 h-2.5 text-zinc-500" />
               </a>
             )}
           </div>
@@ -543,7 +535,7 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
               {tagsList.map((tag) => (
                 <span
                   key={tag}
-                  className="px-1.5 py-0.5 text-[10px] rounded bg-slate-950 text-slate-400 border border-slate-800/80 hover:text-emerald-300 transition-colors"
+                  className="px-1.5 py-0.5 text-[10px] rounded bg-black text-zinc-400 border border-zinc-800/80 hover:text-white transition-colors"
                 >
                   #{tag}
                 </span>
@@ -553,12 +545,12 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
         </div>
 
         {/* Card Footer: Metrics (Stars, Forks, Downloads) */}
-        <div className="pt-3 mt-3 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
+        <div className="pt-3 mt-3 border-t border-zinc-800/80 flex items-center justify-between text-xs text-zinc-400">
           <div className="flex items-center gap-3">
             {/* Stars / Likes */}
             <span className="flex items-center gap-1" title="GitHub Stars / Likes">
-              <Star className="w-3.5 h-3.5 text-amber-400 fill-amber-400/20" />
-              <span className="font-semibold text-slate-200">
+              <Star className="w-3.5 h-3.5 text-zinc-300 fill-zinc-300/20" />
+              <span className="font-semibold text-zinc-200">
                 {starsVal !== undefined ? formatNumber(starsVal) : 'N/A'}
               </span>
             </span>
@@ -566,21 +558,21 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
             {/* GitHub Forks */}
             {forksVal !== undefined && forksVal > 0 && (
               <span className="flex items-center gap-1" title="GitHub Forks">
-                <GitFork className="w-3.5 h-3.5 text-emerald-400" />
-                <span className="font-semibold text-slate-200">{formatNumber(forksVal)}</span>
+                <GitFork className="w-3.5 h-3.5 text-zinc-400" />
+                <span className="font-semibold text-zinc-200">{formatNumber(forksVal)}</span>
               </span>
             )}
 
             {/* Hugging Face Downloads */}
             {downloadsVal !== undefined && downloadsVal > 0 && (
               <span className="flex items-center gap-1" title="Hugging Face Downloads">
-                <Download className="w-3.5 h-3.5 text-teal-400" />
-                <span className="font-semibold text-slate-200">{formatNumber(downloadsVal)}</span>
+                <Download className="w-3.5 h-3.5 text-zinc-400" />
+                <span className="font-semibold text-zinc-200">{formatNumber(downloadsVal)}</span>
               </span>
             )}
           </div>
 
-          <span className="text-[11px] text-emerald-400 font-semibold group-hover:underline flex items-center gap-1">
+          <span className="text-[11px] text-white font-semibold group-hover:underline flex items-center gap-1">
             <span>Details</span>
             <ArrowRight className="w-3 h-3" />
           </span>
@@ -595,20 +587,20 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
       <div className="space-y-4">
         {/* API Error / Warning Banner */}
         {apiError && (
-          <div className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-amber-200 shadow-lg animate-fade-in">
+          <div className="bg-zinc-900 border border-zinc-700 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-zinc-200 shadow-lg animate-fade-in">
             <div className="flex items-center gap-2.5">
-              <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0" />
+              <AlertTriangle className="w-5 h-5 text-white shrink-0" />
               <div>
-                <p className="font-bold text-amber-300">
+                <p className="font-bold text-white">
                   {errorType === 'network' ? 'Network Error' : errorType === 'server' ? 'Server Error' : 'API Error'}
                 </p>
-                <p className="text-amber-200/80 font-mono text-[11px] mt-0.5">{apiError}</p>
+                <p className="text-zinc-400 font-mono text-[11px] mt-0.5">{apiError}</p>
               </div>
             </div>
             {retrySearch && (
               <button
                 onClick={retrySearch}
-                className="px-3 py-1.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 rounded-xl font-semibold flex items-center gap-1.5 shrink-0 transition-colors"
+                className="px-3 py-1.5 bg-zinc-800 hover:bg-zinc-700 text-white border border-zinc-600 rounded-xl font-semibold flex items-center gap-1.5 shrink-0 transition-colors"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span>Retry API</span>
@@ -617,10 +609,10 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
           </div>
         )}
 
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-xl">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-zinc-900/90 border border-zinc-800 rounded-2xl p-4 shadow-xl">
           {/* Main Search Input */}
           <div className="relative flex-1 w-full">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-emerald-400" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-400" />
             <input
               id="explorer-search-input"
               type="text"
@@ -632,19 +624,19 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
                 }
               }}
               placeholder="Search GitHub repositories & Hugging Face models (e.g. AI voice agent, trading agent, RAG, MCP)..."
-              className="w-full pl-11 pr-24 py-3 bg-slate-950 border border-slate-800 rounded-xl text-white placeholder-slate-500 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-emerald-500 min-h-[48px]"
+              className="w-full pl-11 pr-24 py-3 bg-black border border-zinc-800 rounded-xl text-white placeholder-zinc-500 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-white min-h-[48px]"
             />
             <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-2">
               {(isLoading || isSearching) && (
-                <div className="flex items-center gap-1.5 px-2 py-1 bg-emerald-500/10 border border-emerald-500/30 rounded text-emerald-400 text-xs animate-pulse">
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-400" />
+                <div className="flex items-center gap-1.5 px-2 py-1 bg-zinc-800 border border-zinc-700 rounded text-zinc-200 text-xs animate-pulse">
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-zinc-300" />
                   <span className="hidden sm:inline font-mono">Searching...</span>
                 </div>
               )}
               {query && (
                 <button
                   onClick={() => setQuery('')}
-                  className="text-xs text-slate-500 hover:text-white bg-slate-800 px-2 py-1 rounded"
+                  className="text-xs text-zinc-400 hover:text-white bg-zinc-800 px-2 py-1 rounded"
                 >
                   Clear
                 </button>
@@ -660,24 +652,24 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
               onClick={() => setForceGroupedView(!forceGroupedView)}
               className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors border min-h-[44px] ${
                 showGroupedView
-                  ? 'bg-emerald-600/20 text-emerald-300 border-emerald-500/40'
-                  : 'bg-slate-950 text-slate-400 border-slate-800 hover:text-white'
+                  ? 'bg-white text-black border-white'
+                  : 'bg-black text-zinc-400 border-zinc-800 hover:text-white'
               }`}
             >
-              {showGroupedView ? <LayoutGrid className="w-4 h-4 text-emerald-400" /> : <ListFilter className="w-4 h-4" />}
+              {showGroupedView ? <LayoutGrid className="w-4 h-4 text-black" /> : <ListFilter className="w-4 h-4" />}
               <span>Voice Categories</span>
             </button>
 
             {/* Sort Selector */}
-            <div className="flex items-center gap-1.5 text-xs text-slate-400 shrink-0">
-              <ArrowUpDown className="w-3.5 h-3.5 text-emerald-400" />
+            <div className="flex items-center gap-1.5 text-xs text-zinc-400 shrink-0">
+              <ArrowUpDown className="w-3.5 h-3.5 text-zinc-300" />
               <span>Sort:</span>
             </div>
             <select
               id="explorer-sort-select"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
-              className="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 min-h-[44px]"
+              className="bg-black border border-zinc-800 rounded-xl px-3 py-2.5 text-xs text-zinc-200 focus:outline-none focus:ring-2 focus:ring-white min-h-[44px]"
             >
               <option value="relevance">Semantic Relevance</option>
               <option value="stars">Highest Stars / Likes</option>
@@ -690,8 +682,8 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
 
         {/* Preset Quick Topic Chips */}
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 text-xs">
-          <span className="text-slate-500 font-semibold flex items-center gap-1 shrink-0">
-            <Flame className="w-3.5 h-3.5 text-amber-400" />
+          <span className="text-zinc-500 font-semibold flex items-center gap-1 shrink-0">
+            <Flame className="w-3.5 h-3.5 text-zinc-300" />
             Suggested:
           </span>
           {PRESET_SEARCH_TOPICS.map((topic) => {
@@ -706,8 +698,8 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
                 }}
                 className={`px-3 py-1.5 rounded-xl transition-all duration-200 cursor-pointer whitespace-nowrap min-h-[36px] border ${
                   isActive
-                    ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-semibold border-emerald-400 shadow-sm'
-                    : 'bg-slate-900/90 text-slate-300 hover:text-white hover:bg-slate-800 border-slate-800'
+                    ? 'bg-white text-black font-extrabold border-white shadow-sm'
+                    : 'bg-zinc-900/90 text-zinc-300 hover:text-white hover:bg-zinc-800 border-zinc-800'
                 }`}
               >
                 {topic}
@@ -719,37 +711,37 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
 
       {/* Semantic Query Expansion Banner */}
       {expandedQuery && (
-        <div className="bg-emerald-950/30 border border-emerald-500/30 rounded-2xl p-4 space-y-2 shadow-inner">
+        <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-2 shadow-inner">
           <div className="flex items-center justify-between flex-wrap gap-2">
-            <div className="flex items-center gap-2 text-emerald-300 font-bold text-xs">
-              <Sparkles className="w-4 h-4 text-emerald-400 animate-pulse" />
+            <div className="flex items-center gap-2 text-white font-bold text-xs">
+              <Sparkles className="w-4 h-4 text-white animate-pulse" />
               <span>Intelligent GitHub & Hugging Face Semantic Expansion</span>
             </div>
             {isVoiceSearch && (
-              <span className="px-2.5 py-1 text-[11px] font-bold rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 flex items-center gap-1">
-                <Mic className="w-3 h-3 text-cyan-400" />
+              <span className="px-2.5 py-1 text-[11px] font-bold rounded-full bg-zinc-800 text-zinc-200 border border-zinc-700 flex items-center gap-1">
+                <Mic className="w-3 h-3 text-white" />
                 <span>Voice AI Intent Detected</span>
               </span>
             )}
           </div>
-          <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-300">
-            <span className="text-slate-400 font-medium">Expanded Search Terms:</span>
+          <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-zinc-300">
+            <span className="text-zinc-400 font-medium">Expanded Search Terms:</span>
             {expandedQuery.synonyms.slice(0, 10).map((syn) => (
-              <span key={syn} className="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-emerald-300 font-mono">
+              <span key={syn} className="px-2 py-0.5 rounded bg-black border border-zinc-800 text-zinc-200 font-mono">
                 {syn}
               </span>
             ))}
             {expandedQuery.synonyms.length > 10 && (
-              <span className="text-slate-500 text-[10px]">+{expandedQuery.synonyms.length - 10} more</span>
+              <span className="text-zinc-500 text-[10px]">+{expandedQuery.synonyms.length - 10} more</span>
             )}
           </div>
         </div>
       )}
 
       {/* Main Filter Toolbar */}
-      <div className="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 space-y-4">
+      <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-2xl p-4 space-y-4">
         {/* Row 1: Item Type Tabs & Open Source Toggle */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800/80 pb-4 text-xs font-medium">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-800/80 pb-4 text-xs font-medium">
           {/* Type Buttons */}
           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1 max-w-full">
             <button
@@ -757,8 +749,8 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
               onClick={() => setTypeFilter('all')}
               className={`px-3.5 py-2 rounded-xl transition-colors cursor-pointer whitespace-nowrap min-h-[44px] ${
                 typeFilter === 'all'
-                  ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-semibold shadow-sm'
-                  : 'bg-slate-950 text-slate-300 hover:text-white border border-slate-800'
+                  ? 'bg-white text-black font-extrabold shadow-sm'
+                  : 'bg-black text-zinc-300 hover:text-white border border-zinc-800'
               }`}
             >
               All Items ({sourceItems.length})
@@ -768,11 +760,11 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
               onClick={() => setTypeFilter('model')}
               className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition-colors cursor-pointer whitespace-nowrap min-h-[44px] ${
                 typeFilter === 'model'
-                  ? 'bg-teal-600 text-white font-semibold shadow-sm'
-                  : 'bg-slate-950 text-slate-300 hover:text-white border border-slate-800'
+                  ? 'bg-white text-black font-extrabold shadow-sm'
+                  : 'bg-black text-zinc-300 hover:text-white border border-zinc-800'
               }`}
             >
-              <Cpu className="w-4 h-4 text-teal-300" />
+              <Cpu className="w-4 h-4" />
               Models
             </button>
             <button
@@ -780,11 +772,11 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
               onClick={() => setTypeFilter('agent')}
               className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition-colors cursor-pointer whitespace-nowrap min-h-[44px] ${
                 typeFilter === 'agent'
-                  ? 'bg-cyan-600 text-white font-semibold shadow-sm'
-                  : 'bg-slate-950 text-slate-300 hover:text-white border border-slate-800'
+                  ? 'bg-white text-black font-extrabold shadow-sm'
+                  : 'bg-black text-zinc-300 hover:text-white border border-zinc-800'
               }`}
             >
-              <Bot className="w-4 h-4 text-cyan-300" />
+              <Bot className="w-4 h-4" />
               Agents
             </button>
             <button
@@ -792,11 +784,11 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
               onClick={() => setTypeFilter('project')}
               className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition-colors cursor-pointer whitespace-nowrap min-h-[44px] ${
                 typeFilter === 'project'
-                  ? 'bg-emerald-600 text-white font-semibold shadow-sm'
-                  : 'bg-slate-950 text-slate-300 hover:text-white border border-slate-800'
+                  ? 'bg-white text-black font-extrabold shadow-sm'
+                  : 'bg-black text-zinc-300 hover:text-white border border-zinc-800'
               }`}
             >
-              <FolderGit2 className="w-4 h-4 text-emerald-300" />
+              <FolderGit2 className="w-4 h-4" />
               Projects
             </button>
             <button
@@ -804,46 +796,46 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
               onClick={() => setTypeFilter('company')}
               className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition-colors cursor-pointer whitespace-nowrap min-h-[44px] ${
                 typeFilter === 'company'
-                  ? 'bg-amber-600 text-white font-semibold shadow-sm'
-                  : 'bg-slate-950 text-slate-300 hover:text-white border border-slate-800'
+                  ? 'bg-white text-black font-extrabold shadow-sm'
+                  : 'bg-black text-zinc-300 hover:text-white border border-zinc-800'
               }`}
             >
-              <Building2 className="w-4 h-4 text-amber-300" />
+              <Building2 className="w-4 h-4" />
               Companies
             </button>
           </div>
 
           {/* Open Source Badge Checkbox */}
-          <label className="flex items-center gap-2 text-slate-300 cursor-pointer select-none bg-slate-950 border border-slate-800 px-3 py-2 rounded-xl shrink-0 min-h-[44px]">
+          <label className="flex items-center gap-2 text-zinc-300 cursor-pointer select-none bg-black border border-zinc-800 px-3 py-2 rounded-xl shrink-0 min-h-[44px]">
             <input
               id="checkbox-open-source-only"
               type="checkbox"
               checked={isOpenSourceOnly}
               onChange={(e) => setIsOpenSourceOnly(e.target.checked)}
-              className="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 bg-slate-950 border-slate-700"
+              className="w-4 h-4 rounded text-white focus:ring-white bg-black border-zinc-700"
             />
-            <span className="font-semibold text-emerald-400 text-xs">Open Source Only</span>
+            <span className="font-semibold text-white text-xs">Open Source Only</span>
           </label>
         </div>
 
         {/* Row 2: Secondary Dropdown Filters (Language & License) */}
         <div className="flex flex-wrap items-center gap-3 text-xs">
-          <div className="flex items-center gap-1.5 text-slate-400 font-semibold">
-            <Filter className="w-3.5 h-3.5 text-emerald-400" />
+          <div className="flex items-center gap-1.5 text-zinc-400 font-semibold">
+            <Filter className="w-3.5 h-3.5 text-zinc-300" />
             <span>Refine Results:</span>
           </div>
 
           {/* Language Selector */}
-          <div className="flex items-center gap-1 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1.5 text-slate-300">
-            <Code2 className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+          <div className="flex items-center gap-1 bg-black border border-zinc-800 rounded-xl px-2.5 py-1.5 text-zinc-300">
+            <Code2 className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
             <select
               id="language-filter-select"
               value={languageFilter}
               onChange={(e) => setLanguageFilter(e.target.value)}
-              className="bg-transparent text-xs text-slate-200 focus:outline-none pr-1 min-h-[32px]"
+              className="bg-transparent text-xs text-zinc-200 focus:outline-none pr-1 min-h-[32px]"
             >
               {POPULAR_LANGUAGES.map((lang) => (
-                <option key={lang} value={lang} className="bg-slate-900 text-white">
+                <option key={lang} value={lang} className="bg-black text-white">
                   {lang}
                 </option>
               ))}
@@ -851,16 +843,16 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
           </div>
 
           {/* License Selector */}
-          <div className="flex items-center gap-1 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1.5 text-slate-300">
-            <Shield className="w-3.5 h-3.5 text-teal-400 shrink-0" />
+          <div className="flex items-center gap-1 bg-black border border-zinc-800 rounded-xl px-2.5 py-1.5 text-zinc-300">
+            <Shield className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
             <select
               id="license-filter-select"
               value={licenseFilter}
               onChange={(e) => setLicenseFilter(e.target.value)}
-              className="bg-transparent text-xs text-slate-200 focus:outline-none pr-1 min-h-[32px]"
+              className="bg-transparent text-xs text-zinc-200 focus:outline-none pr-1 min-h-[32px]"
             >
               {POPULAR_LICENSES.map((lic) => (
-                <option key={lic} value={lic} className="bg-slate-900 text-white">
+                <option key={lic} value={lic} className="bg-black text-white">
                   {lic}
                 </option>
               ))}
@@ -876,7 +868,7 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
                 setCategoryFilter('all');
                 setCompanyFilter('');
               }}
-              className="text-xs text-emerald-400 hover:text-emerald-300 underline font-medium ml-auto"
+              className="text-xs text-zinc-300 hover:text-white underline font-medium ml-auto"
             >
               Reset Refinements
             </button>
@@ -917,18 +909,18 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
       </div>
 
       {/* Result Count & Pagination Header Info */}
-      <div className="flex items-center justify-between text-xs text-slate-400 pt-1">
+      <div className="flex items-center justify-between text-xs text-zinc-400 pt-1">
         <div>
           Showing <strong className="text-white">{totalResults > 0 ? (currentPage - 1) * ITEMS_PER_PAGE + 1 : 0}</strong>–
           <strong className="text-white">{Math.min(currentPage * ITEMS_PER_PAGE, totalResults)}</strong> of{' '}
-          <strong className="text-emerald-400">{totalResults}</strong> GitHub repositories & Hugging Face models
+          <strong className="text-white">{totalResults}</strong> GitHub repositories & Hugging Face models
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-slate-500 font-medium">Page Mode:</span>
+          <span className="text-zinc-500 font-medium">Page Mode:</span>
           <button
             onClick={() => setPaginationMode(paginationMode === 'paged' ? 'infinite' : 'paged')}
-            className="text-xs text-slate-300 hover:text-white underline bg-slate-900 border border-slate-800 px-2 py-1 rounded"
+            className="text-xs text-zinc-300 hover:text-white underline bg-zinc-900 border border-zinc-800 px-2 py-1 rounded"
           >
             {paginationMode === 'paged' ? 'Switch to Infinite Scroll' : 'Switch to Page Numbers'}
           </button>
@@ -937,31 +929,31 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
 
       {/* Results View / Loading Spinner / No Results Fallback / API Error State */}
       {(isLoading || isSearching) && filteredAndSortedItems.length === 0 ? (
-        <div className="text-center py-24 bg-slate-900/40 border border-slate-800 rounded-2xl p-8 space-y-4">
-          <Loader2 className="w-10 h-10 text-emerald-400 animate-spin mx-auto" />
-          <h3 className="text-lg font-bold text-slate-200">Searching OpenSourceHub...</h3>
-          <p className="text-xs text-slate-400 max-w-md mx-auto">
+        <div className="text-center py-24 bg-zinc-900/40 border border-zinc-800 rounded-2xl p-8 space-y-4">
+          <Loader2 className="w-10 h-10 text-white animate-spin mx-auto" />
+          <h3 className="text-lg font-bold text-zinc-200">Searching OpenSourceHub...</h3>
+          <p className="text-xs text-zinc-400 max-w-md mx-auto">
             Searching open-source repositories, models, and developer tools for "{query || 'search query'}".
           </p>
         </div>
       ) : filteredAndSortedItems.length === 0 ? (
-        <div className="text-center py-16 bg-slate-900/40 border border-slate-800 rounded-2xl p-8 space-y-4">
+        <div className="text-center py-16 bg-zinc-900/40 border border-zinc-800 rounded-2xl p-8 space-y-4">
           {!isLoading && apiError ? (
             <>
-              <div className="w-12 h-12 rounded-full bg-rose-500/10 border border-rose-500/30 flex items-center justify-center mx-auto text-rose-400">
+              <div className="w-12 h-12 rounded-full bg-zinc-800 border border-zinc-700 flex items-center justify-center mx-auto text-zinc-300">
                 <AlertTriangle className="w-6 h-6" />
               </div>
-              <h3 className="text-xl font-bold text-rose-300">
+              <h3 className="text-xl font-bold text-zinc-200">
                 {errorType === 'network' ? 'Network Error' : errorType === 'server' ? 'Server Error' : 'API Error'}
               </h3>
-              <p className="text-xs text-slate-300 max-w-lg mx-auto font-mono bg-slate-950 p-3 rounded-xl border border-slate-800 text-left">
+              <p className="text-xs text-zinc-300 max-w-lg mx-auto font-mono bg-black p-3 rounded-xl border border-zinc-800 text-left">
                 {apiError}
               </p>
               <div className="flex items-center justify-center gap-3 pt-2">
                 {retrySearch && (
                   <button
                     onClick={retrySearch}
-                    className="px-4 py-2.5 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-semibold min-h-[44px] flex items-center gap-2"
+                    className="px-4 py-2.5 bg-white text-black hover:bg-zinc-200 rounded-xl text-xs font-bold min-h-[44px] flex items-center gap-2"
                   >
                     <RefreshCw className="w-4 h-4" />
                     <span>Retry Request</span>
@@ -969,7 +961,7 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
                 )}
                 <button
                   onClick={() => searchCtx.resetFilters()}
-                  className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold min-h-[44px]"
+                  className="px-4 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 rounded-xl text-xs font-semibold min-h-[44px]"
                 >
                   Reset All Filters
                 </button>
@@ -977,14 +969,14 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
             </>
           ) : (
             <>
-              <Search className="w-10 h-10 text-slate-600 mx-auto" />
-              <h3 className="text-lg font-bold text-slate-200">No matching repositories or models found</h3>
-              <p className="text-xs text-slate-400 max-w-md mx-auto">
+              <Search className="w-10 h-10 text-zinc-600 mx-auto" />
+              <h3 className="text-lg font-bold text-zinc-200">No matching repositories or models found</h3>
+              <p className="text-xs text-zinc-400 max-w-md mx-auto">
                 Try broadening your search query or clearing category, language, and license filters.
               </p>
               <button
                 onClick={() => searchCtx.resetFilters()}
-                className="px-4 py-2.5 bg-gradient-to-r from-emerald-500 to-teal-500 hover:opacity-90 text-white rounded-xl text-xs font-semibold min-h-[44px]"
+                className="px-4 py-2.5 bg-white text-black hover:bg-zinc-200 rounded-xl text-xs font-bold min-h-[44px]"
               >
                 Reset All Filters
               </button>
@@ -1003,7 +995,7 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
             return (
               <section key={cat.name} className="space-y-4">
                 {/* Category Section Header */}
-                <div className="flex items-center justify-between border-b border-slate-800/80 pb-3">
+                <div className="flex items-center justify-between border-b border-zinc-800/80 pb-3">
                   <div className="flex items-center gap-3">
                     <div className={`p-2 rounded-xl border ${cat.badgeBg}`}>
                       <CatIcon className={`w-5 h-5 ${cat.color}`} />
@@ -1011,11 +1003,11 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
                     <div>
                       <h2 className="text-lg font-bold text-white flex items-center gap-2">
                         <span>{cat.name}</span>
-                        <span className="px-2 py-0.5 text-xs font-bold rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+                        <span className="px-2 py-0.5 text-xs font-bold rounded-full bg-zinc-800 text-zinc-300 border border-zinc-700">
                           {catItems.length}
                         </span>
                       </h2>
-                      <p className="text-xs text-slate-400">{cat.description}</p>
+                      <p className="text-xs text-zinc-400">{cat.description}</p>
                     </div>
                   </div>
                 </div>
@@ -1037,8 +1029,8 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
 
           {/* Pagination Controls */}
           {paginationMode === 'paged' && totalPages > 1 && (
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-slate-900/80 border border-slate-800 rounded-2xl p-4">
-              <div className="text-xs text-slate-400">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-zinc-900/80 border border-zinc-800 rounded-2xl p-4">
+              <div className="text-xs text-zinc-400">
                 Page <strong className="text-white">{currentPage}</strong> of{' '}
                 <strong className="text-white">{totalPages}</strong> ({totalResults} total results)
               </div>
@@ -1049,7 +1041,7 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
                   id="pagination-prev"
                   disabled={currentPage === 1}
                   onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                  className="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-950 border border-slate-800 text-slate-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 min-h-[40px]"
+                  className="px-3 py-2 rounded-xl text-xs font-semibold bg-black border border-zinc-800 text-zinc-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 min-h-[40px]"
                 >
                   <ChevronLeft className="w-4 h-4" />
                   <span>Previous</span>
@@ -1062,8 +1054,8 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
                     onClick={() => setCurrentPage(pageNum)}
                     className={`w-9 h-9 rounded-xl text-xs font-semibold transition-colors flex items-center justify-center ${
                       currentPage === pageNum
-                        ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow'
-                        : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'
+                        ? 'bg-white text-black font-extrabold shadow'
+                        : 'bg-black text-zinc-400 hover:text-white border border-zinc-800'
                     }`}
                   >
                     {pageNum}
@@ -1074,7 +1066,7 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
                   id="pagination-next"
                   disabled={currentPage === totalPages}
                   onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                  className="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-950 border border-slate-800 text-slate-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 min-h-[40px]"
+                  className="px-3 py-2 rounded-xl text-xs font-semibold bg-black border border-zinc-800 text-zinc-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 min-h-[40px]"
                 >
                   <span>Next</span>
                   <ChevronRight className="w-4 h-4" />
@@ -1089,7 +1081,7 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
               <button
                 id="infinite-load-more-btn"
                 onClick={() => setVisibleCount((prev) => prev + ITEMS_PER_PAGE)}
-                className="px-6 py-3 bg-gradient-to-r from-emerald-500 to-teal-500 hover:opacity-90 text-white font-semibold rounded-xl text-xs shadow-lg flex items-center gap-2 mx-auto min-h-[48px] transition-all"
+                className="px-6 py-3 bg-white text-black hover:bg-zinc-200 font-bold rounded-xl text-xs shadow-lg flex items-center gap-2 mx-auto min-h-[48px] transition-all"
               >
                 <RefreshCw className="w-4 h-4 animate-spin-slow" />
                 <span>Load Next 20 Results ({totalResults - visibleCount} remaining)</span>

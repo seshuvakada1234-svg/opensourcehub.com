@@ -17,7 +17,7 @@ const CATEGORIES = [
     param: 'type=model',
     count: '450+ Models',
     desc: 'Open weights, reasoning engines & vision-language models',
-    color: 'from-emerald-500/20 to-teal-500/10 text-emerald-400 border-emerald-500/30'
+    color: 'from-zinc-500/20 to-zinc-700/10 text-white border-zinc-700/30'
   },
   {
     id: 'llms',
@@ -27,7 +27,7 @@ const CATEGORIES = [
     param: 'LLM',
     count: '320+ Architectures',
     desc: 'Large language models, mixture-of-experts & instruct weights',
-    color: 'from-teal-500/20 to-cyan-500/10 text-teal-400 border-teal-500/30'
+    color: 'from-zinc-500/20 to-zinc-700/10 text-white border-zinc-700/30'
   },
   {
     id: 'text-to-video',
@@ -37,7 +37,7 @@ const CATEGORIES = [
     param: 'Text to Video',
     count: '45+ Video Generators',
     desc: 'CogVideoX, LTX Video, Wan 2.2 & open video diffusion models',
-    color: 'from-emerald-500/20 to-cyan-500/10 text-emerald-400 border-emerald-500/30'
+    color: 'from-zinc-500/20 to-zinc-700/10 text-white border-zinc-700/30'
   },
   {
     id: 'image-generation',
@@ -47,7 +47,7 @@ const CATEGORIES = [
     param: 'Image Generation',
     count: '180+ Image Models',
     desc: 'FLUX, Stable Diffusion, ControlNet & latent diffusion pipelines',
-    color: 'from-teal-500/20 to-emerald-500/10 text-teal-400 border-teal-500/30'
+    color: 'from-zinc-500/20 to-zinc-700/10 text-white border-zinc-700/30'
   },
   {
     id: 'speech-ai',
@@ -57,7 +57,7 @@ const CATEGORIES = [
     param: 'Speech AI',
     count: '60+ Audio Models',
     desc: 'Whisper, TTS engines, voice cloning & real-time audio models',
-    color: 'from-amber-500/20 to-yellow-500/10 text-amber-400 border-amber-500/30'
+    color: 'from-zinc-500/20 to-zinc-700/10 text-white border-zinc-700/30'
   },
   {
     id: 'computer-vision',
@@ -67,7 +67,7 @@ const CATEGORIES = [
     param: 'Computer Vision',
     count: '110+ Vision Tools',
     desc: 'YOLO, SAM segmenters, depth estimation & object detection',
-    color: 'from-cyan-500/20 to-teal-500/10 text-cyan-400 border-cyan-500/30'
+    color: 'from-zinc-500/20 to-zinc-700/10 text-white border-zinc-700/30'
   },
   {
     id: 'ocr',
@@ -77,7 +77,7 @@ const CATEGORIES = [
     param: 'OCR',
     count: '35+ Document Parsers',
     desc: 'Got-OCR, PaddleOCR, Marker & document structure extraction',
-    color: 'from-emerald-500/20 to-teal-500/10 text-emerald-400 border-emerald-500/30'
+    color: 'from-zinc-500/20 to-zinc-700/10 text-white border-zinc-700/30'
   },
   {
     id: 'mcp-servers',
@@ -87,7 +87,7 @@ const CATEGORIES = [
     param: 'MCP',
     count: '90+ Context Protocols',
     desc: 'Model Context Protocol servers for Claude Code, Cursor & Windsurf',
-    color: 'from-teal-500/20 to-emerald-500/10 text-teal-400 border-teal-500/30'
+    color: 'from-zinc-500/20 to-zinc-700/10 text-white border-zinc-700/30'
   },
   {
     id: 'ai-agents',
@@ -97,7 +97,7 @@ const CATEGORIES = [
     param: 'type=agent',
     count: '150+ Autonomous Agents',
     desc: 'Coding assistants, browser agents, AutoGen & Swarm workflows',
-    color: 'from-cyan-500/20 to-emerald-500/10 text-cyan-400 border-cyan-500/30'
+    color: 'from-zinc-500/20 to-zinc-700/10 text-white border-zinc-700/30'
   },
   {
     id: 'developer-tools',
@@ -107,7 +107,7 @@ const CATEGORIES = [
     param: 'type=project',
     count: '3,000+ Libraries',
     desc: 'Dev environments, IDE extensions, CLI tools & web servers',
-    color: 'from-emerald-500/20 to-teal-500/10 text-emerald-400 border-emerald-500/30'
+    color: 'from-zinc-500/20 to-zinc-700/10 text-white border-zinc-700/30'
   },
   {
     id: 'datasets',
@@ -117,7 +117,7 @@ const CATEGORIES = [
     param: 'Dataset',
     count: '2,500+ Open Datasets',
     desc: 'Fine-tuning benchmarks, instruction pairs & multimodal corpora',
-    color: 'from-teal-500/20 to-cyan-500/10 text-teal-400 border-teal-500/30'
+    color: 'from-zinc-500/20 to-zinc-700/10 text-white border-zinc-700/30'
   },
   {
     id: 'frameworks',
@@ -127,23 +127,23 @@ const CATEGORIES = [
     param: 'Framework',
     count: '140+ AI Frameworks',
     desc: 'PyTorch, vLLM, Ollama, LangChain, LlamaIndex & Transformers',
-    color: 'from-amber-500/20 to-yellow-500/10 text-amber-400 border-amber-500/30'
+    color: 'from-zinc-500/20 to-zinc-700/10 text-white border-zinc-700/30'
   }
 ];
 
 export const CategoriesSection: React.FC<CategoriesSectionProps> = ({ onSelectTab }) => {
   return (
-    <section className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 max-w-[1600px] mx-auto border-t border-slate-800/60">
+    <section className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 max-w-[1600px] mx-auto border-t border-zinc-800/60">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <div>
-          <div className="flex items-center gap-2 text-emerald-400 text-xs font-bold uppercase tracking-wider mb-1">
-            <LayoutGrid className="w-4 h-4" />
+          <div className="flex items-center gap-2 text-white text-xs font-bold uppercase tracking-wider mb-1">
+            <LayoutGrid className="w-4 h-4 text-white" />
             <span>Structured Open Index</span>
           </div>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
             Explore Open Source Categories
           </h2>
-          <p className="text-slate-400 text-xs sm:text-sm mt-1">
+          <p className="text-zinc-400 text-xs sm:text-sm mt-1">
             Browse AI models, agents, frameworks, and datasets categorized for developers and researchers.
           </p>
         </div>
@@ -151,7 +151,7 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({ onSelectTa
         <button
           id="btn-view-all-categories"
           onClick={() => onSelectTab('search')}
-          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-emerald-400 hover:text-emerald-300 transition-colors cursor-pointer self-start sm:self-auto min-h-[44px]"
+          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-white hover:text-zinc-300 transition-colors cursor-pointer self-start sm:self-auto min-h-[44px]"
         >
           <span>View All Categories</span>
           <ChevronRight className="w-4 h-4" />
@@ -166,34 +166,34 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({ onSelectTa
               key={cat.id}
               id={`cat-card-${cat.id}`}
               onClick={() => onSelectTab('search', cat.param)}
-              className="group relative flex flex-col justify-between bg-slate-900/80 backdrop-blur-md border border-slate-800 hover:border-emerald-500/50 rounded-2xl p-4 sm:p-5 shadow-lg hover:shadow-emerald-500/10 transition-all duration-300 cursor-pointer hover:scale-[1.02] overflow-hidden"
+              className="group relative flex flex-col justify-between bg-zinc-900/80 backdrop-blur-md border border-zinc-800 hover:border-white/50 rounded-2xl p-4 sm:p-5 shadow-lg hover:shadow-white/5 transition-all duration-300 cursor-pointer hover:scale-[1.02] overflow-hidden"
             >
-              {/* Top ambient color glow */}
+              {/* Top ambient glow */}
               <div className={`absolute top-0 right-0 w-32 h-32 bg-gradient-to-br ${cat.color} blur-2xl opacity-20 group-hover:opacity-40 transition-opacity pointer-events-none`} />
 
               <div>
                 <div className="flex items-center justify-between mb-3">
-                  <div className={`w-10 h-10 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-center text-lg ${cat.color}`}>
+                  <div className={`w-10 h-10 rounded-xl bg-black border border-zinc-800 flex items-center justify-center text-lg ${cat.color}`}>
                     <IconComp className="w-5 h-5" />
                   </div>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-950 border border-slate-800 text-slate-300">
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-black border border-zinc-800 text-zinc-300">
                     {cat.count}
                   </span>
                 </div>
 
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="text-base font-bold text-white group-hover:text-emerald-300 transition-colors">
+                  <span className="text-base font-bold text-white group-hover:text-zinc-200 transition-colors">
                     {cat.title}
                   </span>
                   <span className="text-sm">{cat.emoji}</span>
                 </div>
 
-                <p className="text-xs text-slate-400 leading-relaxed line-clamp-2">
+                <p className="text-xs text-zinc-400 leading-relaxed line-clamp-2">
                   {cat.desc}
                 </p>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-slate-800/60 flex items-center justify-between text-xs font-medium text-emerald-400 group-hover:text-emerald-300">
+              <div className="mt-4 pt-3 border-t border-zinc-800/60 flex items-center justify-between text-xs font-medium text-zinc-300 group-hover:text-white">
                 <span>Browse {cat.title}</span>
                 <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </div>
