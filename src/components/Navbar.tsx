@@ -214,6 +214,18 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Navigation Links */}
           <div className="grid grid-cols-2 gap-2 text-sm font-semibold pt-2">
             <button
+              onClick={() => handleNavClick('leaderboard')}
+              className={`flex items-center gap-2 p-3 rounded-xl border text-left min-h-[48px] ${
+                currentTab === 'leaderboard'
+                  ? 'bg-zinc-800 text-white border-zinc-600'
+                  : 'bg-zinc-900/80 text-zinc-200 border-zinc-800'
+              }`}
+            >
+              <Trophy className="w-5 h-5 text-white" />
+              <span>AI Leaderboard</span>
+            </button>
+
+            <button
               onClick={() => handleNavClick('search', 'type=model')}
               className={`flex items-center gap-2 p-3 rounded-xl border text-left min-h-[48px] ${
                 currentTab === 'search' && searchTypeParam === 'model'

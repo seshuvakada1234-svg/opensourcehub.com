@@ -738,13 +738,17 @@ app.get(['/api/stats/v1/models', '/api/leaderboard/models'], async (req: Request
     const { rawModels, categoryRankings } = await fetchAllZeroEvalData();
     let normalized = rawModels.map(item => normalizeZeroEvalModel(item, categoryRankings));
 
+    if (normalized.length === 0) {
+      normalized = [...LEADERBOARD_MODELS] as any[];
+    }
+
     // Modality filter
     const reqModality = (req.query.modality as string) || '';
     if (reqModality && reqModality !== 'llm' && reqModality !== 'all') {
       normalized = normalized.filter(m => {
-        if (reqModality === 'image') return m.inModalities.includes('image') || m.modality === 'image';
-        if (reqModality === 'video') return m.inModalities.includes('video') || m.modality === 'video';
-        if (reqModality === 'tts' || reqModality === 'stt' || reqModality === 'audio') return m.inModalities.includes('audio') || m.modality === 'audio';
+        if (reqModality === 'image') return m.inModalities?.includes('image') || m.modality === 'image';
+        if (reqModality === 'video') return m.inModalities?.includes('video') || m.modality === 'video';
+        if (reqModality === 'tts' || reqModality === 'stt' || reqModality === 'audio') return m.inModalities?.includes('audio') || m.modality === 'audio' || m.modality === 'tts' || m.modality === 'stt';
         return true;
       });
     }
@@ -780,22 +784,22 @@ app.get(['/api/stats/v1/models', '/api/leaderboard/models'], async (req: Request
     // Category sorting / filtering
     const cat = (req.query.category as string || '').toLowerCase().trim();
     if (cat === 'coding' || cat === 'code') {
-      normalized.sort((a, b) => b.scores.coding - a.scores.coding);
+      normalized.sort((a, b) => (b.scores?.coding || 0) - (a.scores?.coding || 0));
     } else if (cat === 'writing') {
-      normalized.sort((a, b) => b.scores.writing - a.scores.writing);
+      normalized.sort((a, b) => (b.scores?.writing || 0) - (a.scores?.writing || 0));
     } else if (cat === 'math') {
-      normalized.sort((a, b) => b.scores.math - a.scores.math);
+      normalized.sort((a, b) => (b.scores?.math || 0) - (a.scores?.math || 0));
     } else if (cat === 'research') {
-      normalized.sort((a, b) => b.scores.research - a.scores.research);
+      normalized.sort((a, b) => (b.scores?.research || 0) - (a.scores?.research || 0));
     } else if (cat === 'reasoning') {
-      normalized.sort((a, b) => b.scores.reasoning - a.scores.reasoning);
+      normalized.sort((a, b) => (b.scores?.reasoning || 0) - (a.scores?.reasoning || 0));
     } else if (cat === 'agent' || cat === 'agents') {
-      normalized.sort((a, b) => b.scores.agent - a.scores.agent);
+      normalized.sort((a, b) => (b.scores?.agent || 0) - (a.scores?.agent || 0));
     } else if (cat === 'image') {
-      normalized = normalized.filter(m => m.inModalities.includes('image') || m.modality === 'image');
-      normalized.sort((a, b) => b.scores.llmStatsScore - a.scores.llmStatsScore);
+      normalized = normalized.filter(m => m.inModalities?.includes('image') || m.modality === 'image');
+      normalized.sort((a, b) => (b.scores?.llmStatsScore || 0) - (a.scores?.llmStatsScore || 0));
     } else {
-      normalized.sort((a, b) => b.scores.llmStatsScore - a.scores.llmStatsScore);
+      normalized.sort((a, b) => (b.scores?.llmStatsScore || 0) - (a.scores?.llmStatsScore || 0));
     }
 
     // Re-assign ranks after sorting & filtering
@@ -813,7 +817,12 @@ app.get(['/api/stats/v1/models', '/api/leaderboard/models'], async (req: Request
     });
   } catch (e: any) {
     console.warn('[ZeroEval Proxy Error]', e.message);
-    return res.status(502).json({ error: 'Failed to fetch live LLM Stats data' });
+    const fallback = [...LEADERBOARD_MODELS];
+    return res.json({
+      models: fallback,
+      total: fallback.length,
+      timestamp: new Date().toISOString()
+    });
   }
 });
 

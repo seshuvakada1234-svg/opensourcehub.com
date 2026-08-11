@@ -1,4 +1,5 @@
 import { LeaderboardModel } from '../types/leaderboard';
+import { LEADERBOARD_MODELS } from '../data/leaderboardData';
 
 export interface LeaderboardFetchParams {
   modality?: string;
@@ -38,7 +39,7 @@ export const leaderboardService = {
 
       if (response.ok) {
         const data = await response.json();
-        if (data && Array.isArray(data.models)) {
+        if (data && Array.isArray(data.models) && data.models.length > 0) {
           return {
             models: data.models,
             total: data.total || data.models.length,
@@ -50,11 +51,42 @@ export const leaderboardService = {
       console.error('[LeaderboardService] Live API fetch error:', err);
     }
 
+    // Local filtering fallback on static LEADERBOARD_MODELS
+    let filtered = [...LEADERBOARD_MODELS];
+
+    if (modality && modality !== 'all') {
+      filtered = filtered.filter(m => m.modality === modality);
+    }
+
+    if (search) {
+      const s = search.toLowerCase();
+      filtered = filtered.filter(m =>
+        m.name.toLowerCase().includes(s) ||
+        m.provider.toLowerCase().includes(s) ||
+        m.organization.name.toLowerCase().includes(s)
+      );
+    }
+
+    if (openSourceFilter === 'open') {
+      filtered = filtered.filter(m => m.isOpenSource);
+    } else if (openSourceFilter === 'proprietary') {
+      filtered = filtered.filter(m => !m.isOpenSource);
+    }
+
+    if (organization) {
+      const o = organization.toLowerCase();
+      filtered = filtered.filter(m =>
+        m.organization.id.toLowerCase() === o ||
+        m.organization.name.toLowerCase().includes(o)
+      );
+    }
+
     return {
-      models: [],
-      total: 0,
-      fromApi: true
+      models: filtered.slice(0, limit),
+      total: filtered.length,
+      fromApi: false
     };
   }
 };
+
 
