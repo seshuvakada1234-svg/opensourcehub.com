@@ -107,36 +107,36 @@ const VOICE_CATEGORIES: {
   {
     name: 'Voice AI Agents',
     icon: Bot,
-    color: 'text-white',
-    badgeBg: 'bg-zinc-800 text-zinc-200 border-zinc-700',
+    color: 'text-cyan-400',
+    badgeBg: 'bg-cyan-500/10 text-cyan-300 border-cyan-500/30',
     description: 'Autonomous voice bots, conversational AI agents, and speech assistants.'
   },
   {
     name: 'Speech-to-Text',
     icon: Mic,
-    color: 'text-white',
-    badgeBg: 'bg-zinc-800 text-zinc-200 border-zinc-700',
+    color: 'text-emerald-400',
+    badgeBg: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30',
     description: 'Automatic speech recognition (ASR), transcription, and audio alignment.'
   },
   {
     name: 'Text-to-Speech',
     icon: Volume2,
-    color: 'text-white',
-    badgeBg: 'bg-zinc-800 text-zinc-200 border-zinc-700',
+    color: 'text-purple-400',
+    badgeBg: 'bg-purple-500/10 text-purple-300 border-purple-500/30',
     description: 'Voice synthesis, expressive TTS models, and neural audio generation.'
   },
   {
     name: 'Real-time Voice Models',
     icon: Radio,
-    color: 'text-white',
-    badgeBg: 'bg-zinc-800 text-zinc-200 border-zinc-700',
+    color: 'text-amber-400',
+    badgeBg: 'bg-amber-500/10 text-amber-300 border-amber-500/30',
     description: 'Full-duplex conversational voice models with ultra-low streaming latency.'
   },
   {
     name: 'Audio Frameworks',
     icon: Layers,
-    color: 'text-white',
-    badgeBg: 'bg-zinc-800 text-zinc-200 border-zinc-700',
+    color: 'text-indigo-400',
+    badgeBg: 'bg-indigo-500/10 text-indigo-300 border-indigo-500/30',
     description: 'Toolkits, processing engines, and libraries for audio signals and speech.'
   }
 ];
@@ -412,13 +412,13 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
         key={item.id}
         id={`search-card-${item.type}-${item.slug}`}
         onClick={() => onSelectItem(item)}
-        className={`group relative flex flex-col justify-between bg-zinc-900/90 border rounded-2xl p-5 shadow-lg transition-all duration-300 cursor-pointer h-full hover:-translate-y-0.5 border-zinc-800 hover:border-zinc-500`}
+        className={`group relative flex flex-col justify-between bg-slate-900/90 border border-slate-800 hover:border-emerald-500/50 rounded-2xl p-5 shadow-lg hover:shadow-emerald-500/10 transition-all duration-300 cursor-pointer h-full hover:-translate-y-0.5`}
       >
         <div className="space-y-3">
           {/* Top Header Row: Logo, Title, Owner, Type & OS Badge */}
           <div className="card-header flex items-start justify-between gap-3 mb-3">
             <div className="card-title-wrapper flex items-start gap-3 flex-1 min-w-0">
-              <div className="w-11 h-11 rounded-xl bg-black border border-zinc-800 p-2 flex items-center justify-center shrink-0 shadow-inner group-hover:border-zinc-600 transition-colors">
+              <div className="w-11 h-11 rounded-xl bg-slate-950 border border-slate-800 p-2 flex items-center justify-center shrink-0 shadow-inner group-hover:border-slate-700 transition-colors">
                 <img
                   src={item.logo}
                   alt={item.name}
@@ -432,32 +432,38 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
               <div className="card-title-content flex-1 min-w-0">
                 <div className="flex items-start gap-2 mb-0.5">
                   {itemRank && (
-                    <span className="px-2 py-0.5 text-xs font-black rounded-md bg-zinc-800 text-zinc-200 border border-zinc-700 font-mono shrink-0 mt-0.5">
+                    <span className="px-2 py-0.5 text-xs font-black rounded-md bg-slate-800 text-emerald-400 border border-slate-700 font-mono shrink-0 mt-0.5">
                       #{itemRank}
                     </span>
                   )}
-                  <h3 className="card-title font-bold text-white text-base group-hover:text-zinc-300 transition-colors flex-1 min-w-0">
+                  <h3 className="card-title font-bold text-white text-base group-hover:text-emerald-300 transition-colors flex-1 min-w-0">
                     {item.name}
                   </h3>
                 </div>
-                <div className="flex items-center gap-2 text-xs text-zinc-400 truncate">
-                  <Building2 className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
+                <div className="flex items-center gap-2 text-xs text-slate-400 truncate">
+                  <Building2 className="w-3.5 h-3.5 text-slate-500 shrink-0" />
                   <span className="truncate font-medium">{companyName}</span>
-                  <span className="text-zinc-600">•</span>
-                  <span className="text-[10px] text-zinc-400 font-semibold">{itemSource}</span>
+                  <span className="text-slate-600">•</span>
+                  <span className="text-[10px] text-slate-400 font-semibold">{itemSource}</span>
                 </div>
               </div>
             </div>
 
             <div className="card-badge flex flex-col items-end gap-1.5 shrink-0">
-              <span className="px-2 py-0.5 text-[10px] font-bold rounded uppercase tracking-wider bg-zinc-800 text-zinc-300 border border-zinc-700">
+              <span className={`px-2 py-0.5 text-[10px] font-bold rounded uppercase tracking-wider border ${
+                item.type === 'model'
+                  ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
+                  : item.type === 'agent'
+                  ? 'bg-cyan-500/10 text-cyan-400 border-cyan-500/20'
+                  : 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20'
+              }`}>
                 {item.type}
               </span>
               {item.type !== 'company' && (
                 <span
-                  className="px-2 py-0.5 text-[10px] font-bold rounded-full uppercase tracking-wider border flex items-center gap-1 bg-zinc-800/80 text-zinc-300 border-zinc-700"
+                  className="px-2 py-0.5 text-[10px] font-bold rounded-full uppercase tracking-wider border flex items-center gap-1 bg-slate-950 text-slate-300 border-slate-800"
                 >
-                  <span className={`w-1.5 h-1.5 rounded-full ${isOpenSource ? 'bg-white' : 'bg-zinc-500'}`} />
+                  <span className={`w-1.5 h-1.5 rounded-full ${isOpenSource ? 'bg-emerald-400' : 'bg-slate-500'}`} />
                   {isOpenSource ? 'Open Source' : 'Closed Source'}
                 </span>
               )}
@@ -609,10 +615,10 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
           </div>
         )}
 
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-zinc-900/90 border border-zinc-800 rounded-2xl p-4 shadow-xl">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-xl">
           {/* Main Search Input */}
           <div className="relative flex-1 w-full">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-400" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
             <input
               id="explorer-search-input"
               type="text"
@@ -624,19 +630,19 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
                 }
               }}
               placeholder="Search GitHub repositories & Hugging Face models (e.g. AI voice agent, trading agent, RAG, MCP)..."
-              className="w-full pl-11 pr-24 py-3 bg-black border border-zinc-800 rounded-xl text-white placeholder-zinc-500 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-white min-h-[48px]"
+              className="w-full pl-11 pr-24 py-3 bg-slate-950 border border-slate-800 rounded-xl text-white placeholder-slate-500 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-emerald-500 min-h-[48px]"
             />
             <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-2">
               {(isLoading || isSearching) && (
-                <div className="flex items-center gap-1.5 px-2 py-1 bg-zinc-800 border border-zinc-700 rounded text-zinc-200 text-xs animate-pulse">
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-zinc-300" />
+                <div className="flex items-center gap-1.5 px-2 py-1 bg-slate-800 border border-slate-700 rounded text-slate-200 text-xs animate-pulse">
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-400" />
                   <span className="hidden sm:inline font-mono">Searching...</span>
                 </div>
               )}
               {query && (
                 <button
                   onClick={() => setQuery('')}
-                  className="text-xs text-zinc-400 hover:text-white bg-zinc-800 px-2 py-1 rounded"
+                  className="text-xs text-slate-400 hover:text-white bg-slate-800 px-2 py-1 rounded"
                 >
                   Clear
                 </button>
@@ -650,26 +656,26 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
             <button
               id="toggle-grouped-view"
               onClick={() => setForceGroupedView(!forceGroupedView)}
-              className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors border min-h-[44px] ${
+              className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-colors border min-h-[44px] ${
                 showGroupedView
-                  ? 'bg-white text-black border-white'
-                  : 'bg-black text-zinc-400 border-zinc-800 hover:text-white'
+                  ? 'bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 border-emerald-400'
+                  : 'bg-slate-950 text-slate-400 border-slate-800 hover:text-white'
               }`}
             >
-              {showGroupedView ? <LayoutGrid className="w-4 h-4 text-black" /> : <ListFilter className="w-4 h-4" />}
+              {showGroupedView ? <LayoutGrid className="w-4 h-4 text-slate-950" /> : <ListFilter className="w-4 h-4" />}
               <span>Voice Categories</span>
             </button>
 
             {/* Sort Selector */}
-            <div className="flex items-center gap-1.5 text-xs text-zinc-400 shrink-0">
-              <ArrowUpDown className="w-3.5 h-3.5 text-zinc-300" />
+            <div className="flex items-center gap-1.5 text-xs text-slate-400 shrink-0">
+              <ArrowUpDown className="w-3.5 h-3.5 text-teal-400" />
               <span>Sort:</span>
             </div>
             <select
               id="explorer-sort-select"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
-              className="bg-black border border-zinc-800 rounded-xl px-3 py-2.5 text-xs text-zinc-200 focus:outline-none focus:ring-2 focus:ring-white min-h-[44px]"
+              className="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 min-h-[44px]"
             >
               <option value="relevance">Semantic Relevance</option>
               <option value="stars">Highest Stars / Likes</option>
@@ -682,8 +688,8 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
 
         {/* Preset Quick Topic Chips */}
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 text-xs">
-          <span className="text-zinc-500 font-semibold flex items-center gap-1 shrink-0">
-            <Flame className="w-3.5 h-3.5 text-zinc-300" />
+          <span className="text-slate-500 font-semibold flex items-center gap-1 shrink-0">
+            <Flame className="w-3.5 h-3.5 text-amber-400" />
             Suggested:
           </span>
           {PRESET_SEARCH_TOPICS.map((topic) => {
@@ -698,8 +704,8 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
                 }}
                 className={`px-3 py-1.5 rounded-xl transition-all duration-200 cursor-pointer whitespace-nowrap min-h-[36px] border ${
                   isActive
-                    ? 'bg-white text-black font-extrabold border-white shadow-sm'
-                    : 'bg-zinc-900/90 text-zinc-300 hover:text-white hover:bg-zinc-800 border-zinc-800'
+                    ? 'bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-extrabold border-emerald-400 shadow-sm'
+                    : 'bg-slate-900/90 text-slate-300 hover:text-white hover:bg-slate-800 border-slate-800'
                 }`}
               >
                 {topic}

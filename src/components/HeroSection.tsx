@@ -149,24 +149,24 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   };
 
   return (
-    <section className="relative overflow-hidden pt-8 pb-12 sm:pt-16 sm:pb-20 px-4 sm:px-6 lg:px-8 border-b border-zinc-800/80 bg-black">
+    <section className="relative overflow-hidden pt-8 pb-12 sm:pt-16 sm:pb-20 px-4 sm:px-6 lg:px-8 border-b border-slate-800/80 bg-slate-950">
       {/* Background ambient lighting glows */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full sm:w-4/5 h-80 bg-gradient-to-r from-white/10 via-zinc-400/10 to-white/5 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute top-28 right-5 sm:right-16 w-64 h-64 bg-white/5 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute top-36 left-5 sm:left-16 w-64 h-64 bg-zinc-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full sm:w-4/5 h-80 bg-gradient-to-r from-emerald-500/15 via-teal-500/15 to-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-28 right-5 sm:right-16 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-36 left-5 sm:left-16 w-64 h-64 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
 
       <div className="max-w-5xl mx-auto text-center relative z-10 space-y-6 sm:space-y-8">
         
         {/* Hero Title */}
         <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight leading-[1.15]">
           Search the World's Largest <br className="hidden sm:inline" />
-          <span className="bg-gradient-to-r from-white via-zinc-200 to-zinc-400 bg-clip-text text-transparent">
+          <span className="bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">
             Open Source AI Index
           </span>
         </h1>
 
         {/* Subtitle */}
-        <p className="text-zinc-400 text-sm sm:text-base lg:text-lg max-w-3xl mx-auto leading-relaxed font-normal px-2">
+        <p className="text-slate-300 text-sm sm:text-base lg:text-lg max-w-3xl mx-auto leading-relaxed font-normal px-2">
           Discover AI models, agents, MCP servers, datasets, GitHub repositories, developer tools, and frameworks from GitHub and Hugging Face in one search.
         </p>
 
@@ -174,11 +174,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         <div ref={searchRef} className="max-w-3xl mx-auto pt-1 relative">
           <div className="relative group">
             {/* Soft border gradient glow */}
-            <div className="absolute -inset-1 bg-gradient-to-r from-white/20 via-zinc-400/20 to-white/20 rounded-3xl blur opacity-30 group-hover:opacity-60 transition duration-300" />
+            <div className="absolute -inset-1 bg-gradient-to-r from-emerald-500/30 via-teal-500/30 to-cyan-500/30 rounded-3xl blur opacity-40 group-hover:opacity-80 transition duration-300" />
             
-            <form onSubmit={handleSearchSubmit} className="relative flex flex-col sm:flex-row items-stretch sm:items-center bg-zinc-950 border border-zinc-700/80 focus-within:border-white focus-within:shadow-[0_0_24px_rgba(255,255,255,0.25)] rounded-2xl sm:rounded-3xl p-2 sm:p-2.5 shadow-2xl gap-2 sm:gap-0 transition-all">
+            <form onSubmit={handleSearchSubmit} className="relative flex flex-col sm:flex-row items-stretch sm:items-center bg-slate-900 border border-slate-700/80 focus-within:border-emerald-400 focus-within:shadow-[0_0_24px_rgba(16,185,129,0.25)] rounded-2xl sm:rounded-3xl p-2 sm:p-2.5 shadow-2xl gap-2 sm:gap-0 transition-all">
               <div className="flex items-center flex-1 pl-3 pr-2">
-                <Search className="w-5 h-5 text-white mr-2.5 shrink-0" />
+                <Search className="w-5 h-5 text-emerald-400 mr-2.5 shrink-0" />
                 <input
                   ref={inputRef}
                   id="hero-search-input"
@@ -190,17 +190,17 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   }}
                   onKeyDown={handleKeyDown}
                   placeholder="Search AI models, agents, repositories, MCP servers..."
-                  className="w-full py-3 bg-transparent text-white placeholder-zinc-500 focus:outline-none text-sm sm:text-base min-h-[48px] font-medium"
+                  className="w-full py-3 bg-transparent text-white placeholder-slate-400 focus:outline-none text-sm sm:text-base min-h-[48px] font-medium"
                 />
                 {searchCtx.isSearching && (
-                  <Loader2 className="w-4 h-4 text-white animate-spin mr-2 shrink-0" />
+                  <Loader2 className="w-4 h-4 text-emerald-400 animate-spin mr-2 shrink-0" />
                 )}
               </div>
 
               <button
                 id="hero-search-button"
                 type="submit"
-                className="flex items-center justify-center gap-2 px-7 py-3.5 bg-white hover:bg-zinc-200 text-black rounded-xl sm:rounded-2xl font-bold text-sm transition-all cursor-pointer shrink-0 shadow-lg shadow-white/10 min-h-[48px] w-full sm:w-auto hover:scale-[1.02] active:scale-[0.98]"
+                className="flex items-center justify-center gap-2 px-7 py-3.5 bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 rounded-xl sm:rounded-2xl font-bold text-sm transition-all cursor-pointer shrink-0 shadow-lg shadow-emerald-500/20 min-h-[48px] w-full sm:w-auto hover:scale-[1.02] active:scale-[0.98]"
               >
                 <span>Search Index</span>
                 <ArrowRight className="w-4 h-4" />
@@ -210,10 +210,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
           {/* Autocomplete Suggestions Dropdown */}
           {isDropdownOpen && suggestions.length > 0 && (
-            <div className="absolute top-full left-0 right-0 mt-3 bg-zinc-950/95 backdrop-blur-2xl border border-zinc-700 rounded-2xl shadow-2xl z-50 overflow-hidden text-left divide-y divide-zinc-800 animate-in fade-in slide-in-from-top-2 duration-150">
-              <div className="px-4 py-2 bg-black/80 flex items-center justify-between text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">
+            <div className="absolute top-full left-0 right-0 mt-3 bg-slate-950/95 backdrop-blur-2xl border border-slate-700 rounded-2xl shadow-2xl z-50 overflow-hidden text-left divide-y divide-slate-800 animate-in fade-in slide-in-from-top-2 duration-150">
+              <div className="px-4 py-2 bg-slate-900 flex items-center justify-between text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
                 <span>Instant Suggestions</span>
-                <span className="flex items-center gap-1 font-mono text-[10px] text-zinc-500">
+                <span className="flex items-center gap-1 font-mono text-[10px] text-slate-500">
                   <Command className="w-3 h-3" /> Use ↑↓ to navigate, Enter to select
                 </span>
               </div>
@@ -226,43 +226,43 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                       onClick={() => handleSuggestionClick(item)}
                       onMouseEnter={() => setSelectedIndex(index)}
                       className={`px-4 py-3 flex items-center justify-between cursor-pointer transition-colors ${
-                        isHighlighted ? 'bg-zinc-800/80 border-l-4 border-white pl-3' : 'hover:bg-zinc-900/80'
+                        isHighlighted ? 'bg-slate-800/80 border-l-4 border-emerald-400 pl-3' : 'hover:bg-slate-900/80'
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0 pr-3">
-                        <div className="w-8 h-8 rounded-lg bg-black border border-zinc-800 p-1 flex items-center justify-center shrink-0">
+                        <div className="w-8 h-8 rounded-lg bg-slate-900 border border-slate-800 p-1 flex items-center justify-center shrink-0">
                           {item.logo ? (
                             <img src={item.logo} alt={item.name} className="w-full h-full object-contain" onError={(e) => ((e.target as HTMLElement).style.display = 'none')} />
                           ) : item.type === 'model' ? (
-                            <Cpu className="w-4 h-4 text-white" />
+                            <Cpu className="w-4 h-4 text-emerald-400" />
                           ) : item.type === 'agent' ? (
-                            <Bot className="w-4 h-4 text-zinc-300" />
+                            <Bot className="w-4 h-4 text-cyan-400" />
                           ) : (
-                            <FolderGit2 className="w-4 h-4 text-zinc-400" />
+                            <FolderGit2 className="w-4 h-4 text-teal-400" />
                           )}
                         </div>
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
                             <span className="font-bold text-white text-sm truncate">{item.name}</span>
-                            <span className="px-1.5 py-0.2 text-[10px] font-bold rounded uppercase tracking-wider bg-zinc-800 text-zinc-300 border border-zinc-700">
+                            <span className="px-1.5 py-0.2 text-[10px] font-bold rounded uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                               {item.type}
                             </span>
                           </div>
-                          <p className="text-xs text-zinc-400 truncate">{item.company} • {item.description}</p>
+                          <p className="text-xs text-slate-400 truncate">{item.company} • {item.description}</p>
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-2 text-xs text-zinc-400 shrink-0 font-mono">
+                      <div className="flex items-center gap-2 text-xs text-slate-400 shrink-0 font-mono">
                         {item.stars ? (
-                          <span className="flex items-center gap-1 text-zinc-200">
+                          <span className="flex items-center gap-1 text-amber-300">
                             ★ {formatNumber(item.stars)}
                           </span>
                         ) : item.downloads ? (
-                          <span className="flex items-center gap-1 text-zinc-300">
+                          <span className="flex items-center gap-1 text-teal-300">
                             ↓ {formatNumber(item.downloads)}
                           </span>
                         ) : null}
-                        <ArrowRight className="w-3.5 h-3.5 text-zinc-500" />
+                        <ArrowRight className="w-3.5 h-3.5 text-slate-500" />
                       </div>
                     </div>
                   );
@@ -273,7 +273,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
           {/* Quick Search Chips Below Search Bar */}
           <div className="mt-4 pt-1">
-            <div className="flex items-center justify-between text-xs font-semibold text-zinc-400 mb-2 px-1">
+            <div className="flex items-center justify-between text-xs font-semibold text-slate-400 mb-2 px-1">
               <span>Quick Categories:</span>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -282,7 +282,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   key={chip.label}
                   id={`quick-chip-${chip.label.toLowerCase().replace(/[^a-z0-9]/g, '-')}`}
                   onClick={() => handleTagClick(chip.query)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-900/90 border border-zinc-800 hover:border-white hover:bg-zinc-800 text-zinc-200 hover:text-white transition-all cursor-pointer text-xs font-medium shadow-sm hover:scale-[1.02] active:scale-95"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-emerald-500/50 hover:bg-slate-800 text-slate-200 hover:text-emerald-300 transition-all cursor-pointer text-xs font-medium shadow-sm hover:scale-[1.02] active:scale-95"
                 >
                   <span className="text-xs">{chip.icon}</span>
                   <span>{chip.label}</span>
@@ -295,8 +295,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         {/* Trending Searches Chips */}
         <div className="pt-2 max-w-3xl mx-auto">
           <div className="flex flex-wrap items-center justify-center gap-2 py-2">
-            <span className="flex items-center gap-1 font-bold text-xs text-zinc-400 uppercase tracking-wider mr-1">
-              <TrendingUp className="w-3.5 h-3.5 text-white" />
+            <span className="flex items-center gap-1 font-bold text-xs text-amber-400 uppercase tracking-wider mr-1">
+              <TrendingUp className="w-3.5 h-3.5 text-amber-400" />
               Trending Searches:
             </span>
             {TRENDING_SEARCHES.map((tag) => (

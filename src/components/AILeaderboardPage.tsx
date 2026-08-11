@@ -267,59 +267,59 @@ export const AILeaderboardPage: React.FC<AILeaderboardPageProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-black text-zinc-100 font-sans pb-24">
+    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans pb-24">
       {/* Top Banner Announcement */}
-      <div className="bg-zinc-950 border-b border-zinc-800 text-xs py-2 px-4 text-center flex items-center justify-center gap-3">
-        <span className="bg-zinc-800/80 text-zinc-200 text-[10px] font-bold px-2 py-0.5 rounded border border-zinc-700 uppercase tracking-wider flex items-center gap-1.5">
-          <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+      <div className="bg-slate-900 border-b border-slate-800 text-xs py-2 px-4 text-center flex items-center justify-center gap-3">
+        <span className="bg-emerald-500/10 text-emerald-400 text-[10px] font-bold px-2 py-0.5 rounded border border-emerald-500/20 uppercase tracking-wider flex items-center gap-1.5">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
           LLM STATS LIVE
         </span>
-        <span className="text-zinc-300 hidden sm:inline">
+        <span className="text-slate-300 hidden sm:inline">
           Continuous real-time benchmarks, latency, pricing & throughput metrics for 300+ AI models.
         </span>
-        <span className="text-zinc-200 font-mono text-[11px] font-semibold bg-zinc-900 px-2 py-0.5 rounded border border-zinc-800">
+        <span className="text-slate-300 font-mono text-[11px] font-semibold bg-slate-950 px-2 py-0.5 rounded border border-slate-800">
           Source Verified
         </span>
       </div>
 
       <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 pt-6">
         {/* Navigation Sub-Tabs Bar */}
-        <div className="flex items-center gap-1 overflow-x-auto pb-3 border-b border-zinc-800 scrollbar-none text-xs sm:text-sm font-medium text-zinc-400">
+        <div className="flex items-center gap-1 overflow-x-auto pb-3 border-b border-slate-800 scrollbar-none text-xs sm:text-sm font-medium text-slate-400">
           <button
             onClick={() => { setActiveSubTab('all'); setSelectedCategoryKey('all'); }}
-            className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors cursor-pointer ${
+            className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-all cursor-pointer ${
               activeSubTab === 'all' && selectedCategoryKey === 'all'
-                ? 'bg-white text-black font-semibold'
-                : 'hover:text-white hover:bg-zinc-900'
+                ? 'bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-bold shadow-md shadow-emerald-500/20'
+                : 'hover:text-white hover:bg-slate-900'
             }`}
           >
             AI Leaderboards
           </button>
           <button
             onClick={() => { setActiveSubTab('llm'); setActiveModality('llm'); }}
-            className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors cursor-pointer ${
+            className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-all cursor-pointer ${
               activeSubTab === 'llm'
-                ? 'bg-white text-black font-semibold'
-                : 'hover:text-white hover:bg-zinc-900'
+                ? 'bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-bold shadow-md shadow-emerald-500/20'
+                : 'hover:text-white hover:bg-slate-900'
             }`}
           >
             LLM Leaderboard
           </button>
           <button
             onClick={() => { setActiveSubTab('open'); setOpenSourceFilter('open'); setActiveModality('llm'); }}
-            className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors cursor-pointer ${
+            className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-all cursor-pointer ${
               activeSubTab === 'open' || openSourceFilter === 'open'
-                ? 'bg-white text-black font-semibold'
-                : 'hover:text-white hover:bg-zinc-900'
+                ? 'bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-bold shadow-md shadow-emerald-500/20'
+                : 'hover:text-white hover:bg-slate-900'
             }`}
           >
             Open LLM Leaderboard
           </button>
-          <span className="text-zinc-700 px-1">|</span>
+          <span className="text-slate-800 px-1">|</span>
           <button
             onClick={() => { setSelectedCategoryKey('coding'); setActiveModality('llm'); }}
-            className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors cursor-pointer flex items-center gap-1.5 ${
-              selectedCategoryKey === 'coding' ? 'bg-white text-black font-semibold' : 'hover:text-white hover:bg-zinc-900'
+            className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
+              selectedCategoryKey === 'coding' ? 'bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-bold' : 'hover:text-white hover:bg-slate-900'
             }`}
           >
             <Code2 className="w-3.5 h-3.5" />
@@ -327,8 +327,8 @@ export const AILeaderboardPage: React.FC<AILeaderboardPageProps> = ({
           </button>
           <button
             onClick={() => { setSelectedCategoryKey('writing'); setActiveModality('llm'); }}
-            className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors cursor-pointer flex items-center gap-1.5 ${
-              selectedCategoryKey === 'writing' ? 'bg-white text-black font-semibold' : 'hover:text-white hover:bg-zinc-900'
+            className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
+              selectedCategoryKey === 'writing' ? 'bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-bold' : 'hover:text-white hover:bg-slate-900'
             }`}
           >
             <PenTool className="w-3.5 h-3.5" />
@@ -336,8 +336,8 @@ export const AILeaderboardPage: React.FC<AILeaderboardPageProps> = ({
           </button>
           <button
             onClick={() => { setSelectedCategoryKey('research'); setActiveModality('llm'); }}
-            className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors cursor-pointer flex items-center gap-1.5 ${
-              selectedCategoryKey === 'research' ? 'bg-white text-black font-semibold' : 'hover:text-white hover:bg-zinc-900'
+            className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
+              selectedCategoryKey === 'research' ? 'bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-bold' : 'hover:text-white hover:bg-slate-900'
             }`}
           >
             <Search className="w-3.5 h-3.5" />
@@ -345,8 +345,8 @@ export const AILeaderboardPage: React.FC<AILeaderboardPageProps> = ({
           </button>
           <button
             onClick={() => { setSelectedCategoryKey('math'); setActiveModality('llm'); }}
-            className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors cursor-pointer flex items-center gap-1.5 ${
-              selectedCategoryKey === 'math' ? 'bg-white text-black font-semibold' : 'hover:text-white hover:bg-zinc-900'
+            className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
+              selectedCategoryKey === 'math' ? 'bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-bold' : 'hover:text-white hover:bg-slate-900'
             }`}
           >
             <BarChart3 className="w-3.5 h-3.5" />
@@ -370,11 +370,11 @@ export const AILeaderboardPage: React.FC<AILeaderboardPageProps> = ({
                     ? 'Best AI for Image Generation in 2026'
                     : 'AI Leaderboard'}
                 </span>
-                <span className="text-xs font-normal text-zinc-400 px-2.5 py-1 rounded-full bg-zinc-900 border border-zinc-800">
+                <span className="text-xs font-semibold text-emerald-400 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20">
                   Compare 300+ Top AI Models
                 </span>
               </h1>
-              <p className="text-zinc-400 text-xs sm:text-sm max-w-3xl leading-relaxed">
+              <p className="text-slate-400 text-xs sm:text-sm max-w-3xl leading-relaxed">
                 {selectedCategoryKey === 'coding'
                   ? 'Compare the best AI for coding, ranked by live arena results and benchmark performance across code generation, debugging, and software engineering.'
                   : selectedCategoryKey === 'writing'
@@ -390,18 +390,18 @@ export const AILeaderboardPage: React.FC<AILeaderboardPageProps> = ({
             {/* Quick Highlight Metrics */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
               {quickHighlights.map(hl => (
-                <div key={hl.id} className="p-3.5 rounded-xl bg-zinc-900/80 border border-zinc-800 hover:border-zinc-700 transition-all space-y-1">
-                  <div className="text-[11px] font-medium text-zinc-400 flex items-center gap-1.5">
-                    {hl.iconName === 'Zap' && <Zap className="w-3.5 h-3.5 text-zinc-300" />}
-                    {hl.iconName === 'Coins' && <Coins className="w-3.5 h-3.5 text-zinc-300" />}
-                    {hl.iconName === 'Gauge' && <Gauge className="w-3.5 h-3.5 text-zinc-300" />}
-                    {hl.iconName === 'Layers' && <Layers className="w-3.5 h-3.5 text-zinc-300" />}
-                    {hl.iconName === 'Unlock' && <Unlock className="w-3.5 h-3.5 text-zinc-300" />}
+                <div key={hl.id} className="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-emerald-500/40 transition-all space-y-1 group">
+                  <div className="text-[11px] font-semibold text-slate-400 flex items-center gap-1.5 uppercase tracking-wider">
+                    {hl.iconName === 'Zap' && <Zap className="w-3.5 h-3.5 text-amber-400" />}
+                    {hl.iconName === 'Coins' && <Coins className="w-3.5 h-3.5 text-emerald-400" />}
+                    {hl.iconName === 'Gauge' && <Gauge className="w-3.5 h-3.5 text-teal-400" />}
+                    {hl.iconName === 'Layers' && <Layers className="w-3.5 h-3.5 text-cyan-400" />}
+                    {hl.iconName === 'Unlock' && <Unlock className="w-3.5 h-3.5 text-indigo-400" />}
                     <span>{hl.badgeText}</span>
                   </div>
-                  <div className="text-sm font-bold text-white truncate">{hl.modelName}</div>
-                  <div className="text-xs text-zinc-400">
-                    <span className="text-white font-extrabold mr-1">{hl.statValue}</span>
+                  <div className="text-sm font-bold text-white group-hover:text-emerald-300 transition-colors truncate">{hl.modelName}</div>
+                  <div className="text-xs text-slate-400">
+                    <span className="text-emerald-400 font-extrabold mr-1">{hl.statValue}</span>
                     <span>{hl.metricLabel}</span>
                   </div>
                 </div>

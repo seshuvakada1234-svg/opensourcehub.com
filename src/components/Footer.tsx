@@ -20,21 +20,21 @@ export const Footer: React.FC<FooterProps> = ({
   };
 
   return (
-    <footer className="border-t border-zinc-800 bg-black text-zinc-400 text-sm pt-14 pb-24 md:pb-14 px-4 sm:px-6 lg:px-8 relative z-20">
+    <footer className="border-t border-slate-800 bg-slate-950 text-slate-400 text-sm pt-14 pb-24 md:pb-14 px-4 sm:px-6 lg:px-8 relative z-20">
       <div className="max-w-[1600px] mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-10">
         
         {/* Brand Column */}
         <div className="space-y-3.5 lg:col-span-2">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-white text-black flex items-center justify-center shadow-md">
-              <Code2 className="w-5 h-5 text-black" />
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 text-slate-950 flex items-center justify-center shadow-md shadow-emerald-500/20">
+              <Code2 className="w-5 h-5 text-slate-950 stroke-[2.5]" />
             </div>
             <span className="font-extrabold text-white text-lg tracking-tight">OpenSourceHub</span>
           </div>
-          <p className="text-xs text-zinc-300 leading-relaxed max-w-md">
+          <p className="text-xs text-slate-300 leading-relaxed max-w-md">
             OpenSourceHub indexes publicly available open-source AI models, GitHub repositories, Hugging Face model cards, datasets, MCP servers, developer tools, and agent frameworks.
           </p>
-          <p className="text-xs text-zinc-400 font-medium leading-relaxed max-w-md">
+          <p className="text-xs text-slate-400 font-medium leading-relaxed max-w-md">
             Empowering developers, researchers, and engineers to discover sovereign open-source AI.
           </p>
         </div>
@@ -46,36 +46,36 @@ export const Footer: React.FC<FooterProps> = ({
             <li>
               <button 
                 onClick={() => onSelectTab('about')} 
-                className="hover:text-white transition-colors cursor-pointer text-left flex items-center gap-1.5"
+                className="hover:text-emerald-400 transition-colors cursor-pointer text-left flex items-center gap-1.5"
               >
-                <Sparkles className="w-3.5 h-3.5 text-white" />
+                <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
                 About OpenSourceHub
               </button>
             </li>
             <li>
               <button 
                 onClick={handleCategoriesClick} 
-                className="hover:text-white transition-colors cursor-pointer text-left flex items-center gap-1.5"
+                className="hover:text-emerald-400 transition-colors cursor-pointer text-left flex items-center gap-1.5"
               >
-                <Layers className="w-3.5 h-3.5 text-white" />
+                <Layers className="w-3.5 h-3.5 text-teal-400" />
                 Explore Categories
               </button>
             </li>
             <li>
               <button 
                 onClick={() => onSelectTab('blog')} 
-                className="hover:text-white transition-colors cursor-pointer text-left flex items-center gap-1.5"
+                className="hover:text-emerald-400 transition-colors cursor-pointer text-left flex items-center gap-1.5"
               >
-                <BookOpen className="w-3.5 h-3.5 text-white" />
+                <BookOpen className="w-3.5 h-3.5 text-cyan-400" />
                 Blog & Insights
               </button>
             </li>
             <li>
               <button 
                 onClick={() => onSelectTab('docs')} 
-                className="hover:text-white transition-colors cursor-pointer text-left flex items-center gap-1.5"
+                className="hover:text-emerald-400 transition-colors cursor-pointer text-left flex items-center gap-1.5"
               >
-                <HelpCircle className="w-3.5 h-3.5 text-white" />
+                <HelpCircle className="w-3.5 h-3.5 text-indigo-400" />
                 Documentation
               </button>
             </li>
@@ -89,9 +89,9 @@ export const Footer: React.FC<FooterProps> = ({
             <li>
               <button 
                 onClick={() => onSelectTab('privacy')} 
-                className="hover:text-white transition-colors cursor-pointer text-left flex items-center gap-1.5"
+                className="hover:text-emerald-400 transition-colors cursor-pointer text-left flex items-center gap-1.5"
               >
-                <Shield className="w-3.5 h-3.5 text-white" />
+                <Shield className="w-3.5 h-3.5 text-amber-400" />
                 Privacy Policy
               </button>
             </li>

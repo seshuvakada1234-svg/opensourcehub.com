@@ -229,23 +229,23 @@ export const ProjectDetailPage: React.FC<ProjectDetailProps> = ({
   const readmeContent = githubData?.readme || project.readmeMarkdown || `# ${project.name}\n\n${project.fullDescription || project.description}\n\n## Quickstart\n\`\`\`bash\n${project.installation}\n\`\`\``;
 
   return (
-    <div className="min-h-screen bg-black text-zinc-100 pb-20">
+    <div className="min-h-screen bg-slate-950 text-slate-100 pb-20">
       {/* Sticky Top Bar for Mobile & Desktop */}
-      <div className="sticky top-16 z-30 bg-black/90 border-b border-zinc-800 backdrop-blur-md px-4 sm:px-6 py-3">
+      <div className="sticky top-16 z-30 bg-slate-950/90 border-b border-slate-800 backdrop-blur-md px-4 sm:px-6 py-3">
         <div className="max-w-[1600px] mx-auto flex items-center justify-between gap-3">
           {/* Back Button & Title */}
           <div className="flex items-center gap-3 min-w-0">
             <button
               id="btn-back-project-top"
               onClick={onBack}
-              className="flex items-center justify-center p-2 rounded-xl bg-zinc-900 border border-zinc-800 hover:border-zinc-700 text-zinc-300 hover:text-white transition-colors shrink-0 min-h-[48px] min-w-[48px] cursor-pointer"
+              className="flex items-center justify-center p-2 rounded-xl bg-slate-900 border border-slate-800 hover:border-slate-700 text-slate-300 hover:text-white transition-colors shrink-0 min-h-[48px] min-w-[48px] cursor-pointer"
               aria-label="Back to Explorer"
             >
-              <ArrowLeft className="w-5 h-5" />
+              <ArrowLeft className="w-5 h-5 text-emerald-400" />
             </button>
 
             <div className="flex items-center gap-2.5 truncate">
-              <img src={project.logo} alt={project.name} className="w-6 h-6 rounded-lg bg-zinc-900 object-contain shrink-0" />
+              <img src={project.logo} alt={project.name} className="w-6 h-6 rounded-lg bg-slate-900 object-contain shrink-0" />
               <span className="font-bold text-sm sm:text-base text-white truncate">{project.name}</span>
             </div>
           </div>
@@ -257,21 +257,21 @@ export const ProjectDetailPage: React.FC<ProjectDetailProps> = ({
               onClick={() => onBookmark(project.id)}
               className={`flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-semibold transition-all cursor-pointer min-h-[48px] ${
                 isBookmarked
-                  ? 'bg-zinc-800 text-white border-zinc-600'
-                  : 'bg-zinc-900 border-zinc-800 text-zinc-300 hover:text-white'
+                  ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500'
+                  : 'bg-slate-900 border-slate-800 text-slate-300 hover:text-white'
               }`}
             >
-              <Bookmark className={`w-4 h-4 ${isBookmarked ? 'fill-white text-white' : ''}`} />
+              <Bookmark className={`w-4 h-4 ${isBookmarked ? 'fill-emerald-400 text-emerald-400' : ''}`} />
               <span className="hidden sm:inline">{isBookmarked ? 'Saved' : 'Save'}</span>
             </button>
 
             <button
               id="btn-top-share-project"
               onClick={handleShare}
-              className="flex items-center justify-center p-2.5 rounded-xl bg-zinc-900 border border-zinc-800 hover:border-zinc-700 text-zinc-300 hover:text-white transition-colors cursor-pointer min-h-[48px] min-w-[48px]"
+              className="flex items-center justify-center p-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-slate-700 text-slate-300 hover:text-white transition-colors cursor-pointer min-h-[48px] min-w-[48px]"
               title="Copy share link"
             >
-              {copiedUrl ? <Check className="w-4 h-4 text-white" /> : <Share2 className="w-4 h-4" />}
+              {copiedUrl ? <Check className="w-4 h-4 text-emerald-400" /> : <Share2 className="w-4 h-4" />}
             </button>
 
             {isValidGithubUrl(project.repoUrl) && (
@@ -279,9 +279,9 @@ export const ProjectDetailPage: React.FC<ProjectDetailProps> = ({
                 href={project.repoUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white text-black font-bold text-xs hover:bg-zinc-200 transition-colors shadow-md min-h-[48px]"
+                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-bold text-xs hover:opacity-90 transition-opacity shadow-md min-h-[48px]"
               >
-                <ExternalLink className="w-4 h-4 text-black" />
+                <ExternalLink className="w-4 h-4 text-slate-950" />
                 <span className="hidden sm:inline">GitHub</span>
               </a>
             )}
@@ -291,13 +291,13 @@ export const ProjectDetailPage: React.FC<ProjectDetailProps> = ({
 
       <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-8">
         {/* Main Hero Card */}
-        <div className="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-5 sm:p-8 shadow-2xl relative overflow-hidden space-y-6">
-          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-zinc-500 via-white to-zinc-500" />
+        <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-8 shadow-2xl relative overflow-hidden space-y-6">
+          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500" />
 
           {/* Header row */}
           <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
             <div className="flex items-start gap-4">
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-black border border-zinc-800 p-3 flex items-center justify-center shrink-0 shadow-inner">
+              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-slate-950 border border-slate-800 p-3 flex items-center justify-center shrink-0 shadow-inner">
                 <img
                   src={project.logo}
                   alt={project.name}
@@ -317,8 +317,8 @@ export const ProjectDetailPage: React.FC<ProjectDetailProps> = ({
                   <span
                     className={`px-3 py-1 text-xs font-bold rounded-full uppercase tracking-wider border ${
                       project.isOpenSource
-                        ? 'bg-zinc-800 text-white border-zinc-700'
-                        : 'bg-zinc-900 text-zinc-400 border-zinc-800'
+                        ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
+                        : 'bg-amber-500/10 text-amber-400 border-amber-500/20'
                     }`}
                   >
                     {project.isOpenSource ? 'Open Source' : 'Closed Source'}

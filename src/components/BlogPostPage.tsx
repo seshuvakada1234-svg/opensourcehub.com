@@ -120,7 +120,7 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-black text-zinc-100 pb-20">
+    <div className="min-h-screen bg-slate-950 text-slate-100 pb-20">
       <SEOHead
         title={`${post.title} | OpenSourceHub`}
         description={post.excerpt}
@@ -130,20 +130,20 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({
       />
 
       {/* Top Breadcrumb Navigation & Action Bar */}
-      <div className="border-b border-zinc-800 bg-zinc-900/50 py-3.5 sticky top-16 z-30 backdrop-blur-md">
+      <div className="border-b border-slate-800 bg-slate-900/80 py-3.5 sticky top-16 z-30 backdrop-blur-md">
         <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between text-xs">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-zinc-400 overflow-x-auto">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-slate-400 overflow-x-auto">
             <button
               onClick={onBackToBlog}
-              className="flex items-center gap-1 hover:text-white transition-colors cursor-pointer shrink-0 font-medium"
+              className="flex items-center gap-1 hover:text-white transition-colors cursor-pointer shrink-0 font-medium text-emerald-400"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Back to Blog</span>
             </button>
-            <ChevronRight className="w-3 h-3 text-zinc-600 shrink-0" />
-            <span className="text-zinc-400 shrink-0">{post.category}</span>
-            <ChevronRight className="w-3 h-3 text-zinc-600 shrink-0" />
-            <span className="text-zinc-200 font-semibold truncate max-w-[250px] sm:max-w-[400px]">
+            <ChevronRight className="w-3 h-3 text-slate-600 shrink-0" />
+            <span className="text-slate-400 shrink-0">{post.category}</span>
+            <ChevronRight className="w-3 h-3 text-slate-600 shrink-0" />
+            <span className="text-slate-200 font-semibold truncate max-w-[250px] sm:max-w-[400px]">
               {post.title}
             </span>
           </nav>
@@ -151,9 +151,9 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({
           <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={handleCopyShareLink}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 rounded-lg transition-colors cursor-pointer text-xs font-semibold"
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg transition-colors cursor-pointer text-xs font-semibold"
             >
-              {copiedLink ? <Check className="w-3.5 h-3.5 text-white" /> : <Copy className="w-3.5 h-3.5 text-zinc-400" />}
+              {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-slate-400" />}
               <span>{copiedLink ? 'Copied' : 'Share'}</span>
             </button>
           </div>
