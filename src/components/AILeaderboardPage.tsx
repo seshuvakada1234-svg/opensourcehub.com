@@ -28,7 +28,8 @@ import {
   Filter,
   CheckCircle2,
   ArrowRight,
-  Database
+  Database,
+  FileText
 } from 'lucide-react';
 import { LeaderboardModel, ModalityType } from '../types/leaderboard';
 import { leaderboardService } from '../services/leaderboardService';
@@ -701,8 +702,23 @@ export const AILeaderboardPage: React.FC<AILeaderboardPageProps> = ({
                                 onClick={e => e.stopPropagation()}
                                 className="rounded border-zinc-700 bg-zinc-900 text-white focus:ring-0 cursor-pointer"
                               />
-                              <div className="w-6 h-6 rounded-md bg-zinc-800 flex items-center justify-center shrink-0 border border-zinc-700 text-xs font-bold text-zinc-200">
-                                {m.provider.charAt(0)}
+                              <div className="w-6 h-6 rounded-md bg-slate-900 border border-slate-700/60 p-0.5 flex items-center justify-center shrink-0 overflow-hidden shadow-sm">
+                                {m.organization?.logo ? (
+                                  <img
+                                    src={m.organization.logo}
+                                    alt={m.organization.name}
+                                    className="w-full h-full object-contain"
+                                    onError={(e) => {
+                                      (e.target as HTMLElement).style.display = 'none';
+                                      if ((e.target as HTMLElement).nextElementSibling) {
+                                        ((e.target as HTMLElement).nextElementSibling as HTMLElement).style.display = 'block';
+                                      }
+                                    }}
+                                  />
+                                ) : null}
+                                <span className={m.organization?.logo ? "hidden text-[10px] font-extrabold text-slate-300" : "text-[10px] font-extrabold text-slate-300"}>
+                                  {(m.organization?.name || m.provider || 'A').charAt(0).toUpperCase()}
+                                </span>
                               </div>
                               <div className="truncate">
                                 <div className="flex items-center gap-1.5">
@@ -725,23 +741,32 @@ export const AILeaderboardPage: React.FC<AILeaderboardPageProps> = ({
                             </div>
                           </td>
                           <td className="py-3 px-2 text-center text-zinc-400">
-                            <div className="flex items-center justify-center gap-1">
-                              {m.inModalities.includes('text') && <span title="Text in">📄</span>}
-                              {m.inModalities.includes('image') && <span title="Vision in">🖼️</span>}
-                              {m.inModalities.includes('video') && <span title="Video in">🎥</span>}
+                            <div className="flex items-center justify-center gap-1.5">
+                              {m.inModalities?.includes('text') && <FileText className="w-3.5 h-3.5 text-slate-300" title="Text in" />}
+                              {m.inModalities?.includes('image') && <ImageIcon className="w-3.5 h-3.5 text-cyan-400" title="Vision in" />}
+                              {m.inModalities?.includes('video') && <Video className="w-3.5 h-3.5 text-purple-400" title="Video in" />}
+                              {m.inModalities?.includes('audio') && <Volume2 className="w-3.5 h-3.5 text-emerald-400" title="Audio in" />}
                             </div>
                           </td>
                           <td className="py-3 px-2 text-center text-zinc-400">
-                            <div className="flex items-center justify-center gap-1">
-                              {m.outModalities.includes('text') && <span title="Text out">📄</span>}
-                              {m.outModalities.includes('image') && <span title="Image out">🖼️</span>}
+                            <div className="flex items-center justify-center gap-1.5">
+                              {m.outModalities?.includes('text') && <FileText className="w-3.5 h-3.5 text-slate-300" title="Text out" />}
+                              {m.outModalities?.includes('image') && <ImageIcon className="w-3.5 h-3.5 text-cyan-400" title="Image out" />}
+                              {m.outModalities?.includes('video') && <Video className="w-3.5 h-3.5 text-purple-400" title="Video out" />}
+                              {m.outModalities?.includes('audio') && <Volume2 className="w-3.5 h-3.5 text-emerald-400" title="Audio out" />}
                             </div>
                           </td>
-                          <td className="py-3 px-2 text-center text-zinc-400">
+                          <td className="py-3 px-2 text-center">
                             {m.isOpenSource ? (
-                              <Unlock className="w-3.5 h-3.5 text-zinc-200 mx-auto" title="Open Weights" />
+                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30" title="Open Weights">
+                                <Unlock className="w-3 h-3 text-emerald-400" />
+                                <span>Open</span>
+                              </span>
                             ) : (
-                              <Lock className="w-3.5 h-3.5 text-zinc-600 mx-auto" title="Proprietary" />
+                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-400 border border-slate-700/80" title="Proprietary">
+                                <Lock className="w-3 h-3 text-slate-400" />
+                                <span>Closed</span>
+                              </span>
                             )}
                           </td>
                           <td className="py-3 px-3 text-right font-mono text-zinc-400 text-xs">
@@ -822,6 +847,24 @@ export const AILeaderboardPage: React.FC<AILeaderboardPageProps> = ({
                         <tr key={m.id} className="hover:bg-zinc-900/80 transition-colors">
                           <td className="py-3 px-4 font-semibold text-white">
                             <div className="flex items-center gap-2">
+                              <div className="w-5 h-5 rounded bg-slate-900 border border-slate-700/60 p-0.5 flex items-center justify-center shrink-0 overflow-hidden shadow-sm">
+                                {m.organization?.logo ? (
+                                  <img
+                                    src={m.organization.logo}
+                                    alt={m.organization.name}
+                                    className="w-full h-full object-contain"
+                                    onError={(e) => {
+                                      (e.target as HTMLElement).style.display = 'none';
+                                      if ((e.target as HTMLElement).nextElementSibling) {
+                                        ((e.target as HTMLElement).nextElementSibling as HTMLElement).style.display = 'block';
+                                      }
+                                    }}
+                                  />
+                                ) : null}
+                                <span className={m.organization?.logo ? "hidden text-[9px] font-extrabold text-slate-300" : "text-[9px] font-extrabold text-slate-300"}>
+                                  {(m.organization?.name || m.provider || 'A').charAt(0).toUpperCase()}
+                                </span>
+                              </div>
                               <span>{m.name}</span>
                               {m.badge && (
                                 <span className="bg-white text-black text-[9px] font-bold px-1.5 py-0.2 rounded">
@@ -830,8 +873,12 @@ export const AILeaderboardPage: React.FC<AILeaderboardPageProps> = ({
                               )}
                             </div>
                           </td>
-                          <td className="py-3 px-2 text-center">📄</td>
-                          <td className="py-3 px-2 text-center">🖼️</td>
+                          <td className="py-3 px-2 text-center">
+                            <FileText className="w-3.5 h-3.5 text-slate-300 mx-auto" title="Text in" />
+                          </td>
+                          <td className="py-3 px-2 text-center">
+                            <ImageIcon className="w-3.5 h-3.5 text-cyan-400 mx-auto" title="Image out" />
+                          </td>
                           <td className="py-3 px-3 text-center font-mono text-zinc-400">
                             {m.imageSpecs?.resolution || '2K'}
                           </td>

@@ -636,6 +636,30 @@ function normalizeScore(rawVal: any, fallback: number): number {
   return Number(rawVal.toFixed(1));
 }
 
+function getOrgLogo(name: string = '', id: string = ''): string {
+  const s = `${name} ${id}`.toLowerCase();
+  if (s.includes('deepseek')) return 'https://api.iconify.design/simple-icons:deepseek.svg';
+  if (s.includes('openai') || s.includes('gpt') || s.includes('o3') || s.includes('sora') || s.includes('whisper')) return 'https://api.iconify.design/logos:openai-icon.svg';
+  if (s.includes('anthropic') || s.includes('claude')) return 'https://api.iconify.design/simple-icons:anthropic.svg';
+  if (s.includes('meta') || s.includes('llama') || s.includes('facebook')) return 'https://api.iconify.design/logos:meta.svg';
+  if (s.includes('google') || s.includes('gemma') || s.includes('gemini')) return 'https://api.iconify.design/logos:google-icon.svg';
+  if (s.includes('alibaba') || s.includes('qwen')) return 'https://api.iconify.design/logos:alibaba.svg';
+  if (s.includes('mistral') || s.includes('mixtral')) return 'https://api.iconify.design/simple-icons:mistral.svg';
+  if (s.includes('microsoft') || s.includes('phi')) return 'https://api.iconify.design/logos:microsoft-icon.svg';
+  if (s.includes('nvidia') || s.includes('nemotron')) return 'https://api.iconify.design/logos:nvidia.svg';
+  if (s.includes('hugging') || s.includes('hf')) return 'https://api.iconify.design/logos:hugging_face.svg';
+  if (s.includes('xai') || s.includes('grok')) return 'https://api.iconify.design/simple-icons:x.svg';
+  if (s.includes('bytedance') || s.includes('doubao')) return 'https://api.iconify.design/simple-icons:bytedance.svg';
+  if (s.includes('cohere')) return 'https://api.iconify.design/simple-icons:cohere.svg';
+  if (s.includes('stability') || s.includes('sdxl')) return 'https://api.iconify.design/simple-icons:stabilityai.svg';
+  if (s.includes('runway')) return 'https://api.iconify.design/simple-icons:runway.svg';
+  if (s.includes('elevenlabs')) return 'https://api.iconify.design/simple-icons:elevenlabs.svg';
+  if (s.includes('midjourney')) return 'https://api.iconify.design/simple-icons:midjourney.svg';
+  if (s.includes('bfl') || s.includes('black forest')) return 'https://api.iconify.design/lucide:sparkles.svg';
+  if (s.includes('apple') || s.includes('mlx')) return 'https://api.iconify.design/logos:apple.svg';
+  return 'https://api.iconify.design/lucide:cpu.svg';
+}
+
 function normalizeZeroEvalModel(item: any, categoryRankings: Record<string, Record<string, number>>) {
   const topScores = item.top_scores || {};
   const id = item.id;
@@ -691,12 +715,19 @@ function normalizeZeroEvalModel(item: any, categoryRankings: Record<string, Reco
 
   const modalitiesList: string[] = item.modalities || (item.model_type ? [item.model_type] : ['text']);
 
+  const orgObj = item.organization || { id: 'unknown', name: item.name || 'AI Model' };
+  const orgLogo = orgObj.logo || getOrgLogo(orgObj.name || item.name || provider, orgObj.id || id);
+
   return {
     rank: 0,
     id: item.id,
     name: item.name || item.id,
     description: item.description || '',
-    organization: item.organization || { id: 'unknown', name: 'Unknown' },
+    organization: {
+      id: orgObj.id || 'unknown',
+      name: orgObj.name || 'Unknown',
+      logo: orgLogo
+    },
     provider,
     badge: item.release_date && new Date(item.release_date) > new Date('2026-06-01') ? 'NEW' : null,
     isOpenSource: item.open_weight === true,
