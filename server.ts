@@ -539,15 +539,29 @@ let zeroEvalCache: {
 } | null = null;
 const ZEROEVAL_CACHE_TTL = 10 * 60 * 1000; // 10 minutes
 
-async function fetchAllZeroEvalData(): Promise<{
+async function fetchAllZeroEvalData(forceRefresh = false): Promise<{
   rawModels: any[];
   categoryRankings: Record<string, Record<string, number>>;
+  isLiveData: boolean;
 }> {
   const now = Date.now();
-  if (zeroEvalCache && now - zeroEvalCache.timestamp < ZEROEVAL_CACHE_TTL) {
+  const apiKey = process.env.LLM_STATS_API_KEY || '';
+
+  // Return cache if available, valid, and forceRefresh is not requested
+  if (!forceRefresh && zeroEvalCache && (now - zeroEvalCache.timestamp < ZEROEVAL_CACHE_TTL)) {
     return {
       rawModels: zeroEvalCache.rawModels,
-      categoryRankings: zeroEvalCache.categoryRankings
+      categoryRankings: zeroEvalCache.categoryRankings,
+      isLiveData: zeroEvalCache.rawModels.length > 0
+    };
+  }
+
+  if (!apiKey) {
+    console.warn('[ZeroEval Warning] process.env.LLM_STATS_API_KEY is missing. ZeroEval live API requests skipped. Serving fallback dataset.');
+    return {
+      rawModels: zeroEvalCache ? zeroEvalCache.rawModels : [],
+      categoryRankings: zeroEvalCache ? zeroEvalCache.categoryRankings : {},
+      isLiveData: false
     };
   }
 
@@ -562,7 +576,7 @@ async function fetchAllZeroEvalData(): Promise<{
           const url = `${ZEROEVAL_BASE_URL}/rankings?category=${cat}`;
           const res = await fetch(url, {
             headers: getZeroEvalHeaders(),
-            signal: AbortSignal.timeout(12000)
+            signal: AbortSignal.timeout(10000)
           });
           if (res.ok) {
             const data = await res.json();
@@ -574,14 +588,16 @@ async function fetchAllZeroEvalData(): Promise<{
                 }
               });
             }
+          } else {
+            console.warn(`[ZeroEval API Warning] Category rankings "${cat}" returned HTTP ${res.status}: ${res.statusText}`);
           }
         } catch (e: any) {
-          // Ignore individual category fetch timeouts/errors silently
+          console.warn(`[ZeroEval API Warning] Category rankings "${cat}" fetch error: ${e.message}`);
         }
       })
     );
   } catch (err: any) {
-    // Ignore global category error
+    console.warn('[ZeroEval API Category Error]', err.message);
   }
 
   let cursor: string | null = null;
@@ -606,26 +622,39 @@ async function fetchAllZeroEvalData(): Promise<{
           break;
         }
       } else {
+        const errText = await res.text().catch(() => '');
+        console.warn(`[ZeroEval API Warning] /models endpoint returned HTTP ${res.status} (${res.statusText}): ${errText.slice(0, 200)}`);
         break;
       }
     } while (cursor && page < maxPages);
   } catch (err: any) {
-    // If fetch failed or timed out, fallback to existing cache if available
+    console.warn('[ZeroEval API Fetch Failure]', err.message);
   }
 
   if (rawModels.length > 0) {
+    console.log(`[ZeroEval API Success] Loaded ${rawModels.length} models from live ZeroEval API.`);
     zeroEvalCache = { rawModels, categoryRankings, timestamp: now };
-  } else if (zeroEvalCache) {
-    // Keep stale cache if available rather than returning empty
     return {
-      rawModels: zeroEvalCache.rawModels,
-      categoryRankings: zeroEvalCache.categoryRankings
+      rawModels,
+      categoryRankings,
+      isLiveData: true
     };
   }
 
+  if (zeroEvalCache && zeroEvalCache.rawModels.length > 0) {
+    console.warn('[ZeroEval API Warning] Live fetch returned 0 models. Serving previously cached live data.');
+    return {
+      rawModels: zeroEvalCache.rawModels,
+      categoryRankings: zeroEvalCache.categoryRankings,
+      isLiveData: true
+    };
+  }
+
+  console.warn('[ZeroEval API Warning] Live fetch returned 0 models and no valid cache exists. Returning static fallback dataset.');
   return {
-    rawModels: zeroEvalCache ? zeroEvalCache.rawModels : rawModels,
-    categoryRankings: zeroEvalCache ? zeroEvalCache.categoryRankings : categoryRankings
+    rawModels: [],
+    categoryRankings: {},
+    isLiveData: false
   };
 }
 
@@ -763,14 +792,88 @@ function normalizeZeroEvalModel(item: any, categoryRankings: Record<string, Reco
   };
 }
 
+app.get('/api/debug/zeroeval-status', async (req: Request, res: Response) => {
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  const apiKey = process.env.LLM_STATS_API_KEY || '';
+  const isApiKeySet = apiKey.length > 0;
+  const maskedKey = isApiKeySet
+    ? (apiKey.length > 8 ? `${apiKey.slice(0, 4)}...${apiKey.slice(-4)}` : '****')
+    : 'NOT_SET';
+
+  if (req.query.clearCache === 'true') {
+    zeroEvalCache = null;
+    console.log('[ZeroEval Debug] Cache cleared via debug route request.');
+  }
+
+  const testUrl = `${ZEROEVAL_BASE_URL}/models?limit=1`;
+  let reachable = false;
+  let httpStatus: number | string = 'N/A';
+  let statusText = 'Unknown';
+  let errorMessage: string | null = null;
+  let sampleModelCount = 0;
+  let sampleModel: any = null;
+
+  try {
+    const testRes = await fetch(testUrl, {
+      headers: getZeroEvalHeaders(),
+      signal: AbortSignal.timeout(8000)
+    });
+    httpStatus = testRes.status;
+    statusText = testRes.statusText;
+    reachable = true;
+
+    if (testRes.ok) {
+      const data = await testRes.json();
+      if (data && Array.isArray(data.models)) {
+        sampleModelCount = data.models.length;
+        if (data.models[0]) {
+          sampleModel = {
+            id: data.models[0].id || data.models[0].model_id,
+            name: data.models[0].name || 'Unnamed Model'
+          };
+        }
+      }
+    } else {
+      const text = await testRes.text().catch(() => '');
+      errorMessage = `ZeroEval API returned HTTP ${testRes.status}: ${testRes.statusText}${text ? ` - ${text.slice(0, 200)}` : ''}`;
+    }
+  } catch (err: any) {
+    errorMessage = `Connection error: ${err.message || String(err)}`;
+  }
+
+  return res.json({
+    isApiKeySet,
+    maskedKey,
+    keyLength: apiKey.length,
+    zeroEvalBaseUrl: ZEROEVAL_BASE_URL,
+    testEndpoint: testUrl,
+    reachable,
+    httpStatus,
+    statusText,
+    sampleModelCount,
+    sampleModel,
+    errorMessage,
+    cachedModelCount: zeroEvalCache ? zeroEvalCache.rawModels.length : 0,
+    cacheTimestamp: zeroEvalCache ? new Date(zeroEvalCache.timestamp).toISOString() : null,
+    recommendation: !isApiKeySet
+      ? 'LLM_STATS_API_KEY is missing. Please set LLM_STATS_API_KEY in your environment configuration.'
+      : (!reachable || httpStatus !== 200
+          ? 'API key may be invalid or ZeroEval returned an error. Check key permissions or expiration.'
+          : 'ZeroEval API integration is healthy and functional!')
+  });
+});
+
 app.get(['/api/stats/v1/models', '/api/leaderboard/models'], async (req: Request, res: Response) => {
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   try {
-    const { rawModels, categoryRankings } = await fetchAllZeroEvalData();
+    const forceRefresh = req.query.refresh === 'true';
+    const { rawModels, categoryRankings, isLiveData } = await fetchAllZeroEvalData(forceRefresh);
     let normalized = rawModels.map(item => normalizeZeroEvalModel(item, categoryRankings));
+    let isLive = isLiveData;
 
     if (normalized.length === 0) {
       normalized = [...LEADERBOARD_MODELS] as any[];
+      isLive = false;
     }
 
     // Modality filter
@@ -844,6 +947,7 @@ app.get(['/api/stats/v1/models', '/api/leaderboard/models'], async (req: Request
     return res.json({
       models: result,
       total: normalized.length,
+      isLiveData: isLive,
       timestamp: new Date().toISOString()
     });
   } catch (e: any) {
@@ -852,6 +956,7 @@ app.get(['/api/stats/v1/models', '/api/leaderboard/models'], async (req: Request
     return res.json({
       models: fallback,
       total: fallback.length,
+      isLiveData: false,
       timestamp: new Date().toISOString()
     });
   }
@@ -1278,6 +1383,13 @@ async function startServer() {
 
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`[OpenSourceHub Server] Running at http://localhost:${PORT}`);
+    const key = process.env.LLM_STATS_API_KEY || '';
+    if (key) {
+      const masked = key.length > 8 ? `${key.slice(0, 4)}...${key.slice(-4)}` : '****';
+      console.log(`[ZeroEval / LLM Stats] LLM_STATS_API_KEY detected at startup (${masked}, length ${key.length})`);
+    } else {
+      console.warn('[ZeroEval / LLM Stats] WARNING: LLM_STATS_API_KEY environment variable is NOT set. Live data proxy will serve static fallback dataset.');
+    }
     // Pre-warm ZeroEval cache on server start
     fetchAllZeroEvalData().catch((err) => {
       console.warn('[ZeroEval Boot Fetch Warning]', err?.message || err);

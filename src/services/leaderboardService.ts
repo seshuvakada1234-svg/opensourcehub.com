@@ -43,7 +43,7 @@ export const leaderboardService = {
           return {
             models: data.models,
             total: data.total || data.models.length,
-            fromApi: true
+            fromApi: data.isLiveData === true
           };
         }
       }

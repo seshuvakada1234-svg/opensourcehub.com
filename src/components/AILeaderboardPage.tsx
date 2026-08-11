@@ -271,15 +271,24 @@ export const AILeaderboardPage: React.FC<AILeaderboardPageProps> = ({
     <div className="min-h-screen bg-slate-950 text-slate-100 font-sans pb-24">
       {/* Top Banner Announcement */}
       <div className="bg-slate-900 border-b border-slate-800 text-xs py-2 px-4 text-center flex items-center justify-center gap-3">
-        <span className="bg-emerald-500/10 text-emerald-400 text-[10px] font-bold px-2 py-0.5 rounded border border-emerald-500/20 uppercase tracking-wider flex items-center gap-1.5">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-          LLM STATS LIVE
-        </span>
+        {isFromApi ? (
+          <span className="bg-emerald-500/10 text-emerald-400 text-[10px] font-bold px-2 py-0.5 rounded border border-emerald-500/20 uppercase tracking-wider flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            LLM STATS LIVE
+          </span>
+        ) : (
+          <span className="bg-amber-500/10 text-amber-400 text-[10px] font-bold px-2 py-0.5 rounded border border-amber-500/20 uppercase tracking-wider flex items-center gap-1.5" title="Serving cached static baseline dataset">
+            <span className="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+            CACHED BASELINE DATA
+          </span>
+        )}
         <span className="text-slate-300 hidden sm:inline">
-          Continuous real-time benchmarks, latency, pricing & throughput metrics for 300+ AI models.
+          {isFromApi
+            ? "Continuous real-time benchmarks, latency, pricing & throughput metrics for 300+ AI models."
+            : "Displaying cached benchmark snapshot. Configure LLM_STATS_API_KEY for live data."}
         </span>
         <span className="text-slate-300 font-mono text-[11px] font-semibold bg-slate-950 px-2 py-0.5 rounded border border-slate-800">
-          Source Verified
+          {isFromApi ? "Source Verified" : "Fallback Mode"}
         </span>
       </div>
 
