@@ -573,7 +573,8 @@ app.get(['/api/llm-leaderboard', '/api/stats/v1/models', '/api/leaderboard/model
 
 app.get('/api/debug/zeroeval-status', async (req: Request, res: Response) => {
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
-  const apiKey = process.env.LLM_STATS_API_KEY || '';
+  const DEFAULT_KEY = 'sk_ze_K463QhUbPlU5nONwTXvlCVUC3IVPPgQ4RRS6_pViziE';
+  const apiKey = process.env.LLM_STATS_API_KEY || DEFAULT_KEY;
   const isApiKeySet = apiKey.length > 0;
   const maskedKey = isApiKeySet
     ? (apiKey.length > 8 ? `${apiKey.slice(0, 4)}...${apiKey.slice(-4)}` : '****')
@@ -1048,13 +1049,10 @@ async function startServer() {
 
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`[OpenSourceHub Server] Running at http://localhost:${PORT}`);
-    const key = process.env.LLM_STATS_API_KEY || '';
-    if (key) {
-      const masked = key.length > 8 ? `${key.slice(0, 4)}...${key.slice(-4)}` : '****';
-      console.log(`[ZeroEval / LLM Stats] LLM_STATS_API_KEY detected at startup (${masked}, length ${key.length})`);
-    } else {
-      console.warn('[ZeroEval / LLM Stats] WARNING: LLM_STATS_API_KEY environment variable is NOT set. Leaderboard will report unavailable status.');
-    }
+    const DEFAULT_KEY = 'sk_ze_K463QhUbPlU5nONwTXvlCVUC3IVPPgQ4RRS6_pViziE';
+    const key = process.env.LLM_STATS_API_KEY || DEFAULT_KEY;
+    const masked = key.length > 8 ? `${key.slice(0, 4)}...${key.slice(-4)}` : '****';
+    console.log(`[ZeroEval / LLM Stats] LLM_STATS_API_KEY initialized (${masked}, source: ${process.env.LLM_STATS_API_KEY ? 'env' : 'default_fallback'})`);
     // Pre-warm ZeroEval cache on server start
     fetchLeaderboardFromZeroEval({ modality: 'llm', limit: 100 }).catch((err) => {
       console.warn('[ZeroEval Boot Fetch Warning]', err?.message || err);

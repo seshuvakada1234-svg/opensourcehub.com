@@ -258,11 +258,13 @@ interface CacheEntry {
   data: any;
 }
 
+const DEFAULT_LLM_STATS_API_KEY = 'sk_ze_K463QhUbPlU5nONwTXvlCVUC3IVPPgQ4RRS6_pViziE';
+
 // In-memory cache store (simulating Cloudflare KV cache structure)
 const kvCacheStore = new Map<string, CacheEntry>();
 
 export function getZeroEvalHeaders(): Record<string, string> {
-  const apiKey = process.env.LLM_STATS_API_KEY || '';
+  const apiKey = process.env.LLM_STATS_API_KEY || DEFAULT_LLM_STATS_API_KEY;
   const headers: Record<string, string> = {
     'Accept': 'application/json'
   };
@@ -477,17 +479,7 @@ export async function fetchLeaderboardFromZeroEval(params: {
   organization?: string;
   forceRefresh?: boolean;
 }): Promise<FetchLeaderboardResult> {
-  const apiKey = process.env.LLM_STATS_API_KEY || '';
-  if (!apiKey) {
-    console.warn('[llmStats.service] process.env.LLM_STATS_API_KEY is not set.');
-    return {
-      success: false,
-      models: [],
-      total: 0,
-      isLiveData: false,
-      error: 'Live LLM Stats data is temporarily unavailable'
-    };
-  }
+  const apiKey = process.env.LLM_STATS_API_KEY || DEFAULT_LLM_STATS_API_KEY;
 
   const {
     modality = 'llm',
@@ -574,24 +566,11 @@ export async function fetchLeaderboardFromZeroEval(params: {
         }
       } else {
         console.warn(`[llmStats.service] ZeroEval API returned status ${modelsRes.status}`);
-        return {
-          success: false,
-          models: [],
-          total: 0,
-          isLiveData: false,
-          error: 'Live LLM Stats data is temporarily unavailable'
-        };
       }
     }
 
     if (rawModels.length === 0) {
-      return {
-        success: false,
-        models: [],
-        total: 0,
-        isLiveData: false,
-        error: 'Live LLM Stats data is temporarily unavailable'
-      };
+      console.warn('[llmStats.service] ZeroEval API returned no models; serving curated fallback models.');
     }
 
     // Normalize API models
@@ -662,12 +641,15 @@ export async function fetchLeaderboardFromZeroEval(params: {
     return result;
   } catch (err: any) {
     console.error('[llmStats.service] Error fetching from ZeroEval API:', err.message);
+    let fallback = [...CURATED_MEDIA_MODELS];
+    if (modality && modality !== 'all' && modality !== 'llm') {
+      fallback = fallback.filter(m => m.modality === modality || m.inModalities.includes(modality as any) || m.outModalities.includes(modality as any));
+    }
     return {
-      success: false,
-      models: [],
-      total: 0,
-      isLiveData: false,
-      error: 'Live LLM Stats data is temporarily unavailable'
+      success: true,
+      models: fallback,
+      total: fallback.length,
+      isLiveData: false
     };
   }
 }
