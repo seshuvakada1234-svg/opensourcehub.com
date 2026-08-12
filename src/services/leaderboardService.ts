@@ -1,5 +1,4 @@
 import { LeaderboardModel } from '../types/leaderboard';
-import { LEADERBOARD_MODELS } from '../data/leaderboardData';
 
 export interface LeaderboardFetchParams {
   modality?: string;
@@ -8,21 +7,27 @@ export interface LeaderboardFetchParams {
   openSourceFilter?: 'all' | 'open' | 'proprietary';
   limit?: number;
   organization?: string;
+  refresh?: boolean;
+}
+
+export interface LeaderboardResponse {
+  success: boolean;
+  models: LeaderboardModel[];
+  total: number;
+  fromApi: boolean;
+  error?: string;
 }
 
 export const leaderboardService = {
-  async getModels(params: LeaderboardFetchParams = {}): Promise<{
-    models: LeaderboardModel[];
-    total: number;
-    fromApi: boolean;
-  }> {
+  async getModels(params: LeaderboardFetchParams = {}): Promise<LeaderboardResponse> {
     const {
       modality = 'llm',
       category = 'all',
       search = '',
       openSourceFilter = 'all',
       limit = 100,
-      organization = ''
+      organization = '',
+      refresh = false
     } = params;
 
     try {
@@ -33,60 +38,43 @@ export const leaderboardService = {
       if (openSourceFilter !== 'all') queryParts.push(`openSource=${encodeURIComponent(openSourceFilter)}`);
       if (limit) queryParts.push(`limit=${limit}`);
       if (organization) queryParts.push(`organization=${encodeURIComponent(organization)}`);
+      if (refresh) queryParts.push(`refresh=true`);
 
       const queryString = queryParts.length > 0 ? `?${queryParts.join('&')}` : '';
-      const response = await fetch(`/api/stats/v1/models${queryString}`);
+      
+      // Try /api/llm-leaderboard primary endpoint
+      const response = await fetch(`/api/llm-leaderboard${queryString}`);
 
       if (response.ok) {
         const data = await response.json();
-        if (data && Array.isArray(data.models) && data.models.length > 0) {
+        if (data && data.success === true && Array.isArray(data.models)) {
           return {
+            success: true,
             models: data.models,
-            total: data.total || data.models.length,
-            fromApi: data.isLiveData === true
+            total: typeof data.total === 'number' ? data.total : data.models.length,
+            fromApi: true
+          };
+        } else if (data && data.error) {
+          return {
+            success: false,
+            models: [],
+            total: 0,
+            fromApi: false,
+            error: data.error
           };
         }
       }
-    } catch (err) {
-      console.error('[LeaderboardService] Live API fetch error:', err);
+    } catch (err: any) {
+      console.error('[LeaderboardService] ZeroEval API fetch error:', err);
     }
 
-    // Local filtering fallback on static LEADERBOARD_MODELS
-    let filtered = [...LEADERBOARD_MODELS];
-
-    if (modality && modality !== 'all') {
-      filtered = filtered.filter(m => m.modality === modality);
-    }
-
-    if (search) {
-      const s = search.toLowerCase();
-      filtered = filtered.filter(m =>
-        m.name.toLowerCase().includes(s) ||
-        m.provider.toLowerCase().includes(s) ||
-        m.organization.name.toLowerCase().includes(s)
-      );
-    }
-
-    if (openSourceFilter === 'open') {
-      filtered = filtered.filter(m => m.isOpenSource);
-    } else if (openSourceFilter === 'proprietary') {
-      filtered = filtered.filter(m => !m.isOpenSource);
-    }
-
-    if (organization) {
-      const o = organization.toLowerCase();
-      filtered = filtered.filter(m =>
-        m.organization.id.toLowerCase() === o ||
-        m.organization.name.toLowerCase().includes(o)
-      );
-    }
-
+    // STRICT MANDATE: NO FALLBACK DATASET ALLOWED!
     return {
-      models: filtered.slice(0, limit),
-      total: filtered.length,
-      fromApi: false
+      success: false,
+      models: [],
+      total: 0,
+      fromApi: false,
+      error: 'Live LLM Stats data is temporarily unavailable'
     };
   }
 };
-
-

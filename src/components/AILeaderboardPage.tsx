@@ -54,6 +54,15 @@ export const AILeaderboardPage: React.FC<AILeaderboardPageProps> = ({
   const [isFromApi, setIsFromApi] = useState<boolean>(false);
   const [totalCount, setTotalCount] = useState<number>(0);
 
+  const [error, setError] = useState<string | null>(null);
+
+  // Stable, unfiltered dataset used ONLY for the top summary cards
+  // (Leads on Reasoning / Cheapest / Fastest / Longest Context / Best Open-Weights
+  // and the category cards). This must NOT depend on activeModality/tab —
+  // otherwise switching to Video/TTS/STT recomputes "best overall" from
+  // whatever subset happens to be in view.
+  const [globalModels, setGlobalModels] = useState<LeaderboardModel[]>([]);
+
   // Sorting
   const [sortField, setSortField] = useState<string>('rank');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
@@ -61,27 +70,29 @@ export const AILeaderboardPage: React.FC<AILeaderboardPageProps> = ({
   // Compare selection
   const [selectedForCompare, setSelectedForCompare] = useState<string[]>([]);
 
-  // Dynamic Highlights derived strictly from Real Live Models
+  // Dynamic Highlights derived strictly from the stable global dataset —
+  // NOT from `models`, which changes shape every time the modality tab changes.
   const quickHighlights = React.useMemo(() => {
-    if (!models || models.length === 0) return [];
+    const source = globalModels;
+    if (!source || source.length === 0) return [];
 
-    const topReasoning = [...models].sort((a, b) => (b.scores?.reasoning || 0) - (a.scores?.reasoning || 0))[0];
-    const top10 = models.slice(0, 10);
+    const topReasoning = [...source].sort((a, b) => (b.scores?.reasoning || 0) - (a.scores?.reasoning || 0))[0];
+    const top10 = [...source].sort((a, b) => (b.scores?.llmStatsScore || 0) - (a.scores?.llmStatsScore || 0)).slice(0, 10);
     const cheapestTop10 = [...top10].filter(m => m.pricePer1MTokens > 0).sort((a, b) => (a.pricePer1MTokens || 0) - (b.pricePer1MTokens || 0))[0] || top10[0];
-    const fastest = [...models].filter(m => (m.throughputCS || 0) > 0).sort((a, b) => (b.throughputCS || 0) - (a.throughputCS || 0))[0] || models[0];
-    const longestContext = [...models].sort((a, b) => {
+    const fastest = [...source].filter(m => (m.throughputCS || 0) > 0).sort((a, b) => (b.throughputCS || 0) - (a.throughputCS || 0))[0] || source[0];
+    const longestContext = [...source].sort((a, b) => {
       const parseCtx = (s: string) => s.includes('M') ? parseFloat(s) * 1e6 : (s.includes('k') ? parseFloat(s) * 1e3 : parseFloat(s) || 0);
       return parseCtx(b.contextLength || '') - parseCtx(a.contextLength || '');
     })[0];
-    const openWeights = models.filter(m => m.isOpenSource);
-    const bestOpen = [...openWeights].sort((a, b) => (b.scores?.llmStatsScore || 0) - (a.scores?.llmStatsScore || 0))[0] || models[0];
+    const openWeights = source.filter(m => m.isOpenSource);
+    const bestOpen = [...openWeights].sort((a, b) => (b.scores?.llmStatsScore || 0) - (a.scores?.llmStatsScore || 0))[0] || source[0];
 
     return [
       {
         id: 'reasoning-lead',
         badgeText: 'leads on reasoning',
         modelName: topReasoning?.name || '—',
-        statValue: `${(topReasoning?.scores?.reasoning || 0).toFixed(1)}%`,
+        statValue: typeof topReasoning?.scores?.reasoning === 'number' ? `${topReasoning.scores.reasoning.toFixed(1)}%` : '—',
         metricLabel: 'reasoning score',
         iconName: 'Zap'
       },
@@ -89,7 +100,7 @@ export const AILeaderboardPage: React.FC<AILeaderboardPageProps> = ({
         id: 'cheapest-top10',
         badgeText: 'cheapest in top 10',
         modelName: cheapestTop10?.name || '—',
-        statValue: cheapestTop10?.pricePer1MTokens ? `$${cheapestTop10.pricePer1MTokens.toFixed(2)}` : 'Free',
+        statValue: typeof cheapestTop10?.pricePer1MTokens === 'number' ? (cheapestTop10.pricePer1MTokens > 0 ? `$${cheapestTop10.pricePer1MTokens.toFixed(2)}` : 'Free') : '—',
         metricLabel: '/M tok',
         iconName: 'Coins'
       },
@@ -113,28 +124,30 @@ export const AILeaderboardPage: React.FC<AILeaderboardPageProps> = ({
         id: 'best-open-weights',
         badgeText: 'best open-weights',
         modelName: bestOpen?.name || '—',
-        statValue: `${(bestOpen?.scores?.llmStatsScore || 0).toFixed(1)}%`,
+        statValue: typeof bestOpen?.scores?.llmStatsScore === 'number' ? `${bestOpen.scores.llmStatsScore.toFixed(1)}%` : '—',
         metricLabel: 'LLM Stats Score',
         iconName: 'Unlock'
       }
     ];
-  }, [models]);
+  }, [globalModels]);
 
-  // Dynamic Category Cards derived strictly from Real Live Models
+  // Dynamic Category Cards derived strictly from the stable global dataset —
+  // these are LLM-wide category counts and must stay constant across tabs.
   const categoryCards = React.useMemo(() => {
-    if (!models || models.length === 0) return [];
+    const source = globalModels;
+    if (!source || source.length === 0) return [];
 
-    const codingModels = models.filter(m => (m.scores?.coding || 0) > 0);
+    const codingModels = source.filter(m => (m.scores?.coding || 0) > 0);
     const topCoding = [...codingModels].sort((a, b) => (b.scores?.coding || 0) - (a.scores?.coding || 0))[0];
 
-    const writingModels = models.filter(m => (m.scores?.writing || 0) > 0);
+    const writingModels = source.filter(m => (m.scores?.writing || 0) > 0);
     const topWriting = [...writingModels].sort((a, b) => (b.scores?.writing || 0) - (a.scores?.writing || 0))[0];
 
-    const researchModels = models.filter(m => (m.scores?.research || 0) > 0);
+    const researchModels = source.filter(m => (m.scores?.research || 0) > 0);
     const topResearch = [...researchModels].sort((a, b) => (b.scores?.research || 0) - (a.scores?.research || 0))[0];
 
-    const imageModels = models.filter(m => m.inModalities?.includes('image') || m.modality === 'image');
-    const topImage = [...imageModels].sort((a, b) => (b.scores?.llmStatsScore || 0) - (a.scores?.llmStatsScore || 0))[0];
+    const mathModels = source.filter(m => (m.scores?.math || 0) > 0);
+    const topMath = [...mathModels].sort((a, b) => (b.scores?.math || 0) - (a.scores?.math || 0))[0];
 
     return [
       {
@@ -144,7 +157,7 @@ export const AILeaderboardPage: React.FC<AILeaderboardPageProps> = ({
         categoryKey: 'coding',
         iconName: 'Code2',
         modelCount: codingModels.length,
-        topModel: topCoding ? `${topCoding.name} (${topCoding.scores?.coding.toFixed(1)})` : '—'
+        topModel: topCoding ? `${topCoding.name}${typeof topCoding.scores?.coding === 'number' ? ` (${topCoding.scores.coding.toFixed(1)})` : ''}` : '—'
       },
       {
         id: 'cat-writing',
@@ -153,7 +166,7 @@ export const AILeaderboardPage: React.FC<AILeaderboardPageProps> = ({
         categoryKey: 'writing',
         iconName: 'PenTool',
         modelCount: writingModels.length,
-        topModel: topWriting ? `${topWriting.name} (${topWriting.scores?.writing.toFixed(1)})` : '—'
+        topModel: topWriting ? `${topWriting.name}${typeof topWriting.scores?.writing === 'number' ? ` (${topWriting.scores.writing.toFixed(1)})` : ''}` : '—'
       },
       {
         id: 'cat-research',
@@ -162,19 +175,39 @@ export const AILeaderboardPage: React.FC<AILeaderboardPageProps> = ({
         categoryKey: 'research',
         iconName: 'Search',
         modelCount: researchModels.length,
-        topModel: topResearch ? `${topResearch.name} (${topResearch.scores?.research.toFixed(1)})` : '—'
+        topModel: topResearch ? `${topResearch.name}${typeof topResearch.scores?.research === 'number' ? ` (${topResearch.scores.research.toFixed(1)})` : ''}` : '—'
       },
       {
-        id: 'cat-image',
-        title: 'Best AI for Image Generation',
-        description: 'Photorealistic text-to-image & prompt alignment',
-        categoryKey: 'image',
-        iconName: 'Image',
-        modelCount: imageModels.length,
-        topModel: topImage ? `${topImage.name}` : '—'
+        id: 'cat-math',
+        title: 'Best AI for Math & Logic',
+        description: 'Advanced mathematical reasoning & problem solving',
+        categoryKey: 'math',
+        iconName: 'BarChart3',
+        modelCount: mathModels.length,
+        topModel: topMath ? `${topMath.name}${typeof topMath.scores?.math === 'number' ? ` (${topMath.scores.math.toFixed(1)})` : ''}` : '—'
       }
     ];
-  }, [models]);
+  }, [globalModels]);
+
+  // Fetch the stable global dataset ONCE on mount. This powers the summary
+  // cards and category cards, and must never be re-fetched just because the
+  // user switched the Image/Video/TTS/STT tab.
+  useEffect(() => {
+    fetchGlobalModels();
+  }, []);
+
+  const fetchGlobalModels = async () => {
+    try {
+      const res = await leaderboardService.getModels({
+        modality: 'all',
+        category: 'all',
+        limit: 200
+      });
+      setGlobalModels(res.models);
+    } catch (err) {
+      console.error('[AILeaderboardPage] Error loading global stats dataset:', err);
+    }
+  };
 
   useEffect(() => {
     fetchModels();
@@ -182,6 +215,7 @@ export const AILeaderboardPage: React.FC<AILeaderboardPageProps> = ({
 
   const fetchModels = async () => {
     setIsLoading(true);
+    setError(null);
     try {
       const res = await leaderboardService.getModels({
         modality: activeModality,
@@ -190,11 +224,22 @@ export const AILeaderboardPage: React.FC<AILeaderboardPageProps> = ({
         openSourceFilter: openSourceFilter,
         limit: 100
       });
-      setModels(res.models);
-      setTotalCount(res.total);
-      setIsFromApi(res.fromApi);
+      if (!res.fromApi && res.models.length === 0) {
+        setError('Live LLM Stats data is temporarily unavailable');
+        setModels([]);
+        setTotalCount(0);
+        setIsFromApi(false);
+      } else {
+        setModels(res.models);
+        setTotalCount(res.total);
+        setIsFromApi(res.fromApi);
+      }
     } catch (err) {
       console.error('[AILeaderboardPage] Error loading leaderboard data:', err);
+      setError('Live LLM Stats data is temporarily unavailable');
+      setModels([]);
+      setTotalCount(0);
+      setIsFromApi(false);
     } finally {
       setIsLoading(false);
     }
@@ -277,18 +322,18 @@ export const AILeaderboardPage: React.FC<AILeaderboardPageProps> = ({
             LLM STATS LIVE
           </span>
         ) : (
-          <span className="bg-amber-500/10 text-amber-400 text-[10px] font-bold px-2 py-0.5 rounded border border-amber-500/20 uppercase tracking-wider flex items-center gap-1.5" title="Serving cached static baseline dataset">
-            <span className="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-            CACHED BASELINE DATA
+          <span className="bg-red-500/10 text-red-400 text-[10px] font-bold px-2 py-0.5 rounded border border-red-500/20 uppercase tracking-wider flex items-center gap-1.5" title="Live ZeroEval API data unavailable">
+            <span className="w-1.5 h-1.5 rounded-full bg-red-400"></span>
+            LIVE API UNAVAILABLE
           </span>
         )}
         <span className="text-slate-300 hidden sm:inline">
           {isFromApi
             ? "Continuous real-time benchmarks, latency, pricing & throughput metrics for 300+ AI models."
-            : "Displaying cached benchmark snapshot. Configure LLM_STATS_API_KEY for live data."}
+            : "Live LLM Stats API data is temporarily unavailable."}
         </span>
         <span className="text-slate-300 font-mono text-[11px] font-semibold bg-slate-950 px-2 py-0.5 rounded border border-slate-800">
-          {isFromApi ? "Source Verified" : "Fallback Mode"}
+          {isFromApi ? "Source Verified" : "API Offline"}
         </span>
       </div>
 
@@ -468,8 +513,10 @@ export const AILeaderboardPage: React.FC<AILeaderboardPageProps> = ({
                     }`}
                   >
                     <Cpu className="w-3.5 h-3.5" />
-                    <span>LLM</span>
-                    <span className={`text-[10px] px-1.5 py-0.5 rounded font-mono ${activeModality === 'llm' ? 'bg-zinc-200 text-black' : 'bg-zinc-800 text-zinc-400'}`}>337</span>
+                    <span>LLM Leaderboard</span>
+                    <span className={`text-[10px] px-1.5 py-0.5 rounded font-mono ${activeModality === 'llm' ? 'bg-zinc-200 text-black' : 'bg-zinc-800 text-zinc-400'}`}>
+                      {globalModels.filter(m => m.modality === 'llm' || !m.modality).length || globalModels.length || 0}
+                    </span>
                   </button>
 
                   <button
@@ -482,7 +529,9 @@ export const AILeaderboardPage: React.FC<AILeaderboardPageProps> = ({
                   >
                     <ImageIcon className="w-3.5 h-3.5" />
                     <span>Image Generation</span>
-                    <span className={`text-[10px] px-1.5 py-0.5 rounded font-mono ${activeModality === 'image' ? 'bg-zinc-200 text-black' : 'bg-zinc-800 text-zinc-400'}`}>24</span>
+                    <span className={`text-[10px] px-1.5 py-0.5 rounded font-mono ${activeModality === 'image' ? 'bg-zinc-200 text-black' : 'bg-zinc-800 text-zinc-400'}`}>
+                      {globalModels.filter(m => m.modality === 'image' || m.inModalities?.includes('image') || m.outModalities?.includes('image')).length}
+                    </span>
                   </button>
 
                   <button
@@ -495,7 +544,9 @@ export const AILeaderboardPage: React.FC<AILeaderboardPageProps> = ({
                   >
                     <Video className="w-3.5 h-3.5" />
                     <span>Video Generation</span>
-                    <span className={`text-[10px] px-1.5 py-0.5 rounded font-mono ${activeModality === 'video' ? 'bg-zinc-200 text-black' : 'bg-zinc-800 text-zinc-400'}`}>28</span>
+                    <span className={`text-[10px] px-1.5 py-0.5 rounded font-mono ${activeModality === 'video' ? 'bg-zinc-200 text-black' : 'bg-zinc-800 text-zinc-400'}`}>
+                      {globalModels.filter(m => m.modality === 'video' || m.inModalities?.includes('video') || m.outModalities?.includes('video')).length}
+                    </span>
                   </button>
 
                   <button
@@ -508,7 +559,9 @@ export const AILeaderboardPage: React.FC<AILeaderboardPageProps> = ({
                   >
                     <Volume2 className="w-3.5 h-3.5" />
                     <span>Text-to-Speech</span>
-                    <span className={`text-[10px] px-1.5 py-0.5 rounded font-mono ${activeModality === 'tts' ? 'bg-zinc-200 text-black' : 'bg-zinc-800 text-zinc-400'}`}>21</span>
+                    <span className={`text-[10px] px-1.5 py-0.5 rounded font-mono ${activeModality === 'tts' ? 'bg-zinc-200 text-black' : 'bg-zinc-800 text-zinc-400'}`}>
+                      {globalModels.filter(m => m.modality === 'tts' || m.modality === 'audio' || m.inModalities?.includes('audio') || m.outModalities?.includes('audio')).length}
+                    </span>
                   </button>
 
                   <button
@@ -521,7 +574,9 @@ export const AILeaderboardPage: React.FC<AILeaderboardPageProps> = ({
                   >
                     <Mic className="w-3.5 h-3.5" />
                     <span>Speech-to-Text</span>
-                    <span className={`text-[10px] px-1.5 py-0.5 rounded font-mono ${activeModality === 'stt' ? 'bg-zinc-200 text-black' : 'bg-zinc-800 text-zinc-400'}`}>13</span>
+                    <span className={`text-[10px] px-1.5 py-0.5 rounded font-mono ${activeModality === 'stt' ? 'bg-zinc-200 text-black' : 'bg-zinc-800 text-zinc-400'}`}>
+                      {globalModels.filter(m => m.modality === 'stt' || m.modality === 'audio' || m.inModalities?.includes('audio') || m.outModalities?.includes('audio')).length}
+                    </span>
                   </button>
                 </div>
 
@@ -604,15 +659,34 @@ export const AILeaderboardPage: React.FC<AILeaderboardPageProps> = ({
                   <RefreshCw className="w-6 h-6 animate-spin mx-auto text-white" />
                   <p className="text-xs">Loading live model statistics...</p>
                 </div>
+              ) : error ? (
+                <div className="p-16 text-center space-y-4">
+                  <div className="w-12 h-12 rounded-full bg-red-500/10 border border-red-500/20 text-red-400 flex items-center justify-center mx-auto">
+                    <RefreshCw className="w-6 h-6" />
+                  </div>
+                  <div className="space-y-1">
+                    <h3 className="text-sm font-bold text-white">Live LLM Stats data is temporarily unavailable</h3>
+                    <p className="text-xs text-zinc-400">Unable to fetch live model benchmarks from https://api.zeroeval.com/stats/v1</p>
+                  </div>
+                  <button
+                    onClick={() => { fetchGlobalModels(); fetchModels(); }}
+                    className="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs rounded-lg transition-colors cursor-pointer inline-flex items-center gap-2"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" />
+                    <span>Retry</span>
+                  </button>
+                </div>
               ) : sortedModels.length === 0 ? (
                 <div className="p-12 text-center text-zinc-500 space-y-2">
-                  <p className="text-sm">No models found matching current filters.</p>
-                  <button
-                    onClick={() => { setSearchQuery(''); setOpenSourceFilter('all'); setSelectedCategoryKey('all'); }}
-                    className="text-xs text-white underline cursor-pointer"
-                  >
-                    Reset filters
-                  </button>
+                  <p className="text-sm font-semibold text-zinc-300">No models available</p>
+                  {searchQuery && (
+                    <button
+                      onClick={() => { setSearchQuery(''); setOpenSourceFilter('all'); setSelectedCategoryKey('all'); }}
+                      className="text-xs text-emerald-400 hover:underline cursor-pointer"
+                    >
+                      Reset filters
+                    </button>
+                  )}
                 </div>
               ) : activeModality === 'llm' ? (
                 /* ================= LLM TABLE ================= */
@@ -785,7 +859,7 @@ export const AILeaderboardPage: React.FC<AILeaderboardPageProps> = ({
                             {m.contextLength || '—'}
                           </td>
                           <td className="py-3 px-3 text-right font-mono text-zinc-300 text-xs">
-                            ${m.pricePer1MTokens?.toFixed(2) || '—'}
+                            {typeof m.pricePer1MTokens === 'number' ? `$${m.pricePer1MTokens.toFixed(2)}` : '—'}
                           </td>
                           <td className="py-3 px-3 text-right font-mono text-xs">
                             {m.throughputCS ? (
@@ -797,7 +871,7 @@ export const AILeaderboardPage: React.FC<AILeaderboardPageProps> = ({
                             )}
                           </td>
                           <td className="py-3 px-3 text-right font-mono text-xs">
-                            {m.latencySec ? (
+                            {typeof m.latencySec === 'number' ? (
                               <span className="px-2 py-0.5 rounded bg-zinc-800/80 text-zinc-300 border border-zinc-700">
                                 {m.latencySec.toFixed(2)} s
                               </span>
@@ -807,26 +881,26 @@ export const AILeaderboardPage: React.FC<AILeaderboardPageProps> = ({
                           </td>
                           <td className="py-3 px-3 text-right font-mono text-xs font-extrabold text-white">
                             {selectedCategoryKey === 'coding'
-                              ? m.scores.coding.toFixed(1)
+                              ? (typeof m.scores?.coding === 'number' ? m.scores.coding.toFixed(1) : '—')
                               : selectedCategoryKey === 'writing'
-                              ? m.scores.writing.toFixed(1)
+                              ? (typeof m.scores?.writing === 'number' ? m.scores.writing.toFixed(1) : '—')
                               : selectedCategoryKey === 'research'
-                              ? m.scores.research.toFixed(1)
+                              ? (typeof m.scores?.research === 'number' ? m.scores.research.toFixed(1) : '—')
                               : selectedCategoryKey === 'math'
-                              ? m.scores.math.toFixed(1)
+                              ? (typeof m.scores?.math === 'number' ? m.scores.math.toFixed(1) : '—')
                               : selectedCategoryKey === 'reasoning'
-                              ? m.scores.reasoning.toFixed(1)
+                              ? (typeof m.scores?.reasoning === 'number' ? m.scores.reasoning.toFixed(1) : '—')
                               : selectedCategoryKey === 'agent'
-                              ? m.scores.agent.toFixed(1)
-                              : m.scores.llmStatsScore.toFixed(1)}
+                              ? (typeof m.scores?.agent === 'number' ? m.scores.agent.toFixed(1) : '—')
+                              : (typeof m.scores?.llmStatsScore === 'number' ? m.scores.llmStatsScore.toFixed(1) : '—')}
                           </td>
                           <td className="py-3 px-3 text-right font-mono text-xs">
                             <span className="px-2 py-0.5 rounded bg-zinc-800 text-zinc-200 font-extrabold border border-zinc-700">
-                              {m.scores.reasoning.toFixed(1)}
+                              {typeof m.scores?.reasoning === 'number' ? m.scores.reasoning.toFixed(1) : '—'}
                             </span>
                           </td>
                           <td className="py-3 px-3 text-right font-mono text-xs text-zinc-300">
-                            {m.scores.coding ? m.scores.coding.toFixed(1) : '—'}
+                            {typeof m.scores?.coding === 'number' ? m.scores.coding.toFixed(1) : '—'}
                           </td>
                         </tr>
                       ))}
@@ -840,45 +914,33 @@ export const AILeaderboardPage: React.FC<AILeaderboardPageProps> = ({
                     <thead className="bg-zinc-900 text-zinc-400 border-b border-zinc-800 uppercase tracking-wider text-[10px]">
                       <tr>
                         <th className="py-3 px-4 min-w-[200px]">MODEL</th>
-                        <th className="py-3 px-2 text-center">IN</th>
-                        <th className="py-3 px-2 text-center">OUT</th>
+                        <th className="py-3 px-2 text-center">INPUT</th>
+                        <th className="py-3 px-2 text-center">OUTPUT</th>
+                        <th className="py-3 px-2 text-center">TYPE</th>
                         <th className="py-3 px-3 text-center">RESOLUTION</th>
                         <th className="py-3 px-3 text-right">PRICE</th>
                         <th className="py-3 px-3 text-right">SPEED</th>
                         <th className="py-3 px-3 text-right">LATENCY</th>
-                        <th className="py-3 px-3 text-right text-white">TEXT → IMAGE</th>
-                        <th className="py-3 px-3 text-right text-white">IMAGE → IMAGE</th>
+                        <th className="py-3 px-3 text-right text-white">TEXT-TO-IMAGE ELO</th>
                         <th className="py-3 px-4 text-left">PROVIDER</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-zinc-800/60 font-sans">
-                      {sortedModels.map((m) => (
+                      {sortedModels.map((m, idx) => (
                         <tr key={m.id} className="hover:bg-zinc-900/80 transition-colors">
                           <td className="py-3 px-4 font-semibold text-white">
                             <div className="flex items-center gap-2">
+                              <span className="text-zinc-500 font-mono text-[11px] w-4">{idx + 1}</span>
                               <div className="w-5 h-5 rounded bg-slate-900 border border-slate-700/60 p-0.5 flex items-center justify-center shrink-0 overflow-hidden shadow-sm">
                                 {m.organization?.logo ? (
-                                  <img
-                                    src={m.organization.logo}
-                                    alt={m.organization.name}
-                                    className="w-full h-full object-contain"
-                                    onError={(e) => {
-                                      (e.target as HTMLElement).style.display = 'none';
-                                      if ((e.target as HTMLElement).nextElementSibling) {
-                                        ((e.target as HTMLElement).nextElementSibling as HTMLElement).style.display = 'block';
-                                      }
-                                    }}
-                                  />
-                                ) : null}
-                                <span className={m.organization?.logo ? "hidden text-[9px] font-extrabold text-slate-300" : "text-[9px] font-extrabold text-slate-300"}>
-                                  {(m.organization?.name || m.provider || 'A').charAt(0).toUpperCase()}
-                                </span>
+                                  <img src={m.organization.logo} alt={m.organization.name} className="w-full h-full object-contain" />
+                                ) : (
+                                  <span className="text-[9px] font-extrabold text-slate-300">{(m.organization?.name || m.provider || 'A').charAt(0)}</span>
+                                )}
                               </div>
-                              <span>{m.name}</span>
+                              <span className="font-semibold text-white">{m.name}</span>
                               {m.badge && (
-                                <span className="bg-white text-black text-[9px] font-bold px-1.5 py-0.2 rounded">
-                                  {m.badge}
-                                </span>
+                                <span className="bg-white text-black text-[9px] font-bold px-1.5 py-0.2 rounded">{m.badge}</span>
                               )}
                             </div>
                           </td>
@@ -888,38 +950,104 @@ export const AILeaderboardPage: React.FC<AILeaderboardPageProps> = ({
                           <td className="py-3 px-2 text-center">
                             <ImageIcon className="w-3.5 h-3.5 text-cyan-400 mx-auto" title="Image out" />
                           </td>
+                          <td className="py-3 px-2 text-center">
+                            {m.isOpenSource ? (
+                              <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">Open</span>
+                            ) : (
+                              <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-400 border border-slate-700/80">Closed</span>
+                            )}
+                          </td>
                           <td className="py-3 px-3 text-center font-mono text-zinc-400">
-                            {m.imageSpecs?.resolution || '2K'}
+                            {m.imageSpecs?.resolution || '—'}
                           </td>
                           <td className="py-3 px-3 text-right font-mono text-zinc-300">
-                            ${m.imageSpecs?.pricePerImage.toFixed(4) || '—'}
+                            {m.imageSpecs?.pricePerImage ? `$${m.imageSpecs.pricePerImage.toFixed(3)}/img` : (typeof m.pricePer1MTokens === 'number' ? `$${m.pricePer1MTokens.toFixed(2)}` : '—')}
                           </td>
                           <td className="py-3 px-3 text-right font-mono">
                             <span className="px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 font-bold border border-zinc-700">
-                              {m.imageSpecs?.speedPerMin || '—'}
+                              {m.imageSpecs?.speedPerMin || (m.throughputCS ? `${m.throughputCS} c/s` : '—')}
                             </span>
                           </td>
-                          <td className="py-3 px-3 text-right font-mono">
-                            <span className="px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-zinc-700">
-                              {m.imageSpecs?.latencySec.toFixed(2)}s
-                            </span>
+                          <td className="py-3 px-3 text-right font-mono text-zinc-300">
+                            {m.imageSpecs?.latencySec ? `${m.imageSpecs.latencySec.toFixed(1)}s` : (m.latencySec ? `${m.latencySec.toFixed(1)}s` : '—')}
                           </td>
-                          <td className="py-3 px-3 text-right font-mono">
-                            <span className="px-2 py-0.5 rounded bg-zinc-800 text-white font-extrabold border border-zinc-700">
-                              {m.imageSpecs?.textToImageElo ?? '—'}
+                          <td className="py-3 px-3 text-right font-mono font-extrabold text-white">
+                            <span className="px-2 py-0.5 rounded bg-zinc-800 text-white border border-zinc-700">
+                              {m.imageSpecs?.textToImageElo || (m.scores?.llmStatsScore ? m.scores.llmStatsScore.toFixed(1) : '—')}
                             </span>
-                          </td>
-                          <td className="py-3 px-3 text-right font-mono">
-                            {m.imageSpecs?.imageToImageElo ? (
-                              <span className="px-2 py-0.5 rounded bg-zinc-800 text-white font-extrabold border border-zinc-700">
-                                {m.imageSpecs.imageToImageElo.toLocaleString()}
-                              </span>
-                            ) : (
-                              <span className="text-zinc-600">—</span>
-                            )}
                           </td>
                           <td className="py-3 px-4 font-mono text-zinc-400 text-xs">
-                            {m.provider}
+                            {m.provider || '—'}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : activeModality === 'video' ? (
+                /* ================= VIDEO GENERATION TABLE ================= */
+                <div className="overflow-x-auto scrollbar-thin">
+                  <table className="w-full text-left text-xs font-mono">
+                    <thead className="bg-zinc-900 text-zinc-400 border-b border-zinc-800 uppercase tracking-wider text-[10px]">
+                      <tr>
+                        <th className="py-3 px-4 min-w-[200px]">MODEL</th>
+                        <th className="py-3 px-2 text-center">INPUT</th>
+                        <th className="py-3 px-2 text-center">OUTPUT</th>
+                        <th className="py-3 px-3 text-center">RESOLUTION / FPS</th>
+                        <th className="py-3 px-3 text-center">MAX DURATION</th>
+                        <th className="py-3 px-3 text-right">COST / SEC</th>
+                        <th className="py-3 px-3 text-right">LATENCY</th>
+                        <th className="py-3 px-3 text-right text-white">QUALITY ELO</th>
+                        <th className="py-3 px-4 text-left">PROVIDER</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-zinc-800/60 font-sans">
+                      {sortedModels.map((m, idx) => (
+                        <tr key={m.id} className="hover:bg-zinc-900/80 transition-colors">
+                          <td className="py-3 px-4 font-semibold text-white">
+                            <div className="flex items-center gap-2">
+                              <span className="text-zinc-500 font-mono text-[11px] w-4">{idx + 1}</span>
+                              <div className="w-5 h-5 rounded bg-slate-900 border border-slate-700/60 p-0.5 flex items-center justify-center shrink-0 overflow-hidden shadow-sm">
+                                {m.organization?.logo ? (
+                                  <img src={m.organization.logo} alt={m.organization.name} className="w-full h-full object-contain" />
+                                ) : (
+                                  <span className="text-[9px] font-extrabold text-slate-300">{(m.organization?.name || m.provider || 'A').charAt(0)}</span>
+                                )}
+                              </div>
+                              <span className="font-semibold text-white">{m.name}</span>
+                              {m.badge && (
+                                <span className="bg-white text-black text-[9px] font-bold px-1.5 py-0.2 rounded">{m.badge}</span>
+                              )}
+                            </div>
+                          </td>
+                          <td className="py-3 px-2 text-center">
+                            <div className="flex items-center justify-center gap-1">
+                              <FileText className="w-3.5 h-3.5 text-slate-300" title="Text" />
+                              <ImageIcon className="w-3.5 h-3.5 text-cyan-400" title="Image" />
+                            </div>
+                          </td>
+                          <td className="py-3 px-2 text-center">
+                            <Video className="w-3.5 h-3.5 text-purple-400 mx-auto" title="Video out" />
+                          </td>
+                          <td className="py-3 px-3 text-center font-mono text-zinc-300">
+                            {m.videoSpecs?.resolution || '—'}
+                          </td>
+                          <td className="py-3 px-3 text-center font-mono text-zinc-400">
+                            {m.videoSpecs?.maxDurationSec ? `${m.videoSpecs.maxDurationSec}s` : '—'}
+                          </td>
+                          <td className="py-3 px-3 text-right font-mono text-zinc-300">
+                            {m.videoSpecs?.pricePerSec ? `$${m.videoSpecs.pricePerSec.toFixed(2)}/s` : (typeof m.pricePer1MTokens === 'number' ? `$${m.pricePer1MTokens.toFixed(2)}` : '—')}
+                          </td>
+                          <td className="py-3 px-3 text-right font-mono text-zinc-300">
+                            {m.latencySec ? `${m.latencySec.toFixed(1)}s` : '—'}
+                          </td>
+                          <td className="py-3 px-3 text-right font-mono font-extrabold text-white">
+                            <span className="px-2 py-0.5 rounded bg-zinc-800 text-white border border-zinc-700">
+                              {m.videoSpecs?.qualityElo || (m.scores?.llmStatsScore ? m.scores.llmStatsScore.toFixed(1) : '—')}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4 font-mono text-zinc-400 text-xs">
+                            {m.provider || '—'}
                           </td>
                         </tr>
                       ))}
@@ -927,25 +1055,73 @@ export const AILeaderboardPage: React.FC<AILeaderboardPageProps> = ({
                   </table>
                 </div>
               ) : (
-                /* ================= VIDEO / AUDIO GENERIC TABLE ================= */
-                <div className="p-8 text-center space-y-4">
-                  <div className="text-lg font-bold text-white">
-                    {activeModality.toUpperCase()} Benchmark Rankings
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-2xl mx-auto text-left">
-                    {sortedModels.map(m => (
-                      <div key={m.id} className="p-4 rounded-lg bg-zinc-900 border border-zinc-800 space-y-2">
-                        <div className="font-bold text-white flex items-center justify-between">
-                          <span>{m.name}</span>
-                          <span className="text-xs text-zinc-400 font-mono">{m.provider}</span>
-                        </div>
-                        <div className="text-xs text-zinc-400 flex items-center justify-between">
-                          <span>LLM Stats Score:</span>
-                          <span className="font-extrabold text-white font-mono">{m.scores.llmStatsScore}</span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+                /* ================= SPEECH & AUDIO TABLE (TTS / STT) ================= */
+                <div className="overflow-x-auto scrollbar-thin">
+                  <table className="w-full text-left text-xs font-mono">
+                    <thead className="bg-zinc-900 text-zinc-400 border-b border-zinc-800 uppercase tracking-wider text-[10px]">
+                      <tr>
+                        <th className="py-3 px-4 min-w-[200px]">MODEL</th>
+                        <th className="py-3 px-2 text-center">INPUT</th>
+                        <th className="py-3 px-2 text-center">OUTPUT</th>
+                        <th className="py-3 px-3 text-center">SAMPLE RATE</th>
+                        <th className="py-3 px-3 text-center">{activeModality === 'stt' ? 'WER %' : 'MOS SCORE'}</th>
+                        <th className="py-3 px-3 text-right">PRICE / MIN</th>
+                        <th className="py-3 px-3 text-right">STREAMING LATENCY</th>
+                        <th className="py-3 px-3 text-right text-white">SCORE</th>
+                        <th className="py-3 px-4 text-left">PROVIDER</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-zinc-800/60 font-sans">
+                      {sortedModels.map((m, idx) => (
+                        <tr key={m.id} className="hover:bg-zinc-900/80 transition-colors">
+                          <td className="py-3 px-4 font-semibold text-white">
+                            <div className="flex items-center gap-2">
+                              <span className="text-zinc-500 font-mono text-[11px] w-4">{idx + 1}</span>
+                              <div className="w-5 h-5 rounded bg-slate-900 border border-slate-700/60 p-0.5 flex items-center justify-center shrink-0 overflow-hidden shadow-sm">
+                                {m.organization?.logo ? (
+                                  <img src={m.organization.logo} alt={m.organization.name} className="w-full h-full object-contain" />
+                                ) : (
+                                  <span className="text-[9px] font-extrabold text-slate-300">{(m.organization?.name || m.provider || 'A').charAt(0)}</span>
+                                )}
+                              </div>
+                              <span className="font-semibold text-white">{m.name}</span>
+                              {m.badge && (
+                                <span className="bg-white text-black text-[9px] font-bold px-1.5 py-0.2 rounded">{m.badge}</span>
+                              )}
+                            </div>
+                          </td>
+                          <td className="py-3 px-2 text-center">
+                            {activeModality === 'stt' ? <Volume2 className="w-3.5 h-3.5 text-emerald-400 mx-auto" /> : <FileText className="w-3.5 h-3.5 text-slate-300 mx-auto" />}
+                          </td>
+                          <td className="py-3 px-2 text-center">
+                            {activeModality === 'stt' ? <FileText className="w-3.5 h-3.5 text-slate-300 mx-auto" /> : <Volume2 className="w-3.5 h-3.5 text-emerald-400 mx-auto" />}
+                          </td>
+                          <td className="py-3 px-3 text-center font-mono text-zinc-300">
+                            {m.audioSpecs?.sampleRate || '—'}
+                          </td>
+                          <td className="py-3 px-3 text-center font-mono font-bold text-emerald-400">
+                            {activeModality === 'stt'
+                              ? (m.audioSpecs?.werPercent ? `${m.audioSpecs.werPercent}% WER` : '—')
+                              : (m.audioSpecs?.mosScore ? `${m.audioSpecs.mosScore} MOS` : '—')}
+                          </td>
+                          <td className="py-3 px-3 text-right font-mono text-zinc-300">
+                            {m.audioSpecs?.pricePerMin ? `$${m.audioSpecs.pricePerMin.toFixed(3)}/min` : (typeof m.pricePer1MTokens === 'number' ? `$${m.pricePer1MTokens.toFixed(2)}` : '—')}
+                          </td>
+                          <td className="py-3 px-3 text-right font-mono text-zinc-300">
+                            {m.audioSpecs?.latencyMs ? `${m.audioSpecs.latencyMs}ms` : (m.latencySec ? `${(m.latencySec * 1000).toFixed(0)}ms` : '—')}
+                          </td>
+                          <td className="py-3 px-3 text-right font-mono font-extrabold text-white">
+                            <span className="px-2 py-0.5 rounded bg-zinc-800 text-white border border-zinc-700">
+                              {m.scores?.llmStatsScore ? m.scores.llmStatsScore.toFixed(1) : '—'}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4 font-mono text-zinc-400 text-xs">
+                            {m.provider || '—'}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
               )}
             </div>
