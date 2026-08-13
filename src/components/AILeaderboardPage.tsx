@@ -515,7 +515,7 @@ export const AILeaderboardPage: React.FC<AILeaderboardPageProps> = ({
                     <Cpu className="w-3.5 h-3.5" />
                     <span>LLM Leaderboard</span>
                     <span className={`text-[10px] px-1.5 py-0.5 rounded font-mono ${activeModality === 'llm' ? 'bg-zinc-200 text-black' : 'bg-zinc-800 text-zinc-400'}`}>
-                      {globalModels.filter(m => m.modality === 'llm' || !m.modality).length || globalModels.length || 0}
+                      {globalModels.filter(m => m.modality === 'llm' || !m.modality).length}
                     </span>
                   </button>
 
@@ -530,7 +530,7 @@ export const AILeaderboardPage: React.FC<AILeaderboardPageProps> = ({
                     <ImageIcon className="w-3.5 h-3.5" />
                     <span>Image Generation</span>
                     <span className={`text-[10px] px-1.5 py-0.5 rounded font-mono ${activeModality === 'image' ? 'bg-zinc-200 text-black' : 'bg-zinc-800 text-zinc-400'}`}>
-                      {globalModels.filter(m => m.modality === 'image' || m.inModalities?.includes('image') || m.outModalities?.includes('image')).length}
+                      {globalModels.filter(m => m.modality === 'image').length}
                     </span>
                   </button>
 
@@ -545,7 +545,7 @@ export const AILeaderboardPage: React.FC<AILeaderboardPageProps> = ({
                     <Video className="w-3.5 h-3.5" />
                     <span>Video Generation</span>
                     <span className={`text-[10px] px-1.5 py-0.5 rounded font-mono ${activeModality === 'video' ? 'bg-zinc-200 text-black' : 'bg-zinc-800 text-zinc-400'}`}>
-                      {globalModels.filter(m => m.modality === 'video' || m.inModalities?.includes('video') || m.outModalities?.includes('video')).length}
+                      {globalModels.filter(m => m.modality === 'video').length}
                     </span>
                   </button>
 
@@ -560,7 +560,7 @@ export const AILeaderboardPage: React.FC<AILeaderboardPageProps> = ({
                     <Volume2 className="w-3.5 h-3.5" />
                     <span>Text-to-Speech</span>
                     <span className={`text-[10px] px-1.5 py-0.5 rounded font-mono ${activeModality === 'tts' ? 'bg-zinc-200 text-black' : 'bg-zinc-800 text-zinc-400'}`}>
-                      {globalModels.filter(m => m.modality === 'tts' || m.modality === 'audio' || m.inModalities?.includes('audio') || m.outModalities?.includes('audio')).length}
+                      {globalModels.filter(m => m.modality === 'tts').length}
                     </span>
                   </button>
 
@@ -575,7 +575,7 @@ export const AILeaderboardPage: React.FC<AILeaderboardPageProps> = ({
                     <Mic className="w-3.5 h-3.5" />
                     <span>Speech-to-Text</span>
                     <span className={`text-[10px] px-1.5 py-0.5 rounded font-mono ${activeModality === 'stt' ? 'bg-zinc-200 text-black' : 'bg-zinc-800 text-zinc-400'}`}>
-                      {globalModels.filter(m => m.modality === 'stt' || m.modality === 'audio' || m.inModalities?.includes('audio') || m.outModalities?.includes('audio')).length}
+                      {globalModels.filter(m => m.modality === 'stt').length}
                     </span>
                   </button>
                 </div>

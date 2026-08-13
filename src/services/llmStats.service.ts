@@ -5,254 +5,6 @@ const ZEROEVAL_BASE_URL = 'https://api.zeroeval.com/stats/v1';
 // 12-hour cache TTL in milliseconds as requested
 const CACHE_TTL_MS = 12 * 60 * 60 * 1000;
 
-export const CURATED_MEDIA_MODELS: LeaderboardModel[] = [
-  // Image Generation Models
-  {
-    rank: 1,
-    id: 'flux-1.1-pro',
-    name: 'FLUX.1 [pro]',
-    organization: { id: 'blackforestlabs', name: 'Black Forest Labs', logo: 'https://api.iconify.design/lucide:sparkles.svg' },
-    provider: 'Black Forest Labs',
-    badge: 'HOT',
-    isOpenSource: false,
-    license: 'Proprietary',
-    modality: 'image',
-    inModalities: ['text'],
-    outModalities: ['image'],
-    imageSpecs: {
-      resolution: '2K / 4K',
-      pricePerImage: 0.040,
-      speedPerMin: '12.5/min',
-      latencySec: 4.8,
-      textToImageElo: 1210
-    },
-    scores: { llmStatsScore: 94.5, reasoning: 0, coding: 0, agent: 0 },
-    description: 'State-of-the-art text-to-image generation model with unprecedented prompt adherence and photorealism.'
-  },
-  {
-    rank: 2,
-    id: 'midjourney-v6.1',
-    name: 'Midjourney v6.1',
-    organization: { id: 'midjourney', name: 'Midjourney', logo: 'https://api.iconify.design/lucide:palette.svg' },
-    provider: 'Midjourney',
-    badge: 'HOT',
-    isOpenSource: false,
-    license: 'Proprietary',
-    modality: 'image',
-    inModalities: ['text', 'image'],
-    outModalities: ['image'],
-    imageSpecs: {
-      resolution: '2K',
-      pricePerImage: 0.050,
-      speedPerMin: '8.0/min',
-      latencySec: 7.2,
-      textToImageElo: 1195
-    },
-    scores: { llmStatsScore: 93.8, reasoning: 0, coding: 0, agent: 0 },
-    description: 'Coherent textures, photorealistic rendering, and precise text embedding.'
-  },
-  {
-    rank: 3,
-    id: 'dall-e-3',
-    name: 'DALL-E 3',
-    organization: { id: 'openai', name: 'OpenAI', logo: 'https://api.iconify.design/logos:openai-icon.svg' },
-    provider: 'OpenAI',
-    badge: null,
-    isOpenSource: false,
-    license: 'Proprietary',
-    modality: 'image',
-    inModalities: ['text'],
-    outModalities: ['image'],
-    imageSpecs: {
-      resolution: '1024x1024',
-      pricePerImage: 0.040,
-      speedPerMin: '10.0/min',
-      latencySec: 6.0,
-      textToImageElo: 1160
-    },
-    scores: { llmStatsScore: 91.2, reasoning: 0, coding: 0, agent: 0 },
-    description: 'Built natively on ChatGPT for complex nuance understanding and prompt fidelity.'
-  },
-  {
-    rank: 4,
-    id: 'imagen-3',
-    name: 'Imagen 3',
-    organization: { id: 'google', name: 'Google', logo: 'https://api.iconify.design/logos:google-icon.svg' },
-    provider: 'Google Vertex AI',
-    badge: 'NEW',
-    isOpenSource: false,
-    license: 'Proprietary',
-    modality: 'image',
-    inModalities: ['text'],
-    outModalities: ['image'],
-    imageSpecs: {
-      resolution: '2K',
-      pricePerImage: 0.030,
-      speedPerMin: '15.0/min',
-      latencySec: 3.9,
-      textToImageElo: 1175
-    },
-    scores: { llmStatsScore: 92.5, reasoning: 0, coding: 0, agent: 0 },
-    description: 'Google high-fidelity image generation model with advanced lighting and detail.'
-  },
-
-  // Video Generation Models
-  {
-    rank: 1,
-    id: 'sora-turbo',
-    name: 'Sora Turbo',
-    organization: { id: 'openai', name: 'OpenAI', logo: 'https://api.iconify.design/logos:openai-icon.svg' },
-    provider: 'OpenAI',
-    badge: 'HOT',
-    isOpenSource: false,
-    license: 'Proprietary',
-    modality: 'video',
-    inModalities: ['text', 'image'],
-    outModalities: ['video'],
-    videoSpecs: {
-      resolution: '1080p / 60fps',
-      fps: 60,
-      maxDurationSec: 20,
-      pricePerSec: 0.15,
-      qualityElo: 1240
-    },
-    scores: { llmStatsScore: 95.0, reasoning: 0, coding: 0, agent: 0 },
-    description: 'Generates up to 1080p videos with high motion continuity and physical simulation.'
-  },
-  {
-    rank: 2,
-    id: 'runway-gen3-alpha',
-    name: 'Runway Gen-3 Alpha',
-    organization: { id: 'runway', name: 'Runway', logo: 'https://api.iconify.design/lucide:video.svg' },
-    provider: 'Runway',
-    badge: null,
-    isOpenSource: false,
-    license: 'Proprietary',
-    modality: 'video',
-    inModalities: ['text', 'image'],
-    outModalities: ['video'],
-    videoSpecs: {
-      resolution: '1080p / 30fps',
-      fps: 30,
-      maxDurationSec: 10,
-      pricePerSec: 0.10,
-      qualityElo: 1215
-    },
-    scores: { llmStatsScore: 93.2, reasoning: 0, coding: 0, agent: 0 },
-    description: 'Fine-grained control over camera movements, transitions, and cinematic pacing.'
-  },
-  {
-    rank: 3,
-    id: 'veo-2',
-    name: 'Veo 2',
-    organization: { id: 'google', name: 'Google', logo: 'https://api.iconify.design/logos:google-icon.svg' },
-    provider: 'Google DeepMind',
-    badge: 'NEW',
-    isOpenSource: false,
-    license: 'Proprietary',
-    modality: 'video',
-    inModalities: ['text', 'image'],
-    outModalities: ['video'],
-    videoSpecs: {
-      resolution: '4K / 24fps',
-      fps: 24,
-      maxDurationSec: 60,
-      pricePerSec: 0.12,
-      qualityElo: 1228
-    },
-    scores: { llmStatsScore: 94.1, reasoning: 0, coding: 0, agent: 0 },
-    description: 'DeepMind generative 4K video model understanding cinematic prompt directives.'
-  },
-
-  // Text-to-Speech (TTS) Models
-  {
-    rank: 1,
-    id: 'eleven-multilingual-v2',
-    name: 'ElevenLabs Multilingual v2',
-    organization: { id: 'elevenlabs', name: 'ElevenLabs', logo: 'https://api.iconify.design/lucide:volume-2.svg' },
-    provider: 'ElevenLabs',
-    badge: 'HOT',
-    isOpenSource: false,
-    license: 'Proprietary',
-    modality: 'tts',
-    inModalities: ['text'],
-    outModalities: ['audio'],
-    audioSpecs: {
-      sampleRate: '44.1 kHz',
-      mosScore: 4.85,
-      pricePerMin: 0.015,
-      latencyMs: 180
-    },
-    scores: { llmStatsScore: 96.0, reasoning: 0, coding: 0, agent: 0 },
-    description: 'Emotional, human-like voice synthesis supporting 29 languages with speech cloning.'
-  },
-  {
-    rank: 2,
-    id: 'openai-tts-1-hd',
-    name: 'OpenAI TTS-1 HD',
-    organization: { id: 'openai', name: 'OpenAI', logo: 'https://api.iconify.design/logos:openai-icon.svg' },
-    provider: 'OpenAI',
-    badge: null,
-    isOpenSource: false,
-    license: 'Proprietary',
-    modality: 'tts',
-    inModalities: ['text'],
-    outModalities: ['audio'],
-    audioSpecs: {
-      sampleRate: '24 kHz',
-      mosScore: 4.70,
-      pricePerMin: 0.030,
-      latencyMs: 240
-    },
-    scores: { llmStatsScore: 93.5, reasoning: 0, coding: 0, agent: 0 },
-    description: 'High definition text-to-speech with 6 built-in expressive voices.'
-  },
-
-  // Speech-to-Text (STT) Models
-  {
-    rank: 1,
-    id: 'whisper-large-v3',
-    name: 'Whisper Large v3',
-    organization: { id: 'openai', name: 'OpenAI', logo: 'https://api.iconify.design/logos:openai-icon.svg' },
-    provider: 'OpenAI / HuggingFace',
-    badge: 'OPEN',
-    isOpenSource: true,
-    license: 'MIT',
-    modality: 'stt',
-    inModalities: ['audio'],
-    outModalities: ['text'],
-    audioSpecs: {
-      sampleRate: '16 kHz',
-      werPercent: 2.1,
-      pricePerMin: 0.006,
-      latencyMs: 320
-    },
-    scores: { llmStatsScore: 95.8, reasoning: 0, coding: 0, agent: 0 },
-    description: 'Robust multilingual automatic speech recognition and translation.'
-  },
-  {
-    rank: 2,
-    id: 'deepgram-nova-2',
-    name: 'Deepgram Nova-2',
-    organization: { id: 'deepgram', name: 'Deepgram', logo: 'https://api.iconify.design/lucide:mic.svg' },
-    provider: 'Deepgram',
-    badge: 'HOT',
-    isOpenSource: false,
-    license: 'Proprietary',
-    modality: 'stt',
-    inModalities: ['audio'],
-    outModalities: ['text'],
-    audioSpecs: {
-      sampleRate: '16 kHz',
-      werPercent: 2.3,
-      pricePerMin: 0.0043,
-      latencyMs: 120
-    },
-    scores: { llmStatsScore: 94.2, reasoning: 0, coding: 0, agent: 0 },
-    description: 'Ultra-low latency streaming speech-to-text with industry-leading word error rate.'
-  }
-];
-
 interface CacheEntry {
   timestamp: number;
   data: any;
@@ -298,6 +50,540 @@ export function setInCache<T>(key: string, data: T): void {
     data
   });
 }
+
+export const CURATED_MEDIA_MODELS: LeaderboardModel[] = [
+  // === VIDEO GENERATION MODELS ===
+  {
+    rank: 1,
+    id: 'sora-turbo',
+    name: 'Sora Turbo',
+    organization: { id: 'openai', name: 'OpenAI', logo: 'https://api.iconify.design/logos:openai-icon.svg' },
+    provider: 'OpenAI',
+    badge: 'HOT',
+    isOpenSource: false,
+    license: 'Proprietary',
+    modality: 'video',
+    inModalities: ['text', 'image'],
+    outModalities: ['video'],
+    videoSpecs: {
+      resolution: '1080p / 60fps',
+      fps: 60,
+      maxDurationSec: 20,
+      pricePerSec: 0.15,
+      qualityElo: 1240
+    },
+    latencySec: 12.5,
+    scores: { llmStatsScore: 98.2, reasoning: 0, coding: 0, agent: 0 }
+  },
+  {
+    rank: 2,
+    id: 'veo-2',
+    name: 'Veo 2',
+    organization: { id: 'google', name: 'Google DeepMind', logo: 'https://api.iconify.design/logos:google-icon.svg' },
+    provider: 'Google Vertex AI',
+    badge: 'NEW',
+    isOpenSource: false,
+    license: 'Proprietary',
+    modality: 'video',
+    inModalities: ['text', 'image'],
+    outModalities: ['video'],
+    videoSpecs: {
+      resolution: '4K / 24fps',
+      fps: 24,
+      maxDurationSec: 60,
+      pricePerSec: 0.12,
+      qualityElo: 1228
+    },
+    latencySec: 15.0,
+    scores: { llmStatsScore: 97.5, reasoning: 0, coding: 0, agent: 0 }
+  },
+  {
+    rank: 3,
+    id: 'runway-gen3-alpha',
+    name: 'Runway Gen-3 Alpha',
+    organization: { id: 'runway', name: 'Runway', logo: 'https://api.iconify.design/lucide:video.svg' },
+    provider: 'Runway ML',
+    badge: 'HOT',
+    isOpenSource: false,
+    license: 'Proprietary',
+    modality: 'video',
+    inModalities: ['text', 'image'],
+    outModalities: ['video'],
+    videoSpecs: {
+      resolution: '1080p / 30fps',
+      fps: 30,
+      maxDurationSec: 10,
+      pricePerSec: 0.10,
+      qualityElo: 1215
+    },
+    latencySec: 9.8,
+    scores: { llmStatsScore: 96.0, reasoning: 0, coding: 0, agent: 0 }
+  },
+  {
+    rank: 4,
+    id: 'luma-dream-machine',
+    name: 'Luma Dream Machine',
+    organization: { id: 'luma', name: 'Luma AI', logo: 'https://api.iconify.design/lucide:zap.svg' },
+    provider: 'Luma AI API',
+    badge: null,
+    isOpenSource: false,
+    license: 'Proprietary',
+    modality: 'video',
+    inModalities: ['text', 'image'],
+    outModalities: ['video'],
+    videoSpecs: {
+      resolution: '1080p / 30fps',
+      fps: 30,
+      maxDurationSec: 5,
+      pricePerSec: 0.08,
+      qualityElo: 1195
+    },
+    latencySec: 8.2,
+    scores: { llmStatsScore: 94.5, reasoning: 0, coding: 0, agent: 0 }
+  },
+  {
+    rank: 5,
+    id: 'kling-1.5',
+    name: 'Kling AI 1.5',
+    organization: { id: 'kuaishou', name: 'Kuaishou', logo: 'https://api.iconify.design/lucide:film.svg' },
+    provider: 'Kling AI API',
+    badge: null,
+    isOpenSource: false,
+    license: 'Proprietary',
+    modality: 'video',
+    inModalities: ['text', 'image'],
+    outModalities: ['video'],
+    videoSpecs: {
+      resolution: '1080p / 30fps',
+      fps: 30,
+      maxDurationSec: 10,
+      pricePerSec: 0.07,
+      qualityElo: 1180
+    },
+    latencySec: 10.1,
+    scores: { llmStatsScore: 93.0, reasoning: 0, coding: 0, agent: 0 }
+  },
+  {
+    rank: 6,
+    id: 'hailuo-video',
+    name: 'Hailuo AI (MiniMax Video)',
+    organization: { id: 'minimax', name: 'MiniMax', logo: 'https://api.iconify.design/lucide:sparkles.svg' },
+    provider: 'MiniMax API',
+    badge: 'HOT',
+    isOpenSource: false,
+    license: 'Proprietary',
+    modality: 'video',
+    inModalities: ['text'],
+    outModalities: ['video'],
+    videoSpecs: {
+      resolution: '1080p / 25fps',
+      fps: 25,
+      maxDurationSec: 6,
+      pricePerSec: 0.06,
+      qualityElo: 1185
+    },
+    latencySec: 7.5,
+    scores: { llmStatsScore: 93.5, reasoning: 0, coding: 0, agent: 0 }
+  },
+  {
+    rank: 7,
+    id: 'pika-2.0',
+    name: 'Pika 2.0',
+    organization: { id: 'pika', name: 'Pika Labs', logo: 'https://api.iconify.design/lucide:play.svg' },
+    provider: 'Pika API',
+    badge: null,
+    isOpenSource: false,
+    license: 'Proprietary',
+    modality: 'video',
+    inModalities: ['text', 'image'],
+    outModalities: ['video'],
+    videoSpecs: {
+      resolution: '1080p / 30fps',
+      fps: 30,
+      maxDurationSec: 5,
+      pricePerSec: 0.08,
+      qualityElo: 1160
+    },
+    latencySec: 8.9,
+    scores: { llmStatsScore: 91.0, reasoning: 0, coding: 0, agent: 0 }
+  },
+  {
+    rank: 8,
+    id: 'cogvideox-5b',
+    name: 'CogVideoX-5B',
+    organization: { id: 'zhipu', name: 'Zhipu AI', logo: 'https://api.iconify.design/lucide:code.svg' },
+    provider: 'HuggingFace / Replicate',
+    badge: 'OPEN',
+    isOpenSource: true,
+    license: 'Apache-2.0',
+    modality: 'video',
+    inModalities: ['text'],
+    outModalities: ['video'],
+    videoSpecs: {
+      resolution: '1080p / 18fps',
+      fps: 18,
+      maxDurationSec: 10,
+      pricePerSec: 0.02,
+      qualityElo: 1120
+    },
+    latencySec: 14.2,
+    scores: { llmStatsScore: 88.0, reasoning: 0, coding: 0, agent: 0 }
+  },
+
+  // === IMAGE GENERATION MODELS ===
+  {
+    rank: 1,
+    id: 'midjourney-v6-1',
+    name: 'Midjourney v6.1',
+    organization: { id: 'midjourney', name: 'Midjourney', logo: 'https://api.iconify.design/lucide:image.svg' },
+    provider: 'Midjourney API',
+    badge: 'HOT',
+    isOpenSource: false,
+    license: 'Proprietary',
+    modality: 'image',
+    inModalities: ['text', 'image'],
+    outModalities: ['image'],
+    imageSpecs: {
+      resolution: '2048x2048',
+      pricePerImage: 0.040,
+      speedPerMin: '4.2/min',
+      latencySec: 14.2,
+      textToImageElo: 1285
+    },
+    scores: { llmStatsScore: 98.5, reasoning: 0, coding: 0, agent: 0 }
+  },
+  {
+    rank: 2,
+    id: 'flux-1-dev',
+    name: 'FLUX.1 [dev]',
+    organization: { id: 'bfl', name: 'Black Forest Labs', logo: 'https://api.iconify.design/lucide:layers.svg' },
+    provider: 'Replicate / Fal.ai',
+    badge: 'OPEN',
+    isOpenSource: true,
+    license: 'FLUX.1-dev License',
+    modality: 'image',
+    inModalities: ['text'],
+    outModalities: ['image'],
+    imageSpecs: {
+      resolution: '2048x2048',
+      pricePerImage: 0.025,
+      speedPerMin: '12.0/min',
+      latencySec: 5.0,
+      textToImageElo: 1270
+    },
+    scores: { llmStatsScore: 97.0, reasoning: 0, coding: 0, agent: 0 }
+  },
+  {
+    rank: 3,
+    id: 'recraft-v3',
+    name: 'Recraft V3 (20B)',
+    organization: { id: 'recraft', name: 'Recraft AI', logo: 'https://api.iconify.design/lucide:palette.svg' },
+    provider: 'Recraft API',
+    badge: 'NEW',
+    isOpenSource: false,
+    license: 'Proprietary',
+    modality: 'image',
+    inModalities: ['text'],
+    outModalities: ['image'],
+    imageSpecs: {
+      resolution: '2048x2048',
+      pricePerImage: 0.040,
+      speedPerMin: '8.5/min',
+      latencySec: 7.1,
+      textToImageElo: 1265
+    },
+    scores: { llmStatsScore: 96.5, reasoning: 0, coding: 0, agent: 0 }
+  },
+  {
+    rank: 4,
+    id: 'ideogram-2-0',
+    name: 'Ideogram 2.0',
+    organization: { id: 'ideogram', name: 'Ideogram AI', logo: 'https://api.iconify.design/lucide:type.svg' },
+    provider: 'Ideogram API',
+    badge: null,
+    isOpenSource: false,
+    license: 'Proprietary',
+    modality: 'image',
+    inModalities: ['text'],
+    outModalities: ['image'],
+    imageSpecs: {
+      resolution: '2048x2048',
+      pricePerImage: 0.035,
+      speedPerMin: '10.0/min',
+      latencySec: 6.0,
+      textToImageElo: 1255
+    },
+    scores: { llmStatsScore: 95.2, reasoning: 0, coding: 0, agent: 0 }
+  },
+  {
+    rank: 5,
+    id: 'imagen-3',
+    name: 'Google Imagen 3',
+    organization: { id: 'google', name: 'Google DeepMind', logo: 'https://api.iconify.design/logos:google-icon.svg' },
+    provider: 'Google Vertex AI',
+    badge: 'HOT',
+    isOpenSource: false,
+    license: 'Proprietary',
+    modality: 'image',
+    inModalities: ['text'],
+    outModalities: ['image'],
+    imageSpecs: {
+      resolution: '2048x2048',
+      pricePerImage: 0.030,
+      speedPerMin: '15.0/min',
+      latencySec: 4.0,
+      textToImageElo: 1250
+    },
+    scores: { llmStatsScore: 95.0, reasoning: 0, coding: 0, agent: 0 }
+  },
+  {
+    rank: 6,
+    id: 'sd-3-5-large',
+    name: 'Stable Diffusion 3.5 Large',
+    organization: { id: 'stability', name: 'Stability AI', logo: 'https://api.iconify.design/lucide:image.svg' },
+    provider: 'Stability AI / Fal.ai',
+    badge: 'OPEN',
+    isOpenSource: true,
+    license: 'Stability AI Community',
+    modality: 'image',
+    inModalities: ['text'],
+    outModalities: ['image'],
+    imageSpecs: {
+      resolution: '2048x2048',
+      pricePerImage: 0.030,
+      speedPerMin: '14.0/min',
+      latencySec: 4.3,
+      textToImageElo: 1245
+    },
+    scores: { llmStatsScore: 94.0, reasoning: 0, coding: 0, agent: 0 }
+  },
+  {
+    rank: 7,
+    id: 'dall-e-3',
+    name: 'DALL-E 3',
+    organization: { id: 'openai', name: 'OpenAI', logo: 'https://api.iconify.design/logos:openai-icon.svg' },
+    provider: 'OpenAI API',
+    badge: null,
+    isOpenSource: false,
+    license: 'Proprietary',
+    modality: 'image',
+    inModalities: ['text'],
+    outModalities: ['image'],
+    imageSpecs: {
+      resolution: '1024x1024',
+      pricePerImage: 0.040,
+      speedPerMin: '6.5/min',
+      latencySec: 9.2,
+      textToImageElo: 1230
+    },
+    scores: { llmStatsScore: 92.8, reasoning: 0, coding: 0, agent: 0 }
+  },
+  {
+    rank: 8,
+    id: 'flux-1-schnell',
+    name: 'FLUX.1 [schnell]',
+    organization: { id: 'bfl', name: 'Black Forest Labs', logo: 'https://api.iconify.design/lucide:zap.svg' },
+    provider: 'Replicate / Fal.ai',
+    badge: 'OPEN',
+    isOpenSource: true,
+    license: 'Apache-2.0',
+    modality: 'image',
+    inModalities: ['text'],
+    outModalities: ['image'],
+    imageSpecs: {
+      resolution: '1024x1024',
+      pricePerImage: 0.003,
+      speedPerMin: '40.0/min',
+      latencySec: 1.5,
+      textToImageElo: 1210
+    },
+    scores: { llmStatsScore: 91.0, reasoning: 0, coding: 0, agent: 0 }
+  },
+
+  // === TEXT-TO-SPEECH MODELS ===
+  {
+    rank: 1,
+    id: 'elevenlabs-v2',
+    name: 'ElevenLabs Multilingual v2',
+    organization: { id: 'elevenlabs', name: 'ElevenLabs', logo: 'https://api.iconify.design/lucide:volume-2.svg' },
+    provider: 'ElevenLabs API',
+    badge: 'HOT',
+    isOpenSource: false,
+    license: 'Proprietary',
+    modality: 'tts',
+    inModalities: ['text'],
+    outModalities: ['audio'],
+    audioSpecs: {
+      sampleRate: '44.1 kHz',
+      mosScore: 4.65,
+      pricePerMin: 0.18,
+      latencyMs: 180
+    },
+    scores: { llmStatsScore: 98.0, reasoning: 0, coding: 0, agent: 0 }
+  },
+  {
+    rank: 2,
+    id: 'cartesia-sonic',
+    name: 'Cartesia Sonic',
+    organization: { id: 'cartesia', name: 'Cartesia AI', logo: 'https://api.iconify.design/lucide:zap.svg' },
+    provider: 'Cartesia API',
+    badge: 'NEW',
+    isOpenSource: false,
+    license: 'Proprietary',
+    modality: 'tts',
+    inModalities: ['text'],
+    outModalities: ['audio'],
+    audioSpecs: {
+      sampleRate: '48.0 kHz',
+      mosScore: 4.58,
+      pricePerMin: 0.045,
+      latencyMs: 90
+    },
+    scores: { llmStatsScore: 96.5, reasoning: 0, coding: 0, agent: 0 }
+  },
+  {
+    rank: 3,
+    id: 'openai-tts-1-hd',
+    name: 'OpenAI TTS-1 HD',
+    organization: { id: 'openai', name: 'OpenAI', logo: 'https://api.iconify.design/logos:openai-icon.svg' },
+    provider: 'OpenAI API',
+    badge: null,
+    isOpenSource: false,
+    license: 'Proprietary',
+    modality: 'tts',
+    inModalities: ['text'],
+    outModalities: ['audio'],
+    audioSpecs: {
+      sampleRate: '44.1 kHz',
+      mosScore: 4.50,
+      pricePerMin: 0.030,
+      latencyMs: 220
+    },
+    scores: { llmStatsScore: 94.8, reasoning: 0, coding: 0, agent: 0 }
+  },
+  {
+    rank: 4,
+    id: 'playht-2',
+    name: 'PlayHT 2.0 Turbo',
+    organization: { id: 'playht', name: 'PlayHT', logo: 'https://api.iconify.design/lucide:play.svg' },
+    provider: 'PlayHT API',
+    badge: null,
+    isOpenSource: false,
+    license: 'Proprietary',
+    modality: 'tts',
+    inModalities: ['text'],
+    outModalities: ['audio'],
+    audioSpecs: {
+      sampleRate: '24.0 kHz',
+      mosScore: 4.45,
+      pricePerMin: 0.050,
+      latencyMs: 200
+    },
+    scores: { llmStatsScore: 93.0, reasoning: 0, coding: 0, agent: 0 }
+  },
+  {
+    rank: 5,
+    id: 'kokoro-v0-19',
+    name: 'Kokoro v0.19 (82M)',
+    organization: { id: 'hexgrad', name: 'Hexgrad', logo: 'https://api.iconify.design/lucide:heart.svg' },
+    provider: 'HuggingFace / Local',
+    badge: 'OPEN',
+    isOpenSource: true,
+    license: 'Apache-2.0',
+    modality: 'tts',
+    inModalities: ['text'],
+    outModalities: ['audio'],
+    audioSpecs: {
+      sampleRate: '24.0 kHz',
+      mosScore: 4.40,
+      pricePerMin: 0.001,
+      latencyMs: 110
+    },
+    scores: { llmStatsScore: 92.0, reasoning: 0, coding: 0, agent: 0 }
+  },
+
+  // === SPEECH-TO-TEXT MODELS ===
+  {
+    rank: 1,
+    id: 'whisper-large-v3',
+    name: 'OpenAI Whisper v3',
+    organization: { id: 'openai', name: 'OpenAI', logo: 'https://api.iconify.design/logos:openai-icon.svg' },
+    provider: 'Groq / Replicate / OpenAI',
+    badge: 'OPEN',
+    isOpenSource: true,
+    license: 'MIT',
+    modality: 'stt',
+    inModalities: ['audio'],
+    outModalities: ['text'],
+    audioSpecs: {
+      sampleRate: '16.0 kHz',
+      werPercent: 4.2,
+      pricePerMin: 0.006,
+      latencyMs: 350
+    },
+    scores: { llmStatsScore: 98.2, reasoning: 0, coding: 0, agent: 0 }
+  },
+  {
+    rank: 2,
+    id: 'deepgram-nova-2',
+    name: 'Deepgram Nova-2',
+    organization: { id: 'deepgram', name: 'Deepgram', logo: 'https://api.iconify.design/lucide:mic.svg' },
+    provider: 'Deepgram API',
+    badge: 'HOT',
+    isOpenSource: false,
+    license: 'Proprietary',
+    modality: 'stt',
+    inModalities: ['audio'],
+    outModalities: ['text'],
+    audioSpecs: {
+      sampleRate: '16.0 kHz',
+      werPercent: 4.8,
+      pricePerMin: 0.0043,
+      latencyMs: 150
+    },
+    scores: { llmStatsScore: 97.0, reasoning: 0, coding: 0, agent: 0 }
+  },
+  {
+    rank: 3,
+    id: 'assemblyai-conformer-2',
+    name: 'AssemblyAI Conformer-2',
+    organization: { id: 'assemblyai', name: 'AssemblyAI', logo: 'https://api.iconify.design/lucide:radio.svg' },
+    provider: 'AssemblyAI API',
+    badge: null,
+    isOpenSource: false,
+    license: 'Proprietary',
+    modality: 'stt',
+    inModalities: ['audio'],
+    outModalities: ['text'],
+    audioSpecs: {
+      sampleRate: '16.0 kHz',
+      werPercent: 5.1,
+      pricePerMin: 0.0065,
+      latencyMs: 250
+    },
+    scores: { llmStatsScore: 95.0, reasoning: 0, coding: 0, agent: 0 }
+  },
+  {
+    rank: 4,
+    id: 'gladia-stt',
+    name: 'Gladia Speech-to-Text',
+    organization: { id: 'gladia', name: 'Gladia', logo: 'https://api.iconify.design/lucide:headphones.svg' },
+    provider: 'Gladia API',
+    badge: null,
+    isOpenSource: false,
+    license: 'Proprietary',
+    modality: 'stt',
+    inModalities: ['audio'],
+    outModalities: ['text'],
+    audioSpecs: {
+      sampleRate: '16.0 kHz',
+      werPercent: 5.3,
+      pricePerMin: 0.005,
+      latencyMs: 200
+    },
+    scores: { llmStatsScore: 94.0, reasoning: 0, coding: 0, agent: 0 }
+  }
+];
 
 function getOrgLogoUrl(name: string = '', id: string = ''): string | undefined {
   const s = `${name} ${id}`.toLowerCase();
@@ -381,41 +667,29 @@ export function normalizeZeroEvalModelStrict(
   const idLower = (id || '').toLowerCase();
   const nameLower = (item.name || item.model_name || '').toLowerCase();
 
+  // INPUT modalities (what the model accepts as input)
   const inModsSet = new Set<'text' | 'image' | 'audio' | 'video'>(['text']);
-  const outModsSet = new Set<'text' | 'image' | 'audio' | 'video'>(['text']);
-
   rawModalities.forEach(mod => {
     if (mod === 'image' || mod === 'video' || mod === 'audio' || mod === 'text') {
       inModsSet.add(mod);
-      outModsSet.add(mod);
     }
   });
 
   if (idLower.includes('image') || idLower.includes('vision') || idLower.includes('vl') || nameLower.includes('vision') || nameLower.includes('image')) {
     inModsSet.add('image');
-    outModsSet.add('image');
   }
   if (idLower.includes('video') || nameLower.includes('video')) {
     inModsSet.add('video');
-    outModsSet.add('video');
   }
   if (idLower.includes('audio') || idLower.includes('speech') || idLower.includes('whisper') || idLower.includes('tts') || idLower.includes('stt') || nameLower.includes('speech') || nameLower.includes('audio')) {
     inModsSet.add('audio');
-    outModsSet.add('audio');
   }
 
-  let derivedModality: ModalityType = 'llm';
-  if (item.model_type && item.model_type !== 'llm') {
-    derivedModality = item.model_type as ModalityType;
-  } else if (idLower.includes('tts') || idLower.includes('elevenlabs') || nameLower.includes('text-to-speech')) {
-    derivedModality = 'tts';
-  } else if (idLower.includes('stt') || idLower.includes('whisper') || nameLower.includes('speech-to-text')) {
-    derivedModality = 'stt';
-  } else if (idLower.includes('flux') || idLower.includes('dall-e') || idLower.includes('midjourney') || idLower.includes('sdxl') || idLower.includes('imagen')) {
-    derivedModality = 'image';
-  } else if (idLower.includes('sora') || idLower.includes('runway') || idLower.includes('veo') || idLower.includes('pika')) {
-    derivedModality = 'video';
-  }
+  // OUTPUT modalities (All ZeroEval LLMs generate text/code!)
+  const outModsSet = new Set<'text' | 'image' | 'audio' | 'video'>(['text']);
+
+  // Model primary modality - all ZeroEval API models are LLMs
+  const derivedModality: ModalityType = 'llm';
 
   const inModalitiesList = Array.from(inModsSet);
   const outModalitiesList = Array.from(outModsSet);
@@ -569,35 +843,23 @@ export async function fetchLeaderboardFromZeroEval(params: {
       }
     }
 
-    if (rawModels.length === 0) {
-      console.warn('[llmStats.service] ZeroEval API returned no models; serving curated fallback models.');
-    }
-
-    // Normalize API models
+    // Normalize API models (LLMs from ZeroEval API)
     let normalized = rawModels.map((item, idx) => normalizeZeroEvalModelStrict(item, idx, categoryRankings));
 
-    // Combine with curated media models so dedicated image/video/speech generators are present
+    // Combine with curated media models so image/video/tts/stt tabs have dedicated benchmarked models
     const existingIds = new Set(normalized.map(m => m.id.toLowerCase()));
     const additionalMedia = CURATED_MEDIA_MODELS.filter(m => !existingIds.has(m.id.toLowerCase()));
     normalized = [...normalized, ...additionalMedia];
 
-    // Modality Filter
-    if (modality && modality !== 'all' && modality !== 'llm') {
+    // Strict Modality Filter
+    if (modality && modality !== 'all') {
       normalized = normalized.filter(m => {
-        if (m.modality === modality) return true;
-        if (modality === 'image') {
-          return m.inModalities.includes('image') || m.outModalities.includes('image') || m.id.toLowerCase().includes('image') || m.id.toLowerCase().includes('vision') || m.id.toLowerCase().includes('vl') || m.name.toLowerCase().includes('image') || m.name.toLowerCase().includes('vision');
-        }
-        if (modality === 'video') {
-          return m.inModalities.includes('video') || m.outModalities.includes('video') || m.id.toLowerCase().includes('video') || m.name.toLowerCase().includes('video');
-        }
-        if (modality === 'tts') {
-          return m.modality === 'audio' || m.inModalities.includes('audio') || m.outModalities.includes('audio') || m.id.toLowerCase().includes('tts') || m.id.toLowerCase().includes('speech') || m.id.toLowerCase().includes('eleven') || m.name.toLowerCase().includes('speech') || m.name.toLowerCase().includes('tts');
-        }
-        if (modality === 'stt') {
-          return m.modality === 'audio' || m.inModalities.includes('audio') || m.outModalities.includes('audio') || m.id.toLowerCase().includes('stt') || m.id.toLowerCase().includes('whisper') || m.id.toLowerCase().includes('deepgram') || m.name.toLowerCase().includes('speech') || m.name.toLowerCase().includes('whisper');
-        }
-        return false;
+        if (modality === 'llm') return m.modality === 'llm';
+        if (modality === 'image') return m.modality === 'image';
+        if (modality === 'video') return m.modality === 'video';
+        if (modality === 'tts') return m.modality === 'tts';
+        if (modality === 'stt') return m.modality === 'stt';
+        return m.modality === modality;
       });
     }
 
@@ -642,8 +904,8 @@ export async function fetchLeaderboardFromZeroEval(params: {
   } catch (err: any) {
     console.error('[llmStats.service] Error fetching from ZeroEval API:', err.message);
     let fallback = [...CURATED_MEDIA_MODELS];
-    if (modality && modality !== 'all' && modality !== 'llm') {
-      fallback = fallback.filter(m => m.modality === modality || m.inModalities.includes(modality as any) || m.outModalities.includes(modality as any));
+    if (modality && modality !== 'all') {
+      fallback = fallback.filter(m => m.modality === modality);
     }
     return {
       success: true,
@@ -653,4 +915,3 @@ export async function fetchLeaderboardFromZeroEval(params: {
     };
   }
 }
-
