@@ -16,7 +16,8 @@ import {
   Database,
   Wrench,
   Sparkles,
-  ExternalLink
+  ExternalLink,
+  Trophy
 } from 'lucide-react';
 import { UserUser } from '../types';
 
@@ -163,6 +164,19 @@ export const Navbar: React.FC<NavbarProps> = ({
           </button>
 
           <button
+            id="nav-tab-benchmarks"
+            onClick={() => handleNavClick('benchmarks')}
+            className={`px-2.5 py-1.5 rounded-md transition-colors cursor-pointer inline-flex items-center gap-1 ${
+              currentTab === 'benchmarks'
+                ? 'text-teal-700 font-semibold bg-teal-50/80'
+                : 'hover:text-slate-900 hover:bg-slate-100/70'
+            }`}
+          >
+            <Trophy className="w-3.5 h-3.5 text-amber-500" />
+            <span>Leaderboard</span>
+          </button>
+
+          <button
             id="nav-tab-blog"
             onClick={() => handleNavClick('blog')}
             className={`px-2.5 py-1.5 rounded-md transition-colors cursor-pointer ${
@@ -184,6 +198,13 @@ export const Navbar: React.FC<NavbarProps> = ({
             Models
           </button>
           <button
+            onClick={() => handleNavClick('benchmarks')}
+            className="px-2 py-1 rounded-md hover:text-slate-900 hover:bg-slate-100/70 cursor-pointer flex items-center gap-1"
+          >
+            <Trophy className="w-3 h-3 text-amber-500" />
+            <span>Leaderboard</span>
+          </button>
+          <button
             onClick={() => handleNavClick('agents')}
             className="px-2 py-1 rounded-md hover:text-slate-900 hover:bg-slate-100/70 cursor-pointer"
           >
@@ -194,12 +215,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             className="px-2 py-1 rounded-md hover:text-slate-900 hover:bg-slate-100/70 cursor-pointer"
           >
             Repositories
-          </button>
-          <button
-            onClick={() => handleNavClick('search', 'MCP')}
-            className="px-2 py-1 rounded-md hover:text-slate-900 hover:bg-slate-100/70 cursor-pointer"
-          >
-            MCP
           </button>
         </nav>
 
@@ -314,6 +329,18 @@ export const Navbar: React.FC<NavbarProps> = ({
               className="p-2.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 text-left hover:bg-slate-100"
             >
               <span>Compare</span>
+            </button>
+
+            <button
+              onClick={() => handleNavClick('benchmarks')}
+              className={`p-2.5 rounded-lg border text-left flex items-center gap-2 ${
+                currentTab === 'benchmarks'
+                  ? 'bg-teal-50 border-teal-200 text-teal-800 font-semibold'
+                  : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+              }`}
+            >
+              <Trophy className="w-4 h-4 text-amber-500" />
+              <span>Leaderboard</span>
             </button>
 
             <button

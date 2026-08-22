@@ -10,6 +10,7 @@ import { githubService } from './src/services/github.service';
 import { huggingFaceService } from './src/services/huggingface.service';
 import { agentCategoryService } from './src/services/agentCategoryService';
 import { kvSearchService } from './src/services/kvSearchService';
+import { llmStatsService } from './src/services/llmStats.service';
 import { BLOG_POSTS } from './src/data/blogPosts';
 import { ModelItem, AgentItem, ProjectItem, CompanyItem, SubmissionItem, AnyItem } from './src/types';
 
@@ -359,13 +360,62 @@ app.get('/api/details/huggingface', async (req: Request, res: Response) => {
   }
 });
 
+// LLM Stats Leaderboards & Benchmarks API
+app.get(['/api/leaderboard', '/api/leaderboards', '/api/leaderboards/models', '/api/benchmarks', '/benchmarks/data'], async (req: Request, res: Response) => {
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  try {
+    const forceRefresh = req.query.refresh === 'true';
+    const data = await llmStatsService.getLeaderboard(forceRefresh);
+    if (data.status === 'error' && data.models.length === 0) {
+      const statusCode = data.debug?.httpStatus && data.debug.httpStatus >= 400 ? data.debug.httpStatus : 502;
+      return res.status(statusCode).json(data);
+    }
+    res.json(data);
+  } catch (err: any) {
+    console.error('[API Leaderboards Error]', err);
+    res.status(500).json({
+      source: 'LLM_STATS',
+      sourceUrl: 'https://llm-stats.com',
+      retrievedAt: new Date().toISOString(),
+      status: 'error',
+      error: 'Unable to load live LLM Stats data',
+      details: err?.message || 'Unknown error',
+      totalModels: 0,
+      openModelsCount: 0,
+      models: [],
+      cached: false,
+      message: 'Unable to load live LLM Stats data'
+    });
+  }
+});
+
+// Manual synchronization endpoint protected from public abuse
+app.post(['/api/leaderboards/sync', '/api/benchmarks/sync'], async (req: Request, res: Response) => {
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  try {
+    const data = await llmStatsService.getLeaderboard(true);
+    res.json({
+      success: true,
+      message: 'LLM Stats leaderboard synced successfully',
+      totalModels: data.totalModels,
+      retrievedAt: data.retrievedAt
+    });
+  } catch (err: any) {
+    res.status(500).json({
+      success: false,
+      error: 'Failed to sync leaderboard with LLM Stats',
+      details: err?.message || 'Unknown error'
+    });
+  }
+});
+
 // Models API
 app.get('/api/models', (req: Request, res: Response) => {
   const models = dataSyncEngine.getItems().filter((i) => i.type === 'model');
   res.json(models);
 });
 
-app.get('/api/models/:idOrSlug', (req: Request, res: Response) => {
+app.get('/api/models/:idOrSlug', async (req: Request, res: Response) => {
   const { idOrSlug } = req.params;
   totalViewsCount++;
   const models = dataSyncEngine.getItems().filter((i) => i.type === 'model') as ModelItem[];
@@ -375,6 +425,19 @@ app.get('/api/models/:idOrSlug', (req: Request, res: Response) => {
   if (!model) {
     return res.status(404).json({ error: 'Model not found' });
   }
+
+  // Attach LLM Stats data if available
+  try {
+    const leaderboardResp = await llmStatsService.getLeaderboard();
+    if (leaderboardResp && leaderboardResp.models.length > 0) {
+      const match = llmStatsService.matchModelStats(model.name, leaderboardResp.models) ||
+                    llmStatsService.matchModelStats(model.slug, leaderboardResp.models);
+      if (match) {
+        model.llmStatsModel = match;
+      }
+    }
+  } catch (_) {}
+
   res.json(model);
 });
 
@@ -654,6 +717,20 @@ app.post('/api/sync', async (req: Request, res: Response) => {
     });
   } catch (err: any) {
     res.status(500).json({ error: 'Sync failed', details: err?.message || 'Unknown error' });
+  }
+});
+
+// Official LLM Stats Leaderboards and Benchmark Proxy Route
+app.get(['/api/leaderboards', '/api/benchmarks'], async (req: Request, res: Response) => {
+  try {
+    const forceRefresh = req.query.refresh === 'true';
+    const data = await llmStatsService.getLeaderboard(forceRefresh);
+    res.json(data);
+  } catch (err: any) {
+    res.status(500).json({
+      error: 'Failed to retrieve LLM Stats leaderboard',
+      details: err?.message || String(err)
+    });
   }
 });
 

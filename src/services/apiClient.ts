@@ -1,6 +1,7 @@
-import { AnyItem, ModelItem, AgentItem, ProjectItem, CompanyItem, SubmissionItem, ReviewItem, CommentItem } from '../types';
+import { AnyItem, ModelItem, AgentItem, ProjectItem, CompanyItem, SubmissionItem, ReviewItem, CommentItem, LLMStatsModel, LLMStatsLeaderboardResponse } from '../types';
 import { kvSearchService } from './kvSearchService';
 import { agentCategoryService } from './agentCategoryService';
+import { llmStatsService } from './llmStats.service';
 
 export const apiClient = {
   async search(
@@ -419,5 +420,43 @@ export const apiClient = {
     if (!res.ok) return 'Failed to generate AI insights.';
     const data = await res.json();
     return data.output || 'No insights returned.';
+  },
+
+  async getLeaderboard(forceRefresh = false): Promise<LLMStatsLeaderboardResponse> {
+    try {
+      const res = await fetch(`/api/leaderboards${forceRefresh ? '?refresh=true' : ''}`);
+      if (res.ok) {
+        const contentType = res.headers.get('content-type') || '';
+        if (contentType.includes('application/json')) {
+          const json = await res.json();
+          if (json && Array.isArray(json.models) && json.models.length > 0) {
+            return json;
+          }
+        }
+      }
+    } catch (e) {
+      console.warn('[apiClient] Backend leaderboards endpoint offline, using llmStatsService directly:', e);
+    }
+
+    // Direct fallback via llmStatsService with 24h KV / memory cache
+    return await llmStatsService.getLeaderboard(forceRefresh);
+  },
+
+  async getBenchmarks(forceRefresh = false): Promise<LLMStatsLeaderboardResponse> {
+    return this.getLeaderboard(forceRefresh);
+  },
+
+  async getModelStats(modelNameOrSlug: string): Promise<LLMStatsModel | undefined> {
+    try {
+      const data = await this.getLeaderboard();
+      return llmStatsService.matchModelStats(modelNameOrSlug, data.models);
+    } catch (e) {
+      console.warn('[apiClient] getModelStats error:', e);
+      return undefined;
+    }
+  },
+
+  async getBenchmarkForModel(modelNameOrSlug: string): Promise<LLMStatsModel | undefined> {
+    return this.getModelStats(modelNameOrSlug);
   }
 };

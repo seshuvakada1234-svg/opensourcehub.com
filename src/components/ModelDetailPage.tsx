@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ModelItem } from '../types';
+import { ModelItem, LLMStatsModel } from '../types';
 import { formatNumber, formatDate, isValidGithubUrl, isValidHfUrl, isValidWebUrl } from '../lib/utils';
 import {
   Cpu,
@@ -20,7 +20,13 @@ import {
   ArrowLeft,
   CheckCircle2,
   FolderGit2,
-  Globe
+  Globe,
+  Trophy,
+  Brain,
+  Code2,
+  BookOpen,
+  Calculator,
+  DollarSign
 } from 'lucide-react';
 import { apiClient } from '../services/apiClient';
 import { StarHistoryChart } from './StarHistoryChart';
@@ -51,6 +57,23 @@ export const ModelDetailPage: React.FC<ModelDetailProps> = ({
   const [isAiLoading, setIsAiLoading] = useState(false);
   const [liveCard, setLiveCard] = useState<string | null>(null);
   const [isLoadingLiveCard, setIsLoadingLiveCard] = useState(false);
+  const [llmStatsModel, setLlmStatsModel] = useState<LLMStatsModel | undefined>(model.llmStatsModel);
+
+  useEffect(() => {
+    if (!llmStatsModel) {
+      apiClient.getModelStats(model.name)
+        .then((bm) => {
+          if (bm) {
+            setLlmStatsModel(bm);
+          } else {
+            apiClient.getModelStats(model.slug).then((bmSlug) => {
+              if (bmSlug) setLlmStatsModel(bmSlug);
+            });
+          }
+        })
+        .catch((err) => console.warn('LLM Stats model match error:', err));
+    }
+  }, [model.name, model.slug, llmStatsModel]);
 
   useEffect(() => {
     if (model.hfUrl && model.hfUrl.includes('huggingface.co')) {
@@ -345,63 +368,172 @@ export const ModelDetailPage: React.FC<ModelDetailProps> = ({
         </div>
       </div>
 
-      {/* Benchmarks Section */}
+      {/* LLM Stats Benchmark Performance Section */}
       <div className="bg-white border border-slate-200/90 rounded-xl p-6 sm:p-7 space-y-5 shadow-2xs">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h3 className="text-base font-bold text-slate-900">Evaluations & Benchmark Scores</h3>
-            <p className="text-xs text-slate-500">Standardized scores across math, coding, reasoning, and arena rating.</p>
+            <div className="flex items-center gap-2">
+              <Trophy className="w-4 h-4 text-amber-500" />
+              <h3 className="text-base font-bold text-slate-900">
+                LLM Stats Verified Evaluations & Metrics
+              </h3>
+            </div>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Standardized accuracy scores, real-world throughput, and live pricing from LLM Stats.
+            </p>
           </div>
 
-          {model.benchmarks.arenaElo && (
-            <div className="px-2.5 py-1 rounded-md bg-teal-50 border border-teal-200 text-teal-800 text-xs font-bold">
-              Arena Elo: {model.benchmarks.arenaElo}
-            </div>
-          )}
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            {llmStatsModel?.score && (
+              <div className="px-2.5 py-1 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-900 font-bold">
+                LLM Stats Score: {llmStatsModel.score}
+              </div>
+            )}
+            {llmStatsModel?.speed && (
+              <div className="px-2.5 py-1 rounded-md bg-amber-50 border border-amber-200 text-amber-800 font-semibold font-mono">
+                {llmStatsModel.speed} tok/s
+              </div>
+            )}
+            {llmStatsModel?.inputPricePerMillion !== undefined && (
+              <div className="px-2.5 py-1 rounded-md bg-slate-100 border border-slate-200 text-slate-800 font-semibold font-mono">
+                ${llmStatsModel.inputPricePerMillion.toFixed(2)}/M in
+              </div>
+            )}
+          </div>
         </div>
 
+        {/* Primary Benchmark Score Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {/* Reasoning / GPQA */}
           <div className="p-4 rounded-lg bg-slate-50 border border-slate-200">
-            <p className="text-xs text-slate-500 font-semibold mb-1">MMLU Score</p>
+            <div className="flex items-center justify-between mb-1">
+              <p className="text-xs text-slate-600 font-semibold flex items-center gap-1.5">
+                <Brain className="w-3.5 h-3.5 text-purple-600" />
+                Reasoning (GPQA)
+              </p>
+              {llmStatsModel?.reasoning !== undefined && (
+                <span className="text-[10px] bg-purple-50 text-purple-800 border border-purple-200 px-1.5 py-0.2 rounded font-semibold">LLM Stats</span>
+              )}
+            </div>
             <p className="text-xl font-bold text-slate-900">
-              {model.benchmarks.mmlu !== undefined ? `${model.benchmarks.mmlu}%` : 'N/A'}
+              {llmStatsModel?.reasoning !== undefined
+                ? `${llmStatsModel.reasoning}`
+                : (model.benchmarks.humanEval !== undefined ? `${model.benchmarks.humanEval}%` : '—')}
             </p>
-            {model.benchmarks.mmlu !== undefined && (
+            {(llmStatsModel?.reasoning !== undefined || model.benchmarks.humanEval !== undefined) && (
               <div className="w-full bg-slate-200 h-1.5 rounded-full mt-2 overflow-hidden">
-                <div className="bg-teal-600 h-full rounded-full" style={{ width: `${model.benchmarks.mmlu}%` }} />
+                <div
+                  className="bg-purple-600 h-full rounded-full"
+                  style={{ width: `${Math.min(100, llmStatsModel?.reasoning ?? model.benchmarks.humanEval ?? 0)}%` }}
+                />
               </div>
             )}
           </div>
 
+          {/* Coding / SWE-bench */}
           <div className="p-4 rounded-lg bg-slate-50 border border-slate-200">
-            <p className="text-xs text-slate-500 font-semibold mb-1">HumanEval (Code)</p>
+            <div className="flex items-center justify-between mb-1">
+              <p className="text-xs text-slate-600 font-semibold flex items-center gap-1.5">
+                <Code2 className="w-3.5 h-3.5 text-blue-600" />
+                Coding (SWE-bench)
+              </p>
+              {llmStatsModel?.coding !== undefined && (
+                <span className="text-[10px] bg-blue-50 text-blue-800 border border-blue-200 px-1.5 py-0.2 rounded font-semibold">LLM Stats</span>
+              )}
+            </div>
             <p className="text-xl font-bold text-slate-900">
-              {model.benchmarks.humanEval !== undefined ? `${model.benchmarks.humanEval}%` : 'N/A'}
+              {llmStatsModel?.coding !== undefined
+                ? `${llmStatsModel.coding}`
+                : '—'}
             </p>
-            {model.benchmarks.humanEval !== undefined && (
+            {llmStatsModel?.coding !== undefined && (
               <div className="w-full bg-slate-200 h-1.5 rounded-full mt-2 overflow-hidden">
-                <div className="bg-teal-600 h-full rounded-full" style={{ width: `${model.benchmarks.humanEval}%` }} />
+                <div
+                  className="bg-blue-600 h-full rounded-full"
+                  style={{ width: `${Math.min(100, llmStatsModel.coding)}%` }}
+                />
               </div>
             )}
           </div>
 
+          {/* Math / GSM8K */}
           <div className="p-4 rounded-lg bg-slate-50 border border-slate-200">
-            <p className="text-xs text-slate-500 font-semibold mb-1">GSM8K (Math)</p>
+            <div className="flex items-center justify-between mb-1">
+              <p className="text-xs text-slate-600 font-semibold flex items-center gap-1.5">
+                <Calculator className="w-3.5 h-3.5 text-rose-600" />
+                Math (GSM8K)
+              </p>
+              {llmStatsModel?.math !== undefined && (
+                <span className="text-[10px] bg-rose-50 text-rose-800 border border-rose-200 px-1.5 py-0.2 rounded font-semibold">LLM Stats</span>
+              )}
+            </div>
             <p className="text-xl font-bold text-slate-900">
-              {model.benchmarks.gsm8k !== undefined ? `${model.benchmarks.gsm8k}%` : 'N/A'}
+              {llmStatsModel?.math !== undefined
+                ? `${llmStatsModel.math}`
+                : (model.benchmarks.gsm8k !== undefined ? `${model.benchmarks.gsm8k}%` : '—')}
             </p>
-            {model.benchmarks.gsm8k !== undefined && (
+            {(llmStatsModel?.math !== undefined || model.benchmarks.gsm8k !== undefined) && (
               <div className="w-full bg-slate-200 h-1.5 rounded-full mt-2 overflow-hidden">
-                <div className="bg-teal-600 h-full rounded-full" style={{ width: `${model.benchmarks.gsm8k}%` }} />
+                <div
+                  className="bg-rose-600 h-full rounded-full"
+                  style={{ width: `${Math.min(100, llmStatsModel?.math ?? model.benchmarks.gsm8k ?? 0)}%` }}
+                />
               </div>
             )}
           </div>
 
+          {/* Knowledge / MMLU-Pro */}
           <div className="p-4 rounded-lg bg-slate-50 border border-slate-200">
-            <p className="text-xs text-slate-500 font-semibold mb-1">Inference Speed</p>
+            <div className="flex items-center justify-between mb-1">
+              <p className="text-xs text-slate-600 font-semibold flex items-center gap-1.5">
+                <BookOpen className="w-3.5 h-3.5 text-emerald-600" />
+                MMLU-Pro (Knowledge)
+              </p>
+              {llmStatsModel?.score !== undefined && (
+                <span className="text-[10px] bg-emerald-50 text-emerald-800 border border-emerald-200 px-1.5 py-0.2 rounded font-semibold">LLM Stats</span>
+              )}
+            </div>
             <p className="text-xl font-bold text-slate-900">
-              {model.benchmarks.speedTokensSec !== undefined ? `${model.benchmarks.speedTokensSec} tok/s` : 'N/A'}
+              {llmStatsModel?.score !== undefined
+                ? `${llmStatsModel.score}`
+                : (model.benchmarks.mmlu !== undefined ? `${model.benchmarks.mmlu}%` : '—')}
             </p>
+            {(llmStatsModel?.score !== undefined || model.benchmarks.mmlu !== undefined) && (
+              <div className="w-full bg-slate-200 h-1.5 rounded-full mt-2 overflow-hidden">
+                <div
+                  className="bg-emerald-600 h-full rounded-full"
+                  style={{ width: `${Math.min(100, llmStatsModel?.score ?? model.benchmarks.mmlu ?? 0)}%` }}
+                />
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Source attribution & dataset link footer */}
+        <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-500">
+          <div className="flex items-center gap-1.5">
+            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+            <span>
+              Source: <span className="font-semibold text-slate-700">LLM Stats</span>
+            </span>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => onSelectTab('benchmarks')}
+              className="text-blue-600 hover:text-blue-800 font-semibold hover:underline cursor-pointer"
+            >
+              Compare on Leaderboard →
+            </button>
+            <a
+              href="https://llm-stats.com"
+              target="_blank"
+              rel="noreferrer"
+              className="text-slate-500 hover:text-slate-800 inline-flex items-center gap-1"
+            >
+              <span>llm-stats.com</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
           </div>
         </div>
       </div>

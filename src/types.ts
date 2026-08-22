@@ -31,6 +31,81 @@ export interface ModelBenchmarks {
   visionScore?: number; // 0 - 100 or 0 for none
 }
 
+export interface LLMStatsModel {
+  id: string;
+  name: string;
+  organization?: string;
+  organizationId?: string;
+
+  score?: number; // Normalized LLM Stats Score
+
+  reasoning?: number;
+  coding?: number;
+  math?: number;
+  research?: number;
+  agent?: number;
+  codeArena?: number;
+  toolUse?: number;
+
+  context?: number;
+  parameters?: number;
+
+  speed?: number; // Tokens / second (avg_throughput)
+  latency?: number; // ms (avg_latency)
+  ttft?: number; // ms (avg_ttft)
+  failureRate?: number;
+
+  inputPricePerMillion?: number;
+  outputPricePerMillion?: number;
+
+  license?: string;
+  country?: string;
+  tier?: 'pro' | 'lite' | string;
+  isOpenWeight?: boolean;
+
+  inputModalities?: string[];
+  outputModalities?: string[];
+  routingProviders?: string[];
+  releaseDate?: string;
+  description?: string;
+
+  benchmarks?: Record<string, number | null>;
+
+  source: 'LLM_STATS';
+  sourceUrl?: string;
+  retrievedAt: string;
+}
+
+export interface LLMStatsDebugInfo {
+  apiStatus: 'connected' | 'cached' | 'error' | 'unauthorized' | 'rate_limited';
+  httpStatus?: number;
+  lastSyncTimestamp?: string;
+  totalModelsReceived: number;
+  modelsDisplayed: number;
+  cacheStatus: 'fresh' | 'stale' | 'none';
+  cacheTTLSeconds?: number;
+  cachedAt?: string;
+  responseFields: string[];
+  error?: string | null;
+  endpointUsed?: string;
+}
+
+export interface LLMStatsLeaderboardResponse {
+  source: 'LLM_STATS';
+  sourceUrl: string;
+  retrievedAt: string;
+  sourceUpdatedAt?: string;
+  status: 'fresh' | 'stale' | 'error' | 'ok';
+  totalModels: number;
+  openModelsCount?: number;
+  models: LLMStatsModel[];
+  cached?: boolean;
+  message?: string;
+  error?: string | null;
+  errorType?: 'auth' | 'forbidden' | 'rate_limit' | 'server' | 'network' | null;
+  debug?: LLMStatsDebugInfo;
+}
+
 export interface ModelItem {
   id: string;
   type: 'model';
@@ -59,6 +134,7 @@ export interface ModelItem {
   supportsVLLM: boolean;
   supportsTransformers: boolean;
   benchmarks: ModelBenchmarks;
+  llmStatsModel?: LLMStatsModel;
   installation: {
     python?: string;
     docker?: string;

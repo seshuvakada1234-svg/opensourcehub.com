@@ -15,6 +15,8 @@ import { AgentDetailPage } from './components/AgentDetailPage';
 import { ProjectDetailPage } from './components/ProjectDetailPage';
 import { CompanyDetailPage } from './components/CompanyDetailPage';
 import { ComparePage } from './components/ComparePage';
+import { BenchmarksPage } from './components/BenchmarksPage';
+import { LLMStatsLeaderboardSection } from './components/LLMStatsLeaderboardSection';
 import { AdminDashboard } from './components/AdminDashboard';
 import { AuthModal } from './components/AuthModal';
 import { SubmitProjectModal } from './components/SubmitProjectModal';
@@ -48,6 +50,7 @@ function AppContent() {
     if (path === '/agents') return 'agents';
     if (path === '/companies') return 'companies';
     if (path === '/compare') return 'compare';
+    if (path === '/benchmarks' || path === '/leaderboard') return 'benchmarks';
     if (path === '/about') return 'about';
     if (path === '/docs') return 'docs';
     if (path === '/privacy') return 'privacy';
@@ -375,6 +378,14 @@ function AppContent() {
       { name: 'Home', item: '/' },
       { name: 'Model Comparison Matrix', item: '/compare' }
     ];
+  } else if (currentTab === 'benchmarks') {
+    canonicalPath = '/benchmarks';
+    pageTitle = 'Open Source AI Leaderboard & Benchmarks — LLM Stats Verified Scores';
+    pageDesc = 'Official open-source AI leaderboard powered by LLM Stats benchmark evaluations across reasoning, coding, math, agent execution, and throughput.';
+    breadcrumbs = [
+      { name: 'Home', item: '/' },
+      { name: 'AI Leaderboard', item: '/benchmarks' }
+    ];
   } else if (currentTab === 'blog') {
     if (selectedBlogSlug) {
       const post = BLOG_POSTS.find((p) => p.slug === selectedBlogSlug);
@@ -586,6 +597,13 @@ function AppContent() {
 
         {currentTab === 'compare' && (
           <ComparePage allModels={models} onSelectTab={handleSelectTab} />
+        )}
+
+        {currentTab === 'benchmarks' && (
+          <BenchmarksPage
+            onSelectTab={handleSelectTab}
+            onSelectModel={handleSelectModelBySlug}
+          />
         )}
 
         {currentTab === 'blog' && (

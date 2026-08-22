@@ -6,6 +6,7 @@ import {
 import { useSearch } from '../context/SearchContext';
 import { AnyItem } from '../types';
 import { formatNumber } from '../lib/utils';
+import { LLMStatsLeaderboardSection } from './LLMStatsLeaderboardSection';
 
 interface HeroSectionProps {
   onSelectTab: (tab: string, param?: string) => void;
@@ -289,88 +290,24 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           </div>
         </div>
 
-        {/* Compact Statistics Cards Row */}
-        <div className="mt-10 pt-8 border-t border-slate-200/90">
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
-            
-            {/* 1. AI Models */}
-            <div 
-              onClick={() => onSelectTab('search', 'type=model')}
-              className="bg-white rounded-xl border border-slate-200/90 p-4 shadow-2xs hover:border-teal-500/50 hover:shadow-xs transition-all cursor-pointer group"
-            >
-              <div className="flex items-center gap-2 text-slate-500 mb-1.5">
-                <Cpu className="w-4 h-4 text-teal-600 group-hover:scale-105 transition-transform" />
-                <span className="text-xs font-medium text-slate-500">AI Models</span>
-              </div>
-              <p className="text-xl sm:text-2xl font-bold text-slate-900">450+</p>
-              <p className="text-[11px] text-slate-500 mt-0.5">Open weights & LLMs</p>
-            </div>
-
-            {/* 2. Repositories */}
-            <div 
-              onClick={() => onSelectTab('search', 'type=project')}
-              className="bg-white rounded-xl border border-slate-200/90 p-4 shadow-2xs hover:border-teal-500/50 hover:shadow-xs transition-all cursor-pointer group"
-            >
-              <div className="flex items-center gap-2 text-slate-500 mb-1.5">
-                <FolderGit2 className="w-4 h-4 text-teal-600 group-hover:scale-105 transition-transform" />
-                <span className="text-xs font-medium text-slate-500">Repositories</span>
-              </div>
-              <p className="text-xl sm:text-2xl font-bold text-slate-900">12,000+</p>
-              <p className="text-[11px] text-slate-500 mt-0.5">Codebases & tools</p>
-            </div>
-
-            {/* 3. AI Agents */}
-            <div 
-              onClick={() => onSelectTab('agents')}
-              className="bg-white rounded-xl border border-slate-200/90 p-4 shadow-2xs hover:border-teal-500/50 hover:shadow-xs transition-all cursor-pointer group"
-            >
-              <div className="flex items-center gap-2 text-slate-500 mb-1.5">
-                <Bot className="w-4 h-4 text-teal-600 group-hover:scale-105 transition-transform" />
-                <span className="text-xs font-medium text-slate-500">AI Agents</span>
-              </div>
-              <p className="text-xl sm:text-2xl font-bold text-slate-900">150+</p>
-              <p className="text-[11px] text-slate-500 mt-0.5">Autonomous agents</p>
-            </div>
-
-            {/* 4. Datasets */}
-            <div 
-              onClick={() => onSelectTab('search', 'Dataset')}
-              className="bg-white rounded-xl border border-slate-200/90 p-4 shadow-2xs hover:border-teal-500/50 hover:shadow-xs transition-all cursor-pointer group"
-            >
-              <div className="flex items-center gap-2 text-slate-500 mb-1.5">
-                <Database className="w-4 h-4 text-teal-600 group-hover:scale-105 transition-transform" />
-                <span className="text-xs font-medium text-slate-500">Datasets</span>
-              </div>
-              <p className="text-xl sm:text-2xl font-bold text-slate-900">2,500+</p>
-              <p className="text-[11px] text-slate-500 mt-0.5">Training corpora</p>
-            </div>
-
-            {/* 5. Developer Tools */}
-            <div 
-              onClick={() => onSelectTab('search', 'Developer Tools')}
-              className="bg-white rounded-xl border border-slate-200/90 p-4 shadow-2xs hover:border-teal-500/50 hover:shadow-xs transition-all cursor-pointer group"
-            >
-              <div className="flex items-center gap-2 text-slate-500 mb-1.5">
-                <Wrench className="w-4 h-4 text-teal-600 group-hover:scale-105 transition-transform" />
-                <span className="text-xs font-medium text-slate-500">Dev Tools</span>
-              </div>
-              <p className="text-xl sm:text-2xl font-bold text-slate-900">3,000+</p>
-              <p className="text-[11px] text-slate-500 mt-0.5">MCP & libraries</p>
-            </div>
-
-            {/* 6. Companies */}
-            <div 
-              onClick={() => onSelectTab('companies')}
-              className="bg-white rounded-xl border border-slate-200/90 p-4 shadow-2xs hover:border-teal-500/50 hover:shadow-xs transition-all cursor-pointer group"
-            >
-              <div className="flex items-center gap-2 text-slate-500 mb-1.5">
-                <Building2 className="w-4 h-4 text-teal-600 group-hover:scale-105 transition-transform" />
-                <span className="text-xs font-medium text-slate-500">Companies</span>
-              </div>
-              <p className="text-xl sm:text-2xl font-bold text-slate-900">80+</p>
-              <p className="text-[11px] text-slate-500 mt-0.5">AI labs & creators</p>
-            </div>
-          </div>
+        {/* LLM Stats Benchmark & Performance Leaderboard */}
+        <div className="mt-8">
+          <LLMStatsLeaderboardSection
+            onSelectTab={onSelectTab}
+            onSelectModel={(name) => {
+              const matched = allItems?.find(
+                (item) =>
+                  item.type === 'model' &&
+                  (item.name.toLowerCase() === name.toLowerCase() ||
+                    item.slug.toLowerCase() === name.toLowerCase())
+              );
+              if (matched && onSelectItem) {
+                onSelectItem(matched);
+              } else {
+                onSelectTab('search', name);
+              }
+            }}
+          />
         </div>
 
         {/* Compact About Feature Blocks */}
