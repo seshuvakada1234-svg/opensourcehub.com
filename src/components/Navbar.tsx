@@ -1,9 +1,7 @@
 import React, { useState } from 'react';
 import {
   Code2,
-  PlusCircle,
   BarChart3,
-  User,
   ShieldCheck,
   Cpu,
   Bot,
@@ -12,9 +10,13 @@ import {
   RefreshCw,
   Bookmark,
   BookOpen,
-  Trophy,
   Menu,
-  X
+  X,
+  Search,
+  Database,
+  Wrench,
+  Sparkles,
+  ExternalLink
 } from 'lucide-react';
 import { UserUser } from '../types';
 
@@ -22,8 +24,8 @@ interface NavbarProps {
   currentTab: string;
   searchTypeParam?: string;
   onSelectTab: (tab: string, param?: string) => void;
-  onOpenSubmitModal: () => void;
-  onOpenAuthModal: () => void;
+  onOpenSubmitModal?: () => void;
+  onOpenAuthModal?: () => void;
   user: UserUser | null;
   onTriggerSync: () => void;
   isSyncing: boolean;
@@ -34,17 +36,12 @@ export const Navbar: React.FC<NavbarProps> = ({
   currentTab,
   searchTypeParam = 'all',
   onSelectTab,
-  onOpenSubmitModal,
-  onOpenAuthModal,
   user,
   onTriggerSync,
   isSyncing,
   lastSyncedAt
 }) => {
-  const [showUserMenu, setShowUserMenu] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-
-  const isHomepage = currentTab === 'home';
 
   const handleNavClick = (tab: string, param?: string) => {
     onSelectTab(tab, param);
@@ -52,155 +49,180 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-xl">
-      <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+    <header className="sticky top-0 z-50 w-full border-b border-slate-200/90 bg-white/95 backdrop-blur-md text-slate-800">
+      <div className="max-w-[1350px] mx-auto px-4 sm:px-6 lg:px-8 h-15 flex items-center justify-between gap-3">
+        
         {/* Brand Logo */}
         <button
           id="nav-brand-logo"
           onClick={() => handleNavClick('home')}
           className="flex items-center gap-2.5 text-left group cursor-pointer shrink-0"
         >
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 text-slate-950 p-1.5 shadow-lg shadow-emerald-500/20 group-hover:scale-105 transition-transform flex items-center justify-center font-black">
-            <Code2 className="w-5 h-5 text-slate-950" />
+          <div className="w-8 h-8 rounded-lg bg-teal-600 text-white p-1.5 shadow-xs group-hover:bg-teal-700 transition-colors flex items-center justify-center font-black">
+            <Code2 className="w-5 h-5 text-white" />
           </div>
-          <div>
-            <div className="flex items-center gap-1.5 sm:gap-2">
-              <span className="font-extrabold text-base sm:text-lg tracking-tight text-white group-hover:text-emerald-300 transition-colors">
-                OpenSource<span className="text-emerald-400">Hub</span>
-              </span>
-            </div>
+          <div className="flex items-center">
+            <span className="font-bold text-base sm:text-lg tracking-tight text-slate-900 group-hover:text-teal-700 transition-colors">
+              OpenSource<span className="text-teal-600">Hub</span>
+            </span>
           </div>
         </button>
 
         {/* Desktop Navigation Links */}
-        <nav className="hidden lg:flex items-center gap-1 text-sm font-semibold">
+        <nav className="hidden xl:flex items-center gap-1 text-[13px] font-medium text-slate-600">
           <button
-            id="nav-tab-leaderboard"
-            onClick={() => handleNavClick('leaderboard')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
-              currentTab === 'leaderboard'
-                ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30 font-bold shadow-sm shadow-amber-500/10'
-                : 'text-slate-300 hover:text-amber-300 hover:bg-slate-800/60'
+            id="nav-tab-home"
+            onClick={() => handleNavClick('home')}
+            className={`px-2.5 py-1.5 rounded-md transition-colors cursor-pointer ${
+              currentTab === 'home'
+                ? 'text-teal-700 font-semibold bg-teal-50/80'
+                : 'hover:text-slate-900 hover:bg-slate-100/70'
             }`}
           >
-            <Trophy className={`w-4 h-4 ${currentTab === 'leaderboard' ? 'text-amber-400' : 'text-amber-400/80'}`} />
-            <span>AI Leaderboard</span>
+            Home
           </button>
 
           <button
             id="nav-tab-models"
             onClick={() => handleNavClick('search', 'type=model')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+            className={`px-2.5 py-1.5 rounded-md transition-colors cursor-pointer ${
               currentTab === 'search' && searchTypeParam === 'model'
-                ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold'
-                : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
+                ? 'text-teal-700 font-semibold bg-teal-50/80'
+                : 'hover:text-slate-900 hover:bg-slate-100/70'
             }`}
           >
-            <Cpu className="w-4 h-4 text-emerald-400" />
-            <span>Models</span>
+            AI Models
+          </button>
+
+          <button
+            id="nav-tab-llms"
+            onClick={() => handleNavClick('search', 'LLM')}
+            className="px-2.5 py-1.5 rounded-md transition-colors cursor-pointer hover:text-slate-900 hover:bg-slate-100/70"
+          >
+            LLMs
           </button>
 
           <button
             id="nav-tab-agents"
             onClick={() => handleNavClick('agents')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+            className={`px-2.5 py-1.5 rounded-md transition-colors cursor-pointer ${
               currentTab === 'agents'
-                ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold'
-                : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
+                ? 'text-teal-700 font-semibold bg-teal-50/80'
+                : 'hover:text-slate-900 hover:bg-slate-100/70'
             }`}
           >
-            <Bot className="w-4 h-4 text-cyan-400" />
-            <span>Agents</span>
+            Agents
           </button>
 
           <button
             id="nav-tab-projects"
             onClick={() => handleNavClick('search', 'type=project')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+            className={`px-2.5 py-1.5 rounded-md transition-colors cursor-pointer ${
               currentTab === 'search' && searchTypeParam === 'project'
-                ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold'
-                : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
+                ? 'text-teal-700 font-semibold bg-teal-50/80'
+                : 'hover:text-slate-900 hover:bg-slate-100/70'
             }`}
           >
-            <FolderGit2 className="w-4 h-4 text-teal-400" />
-            <span>Projects</span>
+            Repositories
           </button>
 
           <button
-            id="nav-tab-companies"
-            onClick={() => handleNavClick('companies')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
-              currentTab === 'companies'
-                ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold'
-                : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
-            }`}
+            id="nav-tab-mcp"
+            onClick={() => handleNavClick('search', 'MCP')}
+            className="px-2.5 py-1.5 rounded-md transition-colors cursor-pointer hover:text-slate-900 hover:bg-slate-100/70"
           >
-            <Building2 className="w-4 h-4 text-indigo-400" />
-            <span>Companies</span>
+            MCP Servers
+          </button>
+
+          <button
+            id="nav-tab-datasets"
+            onClick={() => handleNavClick('search', 'Dataset')}
+            className="px-2.5 py-1.5 rounded-md transition-colors cursor-pointer hover:text-slate-900 hover:bg-slate-100/70"
+          >
+            Datasets
+          </button>
+
+          <button
+            id="nav-tab-tools"
+            onClick={() => handleNavClick('search', 'Developer Tools')}
+            className="px-2.5 py-1.5 rounded-md transition-colors cursor-pointer hover:text-slate-900 hover:bg-slate-100/70"
+          >
+            Developer Tools
           </button>
 
           <button
             id="nav-tab-compare"
             onClick={() => handleNavClick('compare')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+            className={`px-2.5 py-1.5 rounded-md transition-colors cursor-pointer ${
               currentTab === 'compare'
-                ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold'
-                : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
+                ? 'text-teal-700 font-semibold bg-teal-50/80'
+                : 'hover:text-slate-900 hover:bg-slate-100/70'
             }`}
           >
-            <BarChart3 className="w-4 h-4 text-zinc-300" />
-            <span>Compare</span>
+            Compare
           </button>
 
           <button
             id="nav-tab-blog"
             onClick={() => handleNavClick('blog')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
+            className={`px-2.5 py-1.5 rounded-md transition-colors cursor-pointer ${
               currentTab === 'blog'
-                ? 'bg-slate-800 text-white border border-slate-700 font-bold'
-                : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
+                ? 'text-teal-700 font-semibold bg-teal-50/80'
+                : 'hover:text-slate-900 hover:bg-slate-100/70'
             }`}
           >
-            <BookOpen className="w-4 h-4 text-purple-400" />
-            <span>Blog</span>
+            Blog
           </button>
+        </nav>
 
+        {/* Medium Screen Nav Links */}
+        <nav className="hidden md:flex xl:hidden items-center gap-1 text-[13px] font-medium text-slate-600">
           <button
-            id="nav-tab-docs"
-            onClick={() => handleNavClick('docs')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
-              currentTab === 'docs'
-                ? 'bg-slate-800 text-white border border-slate-700 font-bold'
-                : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
-            }`}
+            onClick={() => handleNavClick('search', 'type=model')}
+            className="px-2 py-1 rounded-md hover:text-slate-900 hover:bg-slate-100/70 cursor-pointer"
           >
-            <BookOpen className="w-4 h-4 text-sky-400" />
-            <span>Docs</span>
+            Models
           </button>
-
-          {user?.role === 'admin' && (
-            <button
-              id="nav-tab-admin"
-              onClick={() => handleNavClick('admin')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
-                currentTab === 'admin'
-                  ? 'bg-slate-800 text-white border border-slate-700 font-bold'
-                  : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
-              }`}
-            >
-              <ShieldCheck className="w-4 h-4 text-emerald-400" />
-              <span>Admin</span>
-            </button>
-          )}
+          <button
+            onClick={() => handleNavClick('agents')}
+            className="px-2 py-1 rounded-md hover:text-slate-900 hover:bg-slate-100/70 cursor-pointer"
+          >
+            Agents
+          </button>
+          <button
+            onClick={() => handleNavClick('search', 'type=project')}
+            className="px-2 py-1 rounded-md hover:text-slate-900 hover:bg-slate-100/70 cursor-pointer"
+          >
+            Repositories
+          </button>
+          <button
+            onClick={() => handleNavClick('search', 'MCP')}
+            className="px-2 py-1 rounded-md hover:text-slate-900 hover:bg-slate-100/70 cursor-pointer"
+          >
+            MCP
+          </button>
         </nav>
 
         {/* Right Actions */}
         <div className="flex items-center gap-2">
-          {/* Hamburger Menu Toggle Button for Mobile/Tablet */}
+          {/* Quick Search trigger */}
+          <button
+            id="nav-quick-search"
+            onClick={() => handleNavClick('search')}
+            className="flex items-center gap-2 px-3 py-1.5 bg-slate-100 hover:bg-slate-200/80 text-slate-600 hover:text-slate-900 rounded-lg text-xs font-medium border border-slate-200 transition-all cursor-pointer"
+          >
+            <Search className="w-3.5 h-3.5 text-slate-500" />
+            <span>Search directory...</span>
+            <kbd className="hidden sm:inline text-[10px] bg-white border border-slate-300 text-slate-500 px-1 py-0.2 rounded font-mono shadow-2xs">
+              /
+            </kbd>
+          </button>
+
+          {/* Mobile Menu Toggle Button */}
           <button
             id="nav-mobile-menu-toggle"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="lg:hidden flex items-center justify-center p-2 rounded-xl text-zinc-300 hover:text-white bg-zinc-900 border border-zinc-800 min-w-[44px] min-h-[44px] cursor-pointer"
+            className="xl:hidden flex items-center justify-center p-2 rounded-lg text-slate-700 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 min-w-[38px] min-h-[38px] cursor-pointer"
             aria-label="Toggle Navigation Menu"
           >
             {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -210,107 +232,109 @@ export const Navbar: React.FC<NavbarProps> = ({
 
       {/* Mobile Slide-down Menu Drawer */}
       {isMobileMenuOpen && (
-        <div className="lg:hidden border-t border-zinc-800 bg-black p-4 space-y-4 animate-in slide-in-from-top duration-200">
-          {/* Navigation Links */}
-          <div className="grid grid-cols-2 gap-2 text-sm font-semibold pt-2">
+        <div className="xl:hidden border-t border-slate-200 bg-white p-4 space-y-4 shadow-lg animate-in slide-in-from-top duration-200">
+          <div className="grid grid-cols-2 gap-2 text-sm font-medium">
             <button
-              onClick={() => handleNavClick('leaderboard')}
-              className={`flex items-center gap-2 p-3 rounded-xl border text-left min-h-[48px] ${
-                currentTab === 'leaderboard'
-                  ? 'bg-zinc-800 text-white border-zinc-600'
-                  : 'bg-zinc-900/80 text-zinc-200 border-zinc-800'
+              onClick={() => handleNavClick('home')}
+              className={`p-2.5 rounded-lg border text-left flex items-center gap-2 ${
+                currentTab === 'home'
+                  ? 'bg-teal-50 border-teal-200 text-teal-800 font-semibold'
+                  : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
               }`}
             >
-              <Trophy className="w-5 h-5 text-white" />
-              <span>AI Leaderboard</span>
+              <span>Home</span>
             </button>
 
             <button
               onClick={() => handleNavClick('search', 'type=model')}
-              className={`flex items-center gap-2 p-3 rounded-xl border text-left min-h-[48px] ${
+              className={`p-2.5 rounded-lg border text-left flex items-center gap-2 ${
                 currentTab === 'search' && searchTypeParam === 'model'
-                  ? 'bg-zinc-800 text-white border-zinc-600'
-                  : 'bg-zinc-900/80 text-zinc-200 border-zinc-800'
+                  ? 'bg-teal-50 border-teal-200 text-teal-800 font-semibold'
+                  : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
               }`}
             >
-              <Cpu className="w-5 h-5 text-white" />
+              <Cpu className="w-4 h-4 text-teal-600" />
               <span>AI Models</span>
             </button>
 
             <button
+              onClick={() => handleNavClick('search', 'LLM')}
+              className="p-2.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 text-left hover:bg-slate-100"
+            >
+              <span>LLMs</span>
+            </button>
+
+            <button
               onClick={() => handleNavClick('agents')}
-              className={`flex items-center gap-2 p-3 rounded-xl border text-left min-h-[48px] ${
+              className={`p-2.5 rounded-lg border text-left flex items-center gap-2 ${
                 currentTab === 'agents'
-                  ? 'bg-zinc-800 text-white border-zinc-600'
-                  : 'bg-zinc-900/80 text-zinc-200 border-zinc-800'
+                  ? 'bg-teal-50 border-teal-200 text-teal-800 font-semibold'
+                  : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
               }`}
             >
-              <Bot className="w-5 h-5 text-white" />
+              <Bot className="w-4 h-4 text-teal-600" />
               <span>Agents</span>
             </button>
 
             <button
               onClick={() => handleNavClick('search', 'type=project')}
-              className={`flex items-center gap-2 p-3 rounded-xl border text-left min-h-[48px] ${
+              className={`p-2.5 rounded-lg border text-left flex items-center gap-2 ${
                 currentTab === 'search' && searchTypeParam === 'project'
-                  ? 'bg-zinc-800 text-white border-zinc-600'
-                  : 'bg-zinc-900/80 text-zinc-200 border-zinc-800'
+                  ? 'bg-teal-50 border-teal-200 text-teal-800 font-semibold'
+                  : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
               }`}
             >
-              <FolderGit2 className="w-5 h-5 text-white" />
-              <span>Projects</span>
+              <FolderGit2 className="w-4 h-4 text-teal-600" />
+              <span>Repositories</span>
             </button>
 
             <button
-              onClick={() => handleNavClick('companies')}
-              className={`flex items-center gap-2 p-3 rounded-xl border text-left min-h-[48px] ${
-                currentTab === 'companies'
-                  ? 'bg-zinc-800 text-white border-zinc-600'
-                  : 'bg-zinc-900/80 text-zinc-200 border-zinc-800'
-              }`}
+              onClick={() => handleNavClick('search', 'MCP')}
+              className="p-2.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 text-left hover:bg-slate-100"
             >
-              <Building2 className="w-5 h-5 text-white" />
-              <span>Companies</span>
+              <span>MCP Servers</span>
+            </button>
+
+            <button
+              onClick={() => handleNavClick('search', 'Dataset')}
+              className="p-2.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 text-left hover:bg-slate-100"
+            >
+              <span>Datasets</span>
+            </button>
+
+            <button
+              onClick={() => handleNavClick('search', 'Developer Tools')}
+              className="p-2.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 text-left hover:bg-slate-100"
+            >
+              <span>Developer Tools</span>
             </button>
 
             <button
               onClick={() => handleNavClick('compare')}
-              className={`flex items-center gap-2 p-3 rounded-xl border text-left min-h-[48px] ${
-                currentTab === 'compare'
-                  ? 'bg-zinc-800 text-white border-zinc-600'
-                  : 'bg-zinc-900/80 text-zinc-200 border-zinc-800'
-              }`}
+              className="p-2.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 text-left hover:bg-slate-100"
             >
-              <BarChart3 className="w-5 h-5 text-white" />
               <span>Compare</span>
             </button>
 
             <button
               onClick={() => handleNavClick('blog')}
-              className={`flex items-center gap-2 p-3 rounded-xl border text-left min-h-[48px] ${
-                currentTab === 'blog'
-                  ? 'bg-zinc-800 text-white border-zinc-600'
-                  : 'bg-zinc-900/80 text-zinc-200 border-zinc-800'
-              }`}
+              className="p-2.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 text-left hover:bg-slate-100"
             >
-              <BookOpen className="w-5 h-5 text-white" />
               <span>Blog</span>
             </button>
+          </div>
 
-            {user?.role === 'admin' && (
+          {user?.role === 'admin' && (
+            <div className="pt-2 border-t border-slate-200 flex">
               <button
                 onClick={() => handleNavClick('admin')}
-                className={`flex items-center gap-2 p-3 rounded-xl border text-left min-h-[48px] ${
-                  currentTab === 'admin'
-                    ? 'bg-zinc-800 text-white border-zinc-600'
-                    : 'bg-zinc-900/80 text-zinc-200 border-zinc-800'
-                }`}
+                className="w-full py-2.5 px-3 bg-slate-100 border border-slate-200 text-slate-800 rounded-lg text-xs font-medium flex items-center justify-center gap-1"
               >
-                <ShieldCheck className="w-5 h-5 text-white" />
-                <span>Admin</span>
+                <ShieldCheck className="w-3.5 h-3.5 text-teal-600" />
+                <span>Admin Panel</span>
               </button>
-            )}
-          </div>
+            </div>
+          )}
         </div>
       )}
     </header>

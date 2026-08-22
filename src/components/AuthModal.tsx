@@ -56,30 +56,30 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onLogin }
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-6 space-y-6 shadow-2xl relative">
+    <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+      <div className="bg-white border border-slate-200 rounded-2xl max-w-md w-full p-6 space-y-5 shadow-xl relative">
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 text-zinc-400 hover:text-white transition-colors"
+          className="absolute top-4 right-4 text-slate-400 hover:text-slate-700 transition-colors cursor-pointer p-1"
         >
-          <X className="w-5 h-5" />
+          <X className="w-4 h-4" />
         </button>
 
-        <div className="text-center space-y-2">
-          <div className="w-12 h-12 rounded-2xl bg-black border border-zinc-800 flex items-center justify-center mx-auto text-white">
-            <User className="w-6 h-6" />
+        <div className="text-center space-y-1.5 pt-1">
+          <div className="w-10 h-10 rounded-xl bg-teal-50 border border-teal-200 flex items-center justify-center mx-auto text-teal-700">
+            <User className="w-5 h-5" />
           </div>
-          <h2 className="text-2xl font-bold text-white">Sign In to OpenSourceHub</h2>
-          <p className="text-xs text-zinc-400">
+          <h2 className="text-xl font-bold text-slate-900">Sign In to OpenSourceHub</h2>
+          <p className="text-xs text-slate-500 max-w-xs mx-auto">
             Bookmark your favorite models, submit open source repos, rate tools, and post reviews.
           </p>
         </div>
 
         {/* OAuth Buttons */}
-        <div className="space-y-3">
+        <div className="space-y-2">
           <button
             onClick={handleGoogleLogin}
-            className="w-full flex items-center justify-center gap-3 px-4 py-2.5 bg-black border border-zinc-800 hover:border-zinc-700 rounded-xl text-xs font-semibold text-zinc-200 hover:text-white transition-colors cursor-pointer"
+            className="w-full flex items-center justify-center gap-2.5 px-4 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl text-xs font-semibold text-slate-700 transition-colors cursor-pointer shadow-2xs"
           >
             <img src="https://api.iconify.design/logos:google-icon.svg" alt="" className="w-4 h-4" />
             <span>Continue with Google</span>
@@ -87,46 +87,46 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onLogin }
 
           <button
             onClick={handleGithubLogin}
-            className="w-full flex items-center justify-center gap-3 px-4 py-2.5 bg-black border border-zinc-800 hover:border-zinc-700 rounded-xl text-xs font-semibold text-zinc-200 hover:text-white transition-colors cursor-pointer"
+            className="w-full flex items-center justify-center gap-2.5 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 rounded-xl text-xs font-semibold text-white transition-colors cursor-pointer shadow-2xs"
           >
             <Github className="w-4 h-4 text-white" />
             <span>Continue with GitHub</span>
           </button>
         </div>
 
-        <div className="relative text-center text-xs text-zinc-500">
-          <span className="bg-zinc-900 px-2 relative z-10">or sign in with email</span>
-          <div className="absolute top-1/2 inset-x-0 border-t border-zinc-800" />
+        <div className="relative text-center text-[11px] text-slate-400">
+          <span className="bg-white px-2 relative z-10">or sign in with email</span>
+          <div className="absolute top-1/2 inset-x-0 border-t border-slate-100" />
         </div>
 
         {/* Form */}
         <form onSubmit={handleEmailSubmit} className="space-y-3 text-xs">
           <div>
-            <label className="block text-zinc-400 mb-1">Your Name</label>
+            <label className="block text-slate-600 font-medium mb-1">Your Name</label>
             <input
               type="text"
               placeholder="Alex Rivera"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full bg-black border border-zinc-800 rounded-xl p-2.5 text-white focus:outline-none focus:ring-1 focus:ring-white"
+              className="w-full bg-white border border-slate-200 rounded-lg p-2.5 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-teal-500 shadow-2xs"
             />
           </div>
 
           <div>
-            <label className="block text-zinc-400 mb-1">Email Address</label>
+            <label className="block text-slate-600 font-medium mb-1">Email Address</label>
             <input
               type="email"
               required
               placeholder="contact@opensourcehub.in"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full bg-black border border-zinc-800 rounded-xl p-2.5 text-white focus:outline-none focus:ring-1 focus:ring-white"
+              className="w-full bg-white border border-slate-200 rounded-lg p-2.5 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-teal-500 shadow-2xs"
             />
           </div>
 
           <button
             type="submit"
-            className="w-full py-2.5 bg-white hover:bg-zinc-200 text-black rounded-xl font-bold transition-all cursor-pointer"
+            className="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg font-bold transition-colors cursor-pointer shadow-2xs mt-1"
           >
             Sign In / Register
           </button>

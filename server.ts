@@ -11,7 +11,6 @@ import { huggingFaceService } from './src/services/huggingface.service';
 import { agentCategoryService } from './src/services/agentCategoryService';
 import { kvSearchService } from './src/services/kvSearchService';
 import { BLOG_POSTS } from './src/data/blogPosts';
-import { fetchLeaderboardFromZeroEval, getZeroEvalHeaders } from './src/services/llmStats.service';
 import { ModelItem, AgentItem, ProjectItem, CompanyItem, SubmissionItem, AnyItem } from './src/types';
 
 dotenv.config();
@@ -518,176 +517,6 @@ app.get('/api/companies/:idOrSlug', (req: Request, res: Response) => {
   });
 });
 
-// LLM Stats / ZeroEval Data API Proxy (/api/llm-leaderboard & /api/stats/v1/*)
-const ZEROEVAL_BASE_URL = 'https://api.zeroeval.com/stats/v1';
-
-app.get(['/api/llm-leaderboard', '/api/stats/v1/models', '/api/leaderboard/models'], async (req: Request, res: Response) => {
-  res.setHeader('Content-Type', 'application/json; charset=utf-8');
-  try {
-    const modality = (req.query.modality as string) || 'llm';
-    const category = (req.query.category as string) || 'all';
-    const search = (req.query.search as string) || '';
-    const openSourceFilter = (req.query.openSource as string) || (req.query.openSourceFilter as string) || 'all';
-    const limit = parseInt((req.query.limit as string) || '500', 10);
-    const organization = (req.query.organization as string) || '';
-    const forceRefresh = req.query.refresh === 'true';
-
-    const result = await fetchLeaderboardFromZeroEval({
-      modality,
-      category,
-      search,
-      openSourceFilter,
-      limit,
-      organization,
-      forceRefresh
-    });
-
-    if (!result.success) {
-      return res.status(200).json({
-        success: false,
-        error: result.error || 'Live LLM Stats data is temporarily unavailable',
-        models: [],
-        total: 0,
-        isLiveData: false
-      });
-    }
-
-    return res.json({
-      success: true,
-      models: result.models,
-      total: result.total,
-      isLiveData: result.isLiveData,
-      timestamp: new Date().toISOString()
-    });
-  } catch (err: any) {
-    console.error('[ZeroEval API Handler Error]', err.message);
-    return res.status(200).json({
-      success: false,
-      error: 'Live LLM Stats data is temporarily unavailable',
-      models: [],
-      total: 0,
-      isLiveData: false
-    });
-  }
-});
-
-app.get('/api/debug/zeroeval-status', async (req: Request, res: Response) => {
-  res.setHeader('Content-Type', 'application/json; charset=utf-8');
-  const DEFAULT_KEY = 'sk_ze_K463QhUbPlU5nONwTXvlCVUC3IVPPgQ4RRS6_pViziE';
-  const apiKey = process.env.LLM_STATS_API_KEY || DEFAULT_KEY;
-  const isApiKeySet = apiKey.length > 0;
-  const maskedKey = isApiKeySet
-    ? (apiKey.length > 8 ? `${apiKey.slice(0, 4)}...${apiKey.slice(-4)}` : '****')
-    : 'NOT_SET';
-
-  const testUrl = `https://api.zeroeval.com/stats/v1/models?limit=1`;
-  let reachable = false;
-  let httpStatus: number | string = 'N/A';
-  let statusText = 'Unknown';
-  let errorMessage: string | null = null;
-  let sampleModelCount = 0;
-
-  try {
-    const testRes = await fetch(testUrl, {
-      headers: getZeroEvalHeaders(),
-      signal: AbortSignal.timeout(8000)
-    });
-    httpStatus = testRes.status;
-    statusText = testRes.statusText;
-    reachable = true;
-
-    if (testRes.ok) {
-      const data = await testRes.json();
-      if (data && Array.isArray(data.models)) {
-        sampleModelCount = data.models.length;
-      }
-    } else {
-      const text = await testRes.text().catch(() => '');
-      errorMessage = `ZeroEval API returned HTTP ${testRes.status}: ${testRes.statusText}${text ? ` - ${text.slice(0, 200)}` : ''}`;
-    }
-  } catch (err: any) {
-    errorMessage = `Connection error: ${err.message || String(err)}`;
-  }
-
-  return res.json({
-    isApiKeySet,
-    maskedKey,
-    keyLength: apiKey.length,
-    zeroEvalBaseUrl: 'https://api.zeroeval.com/stats/v1',
-    testEndpoint: testUrl,
-    reachable,
-    httpStatus,
-    statusText,
-    sampleModelCount,
-    errorMessage,
-    recommendation: !isApiKeySet
-      ? 'LLM_STATS_API_KEY is missing. Please set LLM_STATS_API_KEY in your environment configuration.'
-      : (!reachable || httpStatus !== 200
-          ? 'API key may be invalid or ZeroEval returned an error.'
-          : 'ZeroEval API integration is healthy!')
-  });
-});
-
-app.get('/api/stats/v1/models/:id', async (req: Request, res: Response) => {
-  const { id } = req.params;
-  try {
-    const remoteUrl = `${ZEROEVAL_BASE_URL}/models/${encodeURIComponent(id)}`;
-    const remoteRes = await fetch(remoteUrl, { headers: getZeroEvalHeaders() });
-    if (remoteRes.ok) {
-      const data = await remoteRes.json();
-      return res.json(data);
-    }
-  } catch (e: any) {
-    console.warn('[ZeroEval Proxy Error]', e.message);
-  }
-  return res.status(404).json({ error: 'Model not found in LLM Stats registry' });
-});
-
-app.get('/api/stats/v1/benchmarks', async (req: Request, res: Response) => {
-  try {
-    const remoteUrl = `${ZEROEVAL_BASE_URL}/benchmarks`;
-    const remoteRes = await fetch(remoteUrl, { headers: getZeroEvalHeaders() });
-    if (remoteRes.ok) {
-      const data = await remoteRes.json();
-      return res.json(data);
-    }
-  } catch (e: any) {
-    console.warn('[ZeroEval Proxy Error]', e.message);
-  }
-  return res.status(502).json({ error: 'Failed to fetch benchmarks' });
-});
-
-app.get('/api/stats/v1/rankings', async (req: Request, res: Response) => {
-  try {
-    const category = (req.query.category as string) || 'general';
-    const remoteUrl = `${ZEROEVAL_BASE_URL}/rankings?category=${encodeURIComponent(category)}`;
-    const remoteRes = await fetch(remoteUrl, { headers: getZeroEvalHeaders() });
-    if (remoteRes.ok) {
-      const data = await remoteRes.json();
-      return res.json(data);
-    }
-  } catch (e: any) {
-    console.warn('[ZeroEval Proxy Error]', e.message);
-  }
-  return res.status(502).json({ error: 'Failed to fetch rankings' });
-});
-
-app.get('/api/stats/v1/updates', async (req: Request, res: Response) => {
-  try {
-    const days = (req.query.days as string) || '30';
-    const remoteUrl = `${ZEROEVAL_BASE_URL}/updates?days=${encodeURIComponent(days)}`;
-    const remoteRes = await fetch(remoteUrl, { headers: getZeroEvalHeaders() });
-    if (remoteRes.ok) {
-      const data = await remoteRes.json();
-      return res.json(data);
-    }
-  } catch (e: any) {
-    console.warn('[ZeroEval Proxy Error]', e.message);
-  }
-  return res.status(502).json({ error: 'Failed to fetch updates' });
-});
-
-
 // Compare API
 app.post('/api/compare', (req: Request, res: Response) => {
   const { ids } = req.body as { ids: string[] };
@@ -1049,14 +878,6 @@ async function startServer() {
 
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`[OpenSourceHub Server] Running at http://localhost:${PORT}`);
-    const DEFAULT_KEY = 'sk_ze_K463QhUbPlU5nONwTXvlCVUC3IVPPgQ4RRS6_pViziE';
-    const key = process.env.LLM_STATS_API_KEY || DEFAULT_KEY;
-    const masked = key.length > 8 ? `${key.slice(0, 4)}...${key.slice(-4)}` : '****';
-    console.log(`[ZeroEval / LLM Stats] LLM_STATS_API_KEY initialized (${masked}, source: ${process.env.LLM_STATS_API_KEY ? 'env' : 'default_fallback'})`);
-    // Pre-warm ZeroEval cache on server start
-    fetchLeaderboardFromZeroEval({ modality: 'llm', limit: 100 }).catch((err) => {
-      console.warn('[ZeroEval Boot Fetch Warning]', err?.message || err);
-    });
   });
 }
 

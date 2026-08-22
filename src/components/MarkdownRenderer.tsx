@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Copy, Check, Terminal, FileCode } from 'lucide-react';
+import { Copy, Check, Terminal } from 'lucide-react';
 
 interface MarkdownRendererProps {
   content: string;
@@ -13,7 +13,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
   const [copiedCodeIndex, setCopiedCodeIndex] = useState<number | null>(null);
 
   if (!content || !content.trim()) {
-    return <p className="text-slate-500 italic text-xs">No README content available.</p>;
+    return <p className="text-slate-400 italic text-xs">No README content available.</p>;
   }
 
   const handleCopyCode = (codeText: string, idx: number) => {
@@ -22,7 +22,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
     setTimeout(() => setCopiedCodeIndex(null), 2000);
   };
 
-  // Process markdown into structured blocks (Code blocks vs Text paragraphs vs Tables vs Headings)
+  // Process markdown into structured blocks
   const blocks: Array<
     | { type: 'code'; lang: string; code: string }
     | { type: 'heading'; level: number; text: string }
@@ -93,7 +93,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
             .filter((c, idx, arr) => idx !== 0 && idx !== arr.length - 1);
 
         const headers = parseRow(tableLines[0]);
-        const dataRows = tableLines.slice(2).map(parseRow); // Skip separator row
+        const dataRows = tableLines.slice(2).map(parseRow);
         blocks.push({ type: 'table', headers, rows: dataRows });
         continue;
       }
@@ -140,31 +140,30 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
       })
     : blocks;
 
-  // Helper to render inline formatting (bold, links, code, search highlight)
+  // Helper to render inline formatting
   const renderInlineText = (text: string) => {
-    // Basic image match ![alt](url)
     const imgRegex = /!\[(.*?)\]\((.*?)\)/g;
     if (imgRegex.test(text)) {
-      return text.replace(imgRegex, (_, alt, src) => `<img src="${src}" alt="${alt}" class="max-w-full h-auto rounded-xl my-3 border border-slate-800" loading="lazy" />`);
+      return text.replace(imgRegex, (_, alt, src) => `<img src="${src}" alt="${alt}" class="max-w-full h-auto rounded-lg my-3 border border-slate-200" loading="lazy" />`);
     }
 
     let processed = text
-      .replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 text-[11px] font-mono rounded bg-slate-900 text-violet-300 border border-slate-800">$1</code>')
-      .replace(/\*\*([^*]+)\*\*/g, '<strong class="font-bold text-slate-100">$1</strong>')
-      .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noreferrer" class="text-indigo-400 hover:text-indigo-300 underline font-medium transition-colors">$1</a>');
+      .replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 text-[11px] font-mono rounded bg-slate-100 text-teal-800 border border-slate-200">$1</code>')
+      .replace(/\*\*([^*]+)\*\*/g, '<strong class="font-bold text-slate-900">$1</strong>')
+      .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noreferrer" class="text-teal-700 hover:text-teal-800 underline font-medium transition-colors">$1</a>');
 
     if (searchLower) {
       const regex = new RegExp(`(${searchLower})`, 'gi');
-      processed = processed.replace(regex, '<mark class="bg-amber-500/30 text-amber-200 px-0.5 rounded font-bold">$1</mark>');
+      processed = processed.replace(regex, '<mark class="bg-amber-100 text-amber-900 px-0.5 rounded font-semibold">$1</mark>');
     }
 
     return <span dangerouslySetInnerHTML={{ __html: processed }} />;
   };
 
   return (
-    <div className="space-y-4 text-slate-300 text-sm leading-relaxed max-w-full overflow-hidden">
+    <div className="space-y-3.5 text-slate-700 text-xs sm:text-sm leading-relaxed max-w-full overflow-hidden">
       {searchLower && displayBlocks.length === 0 && (
-        <div className="p-4 rounded-xl bg-amber-950/20 border border-amber-500/30 text-amber-300 text-xs">
+        <div className="p-3.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs">
           No matches found in README for &quot;{searchQuery}&quot;.
         </div>
       )}
@@ -174,28 +173,28 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
           return (
             <div
               key={idx}
-              className="relative my-4 bg-slate-950 border border-slate-800/90 rounded-2xl overflow-hidden font-mono text-xs shadow-xl"
+              className="relative my-3 bg-slate-900 border border-slate-800 rounded-xl overflow-hidden font-mono text-xs shadow-2xs"
             >
-              <div className="flex items-center justify-between px-4 py-2 bg-slate-900 border-b border-slate-800/80 text-slate-400 text-[11px]">
-                <span className="flex items-center gap-1.5 font-semibold text-slate-300 uppercase">
-                  <Terminal className="w-3.5 h-3.5 text-indigo-400" />
+              <div className="flex items-center justify-between px-3.5 py-1.5 bg-slate-800 border-b border-slate-700/80 text-slate-400 text-[11px]">
+                <span className="flex items-center gap-1.5 font-semibold text-slate-200 uppercase">
+                  <Terminal className="w-3.5 h-3.5 text-teal-400" />
                   {block.lang}
                 </span>
 
                 <button
                   onClick={() => handleCopyCode(block.code, idx)}
-                  className="flex items-center gap-1.5 px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg transition-colors min-h-[36px] cursor-pointer"
+                  className="flex items-center gap-1 px-2 py-0.5 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded text-[11px] transition-colors cursor-pointer"
                 >
                   {copiedCodeIndex === idx ? (
-                    <Check className="w-3.5 h-3.5 text-emerald-400" />
+                    <Check className="w-3 h-3 text-teal-400" />
                   ) : (
-                    <Copy className="w-3.5 h-3.5 text-slate-400" />
+                    <Copy className="w-3 h-3 text-slate-400" />
                   )}
                   <span>{copiedCodeIndex === idx ? 'Copied' : 'Copy'}</span>
                 </button>
               </div>
 
-              <div className="p-4 overflow-x-auto text-slate-200 text-xs leading-relaxed max-h-[500px]">
+              <div className="p-3.5 overflow-x-auto text-slate-200 text-xs leading-relaxed max-h-[450px]">
                 <pre>{block.code}</pre>
               </div>
             </div>
@@ -205,10 +204,10 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
         if (block.type === 'heading') {
           const sizeClass =
             block.level === 1
-              ? 'text-xl sm:text-2xl font-extrabold text-white mt-6 mb-3 pb-2 border-b border-slate-800'
+              ? 'text-lg sm:text-xl font-bold text-slate-900 mt-5 mb-2 pb-1.5 border-b border-slate-200'
               : block.level === 2
-              ? 'text-lg sm:text-xl font-bold text-slate-100 mt-5 mb-2 pb-1 border-b border-slate-800/60'
-              : 'text-base sm:text-lg font-semibold text-slate-200 mt-4 mb-2';
+              ? 'text-base sm:text-lg font-bold text-slate-900 mt-4 mb-2 pb-1 border-b border-slate-100'
+              : 'text-sm sm:text-base font-bold text-slate-900 mt-3 mb-1.5';
 
           if (block.level === 1) return <h1 key={idx} className={sizeClass}>{renderInlineText(block.text)}</h1>;
           if (block.level === 2) return <h2 key={idx} className={sizeClass}>{renderInlineText(block.text)}</h2>;
@@ -220,7 +219,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
           return (
             <blockquote
               key={idx}
-              className="my-3 pl-4 py-2 border-l-4 border-indigo-500 bg-indigo-500/5 text-slate-300 italic rounded-r-xl"
+              className="my-2.5 pl-3.5 py-1.5 border-l-3 border-teal-500 bg-teal-50/50 text-slate-700 italic rounded-r-lg"
             >
               {renderInlineText(block.text)}
             </blockquote>
@@ -229,22 +228,22 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
 
         if (block.type === 'table') {
           return (
-            <div key={idx} className="my-4 overflow-x-auto border border-slate-800 rounded-2xl bg-slate-950/80 shadow-inner max-w-full">
+            <div key={idx} className="my-3 overflow-x-auto border border-slate-200 rounded-lg bg-white shadow-2xs max-w-full">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="bg-slate-900 border-b border-slate-800 text-slate-300 font-semibold">
+                  <tr className="bg-slate-50 border-b border-slate-200 text-slate-700 font-semibold">
                     {block.headers.map((h, hIdx) => (
-                      <th key={hIdx} className="p-3 whitespace-nowrap">
+                      <th key={hIdx} className="p-2.5 whitespace-nowrap">
                         {renderInlineText(h)}
                       </th>
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/60">
+                <tbody className="divide-y divide-slate-100">
                   {block.rows.map((row, rIdx) => (
-                    <tr key={rIdx} className="hover:bg-slate-900/40 transition-colors">
+                    <tr key={rIdx} className="hover:bg-slate-50/50 transition-colors">
                       {row.map((cell, cIdx) => (
-                        <td key={cIdx} className="p-3 text-slate-300">
+                        <td key={cIdx} className="p-2.5 text-slate-700">
                           {renderInlineText(cell)}
                         </td>
                       ))}
@@ -258,7 +257,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
 
         if (block.type === 'list') {
           return (
-            <ul key={idx} className="my-3 space-y-1.5 pl-5 list-disc text-slate-300">
+            <ul key={idx} className="my-2 space-y-1 pl-5 list-disc text-slate-700">
               {block.items.map((item, itIdx) => (
                 <li key={itIdx}>{renderInlineText(item)}</li>
               ))}
@@ -267,7 +266,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
         }
 
         return (
-          <p key={idx} className="my-2 leading-relaxed text-slate-300">
+          <p key={idx} className="my-1.5 leading-relaxed text-slate-700">
             {renderInlineText(block.text)}
           </p>
         );

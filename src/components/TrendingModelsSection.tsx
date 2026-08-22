@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { ModelItem } from '../types';
 import { formatNumber, formatDate } from '../lib/utils';
 import { getItemBadges } from '../lib/searchUtils';
-import { Download, Heart, Clock, Cpu, ChevronRight, Flame, TrendingUp, RefreshCw } from 'lucide-react';
+import { Download, Heart, Clock, Cpu, ChevronRight, Flame, TrendingUp } from 'lucide-react';
 
 interface TrendingModelsProps {
   models: ModelItem[];
@@ -25,67 +25,63 @@ export const TrendingModelsSection: React.FC<TrendingModelsProps> = ({
         if (rankA !== rankB) return rankA - rankB;
       }
       return (b.downloads || 0) + (b.likes || 0) * 10 - ((a.downloads || 0) + (a.likes || 0) * 10);
-    }).slice(0, 8);
+    }).slice(0, 6);
   }, [models, period]);
 
   return (
-    <section className="py-10 sm:py-12 px-4 sm:px-6 lg:px-8 max-w-[1600px] mx-auto border-t border-slate-800/80">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 sm:mb-8">
+    <section className="py-10 sm:py-14 px-4 sm:px-6 lg:px-8 max-w-[1350px] mx-auto border-b border-slate-200/90">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
         <div>
-          <div className="flex items-center gap-2 text-emerald-400 text-xs font-bold uppercase tracking-wider mb-1">
-            <Cpu className="w-4 h-4 text-emerald-400" />
-            <span>Open Weights & Frontier AI</span>
-          </div>
-          <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
             Trending AI Models
           </h2>
-          <p className="text-slate-400 text-xs sm:text-sm mt-1">
+          <p className="text-slate-600 text-xs sm:text-sm mt-0.5">
             Top open source reasoning engines, coding models, and multimodal architectures.
           </p>
         </div>
 
         <div className="flex items-center gap-3">
           {/* Period Toggle */}
-          <div className="inline-flex items-center p-1 bg-slate-900 border border-slate-800 rounded-xl shrink-0">
+          <div className="inline-flex items-center p-0.5 bg-white border border-slate-200 rounded-lg shrink-0 shadow-2xs">
             <button
               id="btn-models-trending-today"
               onClick={() => setPeriod('today')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+              className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                 period === 'today'
-                  ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-sm'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-slate-100 text-slate-900 font-semibold'
+                  : 'text-slate-500 hover:text-slate-800'
               }`}
             >
-              <Flame className="w-3.5 h-3.5 text-amber-400" />
-              <span>Trending Today</span>
+              <Flame className="w-3.5 h-3.5 text-amber-500" />
+              <span>Today</span>
             </button>
             <button
               id="btn-models-trending-week"
               onClick={() => setPeriod('week')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+              className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                 period === 'week'
-                  ? 'bg-teal-500/20 text-teal-300 border border-teal-500/40 shadow-sm'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-slate-100 text-slate-900 font-semibold'
+                  : 'text-slate-500 hover:text-slate-800'
               }`}
             >
-              <TrendingUp className="w-3.5 h-3.5 text-teal-400" />
-              <span>Trending This Week</span>
+              <TrendingUp className="w-3.5 h-3.5 text-teal-600" />
+              <span>This Week</span>
             </button>
           </div>
 
           <button
             id="btn-view-all-models"
             onClick={() => onSelectTab('search', 'type=model')}
-            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-emerald-400 hover:text-emerald-300 transition-colors cursor-pointer self-start md:self-auto min-h-[44px]"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:text-teal-900 transition-colors cursor-pointer"
           >
             <span>View All</span>
-            <ChevronRight className="w-4 h-4 text-emerald-400" />
+            <ChevronRight className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>
 
-      {/* Grid: 1 card mobile, 2 tablet, 3 laptop, 4 desktop */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-5 gap-4 sm:gap-5 xl:gap-6">
+      {/* 3-Column Desktop Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {displayedModels.map((model) => {
           const badges = getItemBadges(model, period);
 
@@ -94,16 +90,13 @@ export const TrendingModelsSection: React.FC<TrendingModelsProps> = ({
               key={model.id}
               id={`model-card-${model.slug}`}
               onClick={() => onSelectModel(model.slug)}
-              className="group relative flex flex-col justify-between bg-slate-900/90 border border-slate-800 hover:border-emerald-500/50 rounded-2xl p-5 shadow-lg hover:shadow-emerald-500/10 transition-all duration-300 cursor-pointer overflow-hidden h-full"
+              className="group relative flex flex-col justify-between bg-white border border-slate-200/90 hover:border-slate-300 rounded-xl p-5 shadow-2xs hover:shadow-md transition-all duration-200 cursor-pointer h-full hover:-translate-y-0.5"
             >
-              {/* Top gradient accent */}
-              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 opacity-0 group-hover:opacity-100 transition-opacity" />
-
-              <div>
+              <div className="space-y-3">
                 {/* Header: Logo, Name, Badge */}
-                <div className="card-header flex items-start justify-between gap-3 mb-3">
-                  <div className="card-title-wrapper flex items-start gap-3 flex-1 min-w-0">
-                    <div className="w-10 h-10 rounded-xl bg-slate-950 border border-slate-800 p-1.5 flex items-center justify-center shrink-0">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-start gap-3 min-w-0 flex-1">
+                    <div className="w-10 h-10 rounded-lg bg-slate-50 border border-slate-200 p-1.5 flex items-center justify-center shrink-0">
                       <img
                         src={model.logo}
                         alt={model.name}
@@ -114,33 +107,32 @@ export const TrendingModelsSection: React.FC<TrendingModelsProps> = ({
                         }}
                       />
                     </div>
-                    <div className="card-title-content flex-1 min-w-0">
-                      <h3 className="card-title font-bold text-white text-base group-hover:text-emerald-300 transition-colors">
+                    <div className="min-w-0 flex-1">
+                      <h3 className="font-bold text-slate-900 text-base group-hover:text-teal-700 transition-colors line-clamp-1">
                         {model.name}
                       </h3>
-                      <p className="text-xs text-slate-400 truncate mt-0.5">{model.company}</p>
+                      <p className="text-xs text-slate-500 truncate mt-0.5">{model.company}</p>
                     </div>
                   </div>
 
-                  {/* Open/Closed Badge */}
                   <span
-                    className={`card-badge px-2 py-0.5 text-[10px] font-bold rounded-full uppercase tracking-wider shrink-0 border ${
+                    className={`px-2 py-0.5 text-[11px] font-medium rounded uppercase shrink-0 border ${
                       model.isOpenSource
-                        ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
-                        : 'bg-amber-500/10 text-amber-400 border-amber-500/20'
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        : 'bg-amber-50 text-amber-700 border-amber-200'
                     }`}
                   >
-                    {model.isOpenSource ? 'Open Source' : 'Closed Source'}
+                    {model.isOpenSource ? 'Open Source' : 'Closed'}
                   </span>
                 </div>
 
                 {/* Badges Bar */}
                 {badges.length > 0 && (
-                  <div className="flex flex-wrap gap-1 mb-3">
+                  <div className="flex flex-wrap gap-1">
                     {badges.map((b) => (
                       <span
                         key={b.type}
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold rounded-full border ${b.colorClass}`}
+                        className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-medium rounded-full bg-slate-50 text-slate-700 border border-slate-200"
                       >
                         <span>{b.icon}</span>
                         <span>{b.label}</span>
@@ -150,59 +142,43 @@ export const TrendingModelsSection: React.FC<TrendingModelsProps> = ({
                 )}
 
                 {/* Description */}
-                <p className="text-xs text-slate-400 line-clamp-2 leading-relaxed mb-4">
+                <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
                   {model.description}
                 </p>
 
-                {/* Key tags: Context length & category */}
-                <div className="flex flex-wrap gap-1.5 mb-4">
-                  <span className="px-2 py-0.5 text-[11px] font-medium rounded bg-slate-950 text-teal-300 border border-slate-800">
+                {/* Details */}
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  <span className="px-2 py-0.5 text-[11px] font-medium rounded bg-slate-50 text-slate-700 border border-slate-200">
                     {model.category}
                   </span>
-                  <span className="px-2 py-0.5 text-[11px] font-medium rounded bg-slate-950 text-cyan-300 border border-slate-800">
-                    Ctx: {model.contextLength}
-                  </span>
-                  <span className="px-2 py-0.5 text-[11px] font-medium rounded bg-slate-950 text-slate-300 border border-slate-800">
-                    {model.license}
-                  </span>
-                </div>
-
-                {/* Native compatibility indicators */}
-                <div className="flex flex-wrap items-center gap-1.5 mb-4 pt-2 border-t border-slate-800/60 text-[10px] text-slate-400">
-                  <span className="font-medium text-slate-500">Supports:</span>
-                  {model.supportsOllama && (
-                    <span className="px-1.5 py-0.5 rounded bg-emerald-950/60 text-emerald-300 border border-emerald-800/50">
-                      Ollama
+                  {model.contextLength && (
+                    <span className="px-2 py-0.5 text-[11px] font-medium rounded bg-slate-50 text-slate-600 border border-slate-200">
+                      Ctx: {model.contextLength}
                     </span>
                   )}
-                  {model.supportsVLLM && (
-                    <span className="px-1.5 py-0.5 rounded bg-teal-950/60 text-teal-300 border border-teal-800/50">
-                      vLLM
-                    </span>
-                  )}
-                  {model.supportsLMStudio && (
-                    <span className="px-1.5 py-0.5 rounded bg-cyan-950/60 text-cyan-300 border border-cyan-800/50">
-                      LM Studio
+                  {model.license && (
+                    <span className="px-2 py-0.5 text-[11px] font-medium rounded bg-slate-50 text-slate-600 border border-slate-200">
+                      {model.license}
                     </span>
                   )}
                 </div>
               </div>
 
-              {/* Footer metrics */}
-              <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
+              {/* Footer */}
+              <div className="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
                 <div className="flex items-center gap-3">
-                  <span className="flex items-center gap-1" title="Downloads">
-                    <Download className="w-3.5 h-3.5 text-teal-400" />
+                  <span className="flex items-center gap-1 text-teal-700 font-semibold" title="Downloads">
+                    <Download className="w-3.5 h-3.5 text-teal-600" />
                     <span>{formatNumber(model.downloads)}</span>
                   </span>
-                  <span className="flex items-center gap-1" title="Likes">
-                    <Heart className="w-3.5 h-3.5 text-amber-400" />
+                  <span className="flex items-center gap-1 text-slate-600" title="Likes">
+                    <Heart className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
                     <span>{formatNumber(model.likes)}</span>
                   </span>
                 </div>
 
-                <span className="text-[11px] text-slate-500 flex items-center gap-1">
-                  <Clock className="w-3 h-3 text-slate-500" />
+                <span className="text-[11px] text-slate-400 flex items-center gap-1">
+                  <Clock className="w-3 h-3 text-slate-400" />
                   {formatDate(model.updatedAt)}
                 </span>
               </div>

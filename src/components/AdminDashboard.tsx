@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { SubmissionItem, AnyItem, ModelItem, AgentItem, ProjectItem, CompanyItem } from '../types';
+import { SubmissionItem, AnyItem } from '../types';
 import { apiClient } from '../services/apiClient';
 import {
   ShieldCheck,
@@ -13,8 +13,7 @@ import {
   FolderGit2,
   Building2,
   BarChart3,
-  Clock,
-  Sparkles
+  Clock
 } from 'lucide-react';
 
 interface AdminDashboardProps {
@@ -173,16 +172,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   };
 
   return (
-    <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 text-slate-100">
+    <div className="max-w-[1350px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 text-slate-800">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white border border-slate-200/90 rounded-xl p-6 shadow-2xs">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center">
-            <ShieldCheck className="w-6 h-6 text-amber-400" />
+          <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center">
+            <ShieldCheck className="w-5 h-5 text-amber-600" />
           </div>
           <div>
-            <h1 className="text-2xl font-extrabold text-white">Admin Operations Center</h1>
-            <p className="text-xs text-slate-400">Manage directory items, approval queue, and 24h data sync.</p>
+            <h1 className="text-xl font-bold text-slate-900">Admin Operations Center</h1>
+            <p className="text-xs text-slate-500">Manage directory items, approval queue, and 24h data sync.</p>
           </div>
         </div>
 
@@ -191,116 +190,116 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             id="admin-btn-trigger-sync"
             onClick={handleTriggerSync}
             disabled={isSyncing}
-            className="flex items-center gap-2 px-4 py-2 bg-teal-600 hover:bg-teal-500 text-white rounded-xl text-xs font-semibold cursor-pointer shadow-md"
+            className="flex items-center gap-1.5 px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold cursor-pointer border border-slate-200 transition-colors"
           >
-            <RefreshCw className={`w-4 h-4 ${isSyncing ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
             <span>{isSyncing ? 'Syncing APIs...' : 'Run 24h Sync'}</span>
           </button>
 
           <button
             id="admin-btn-add-item"
             onClick={() => setShowAddForm(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold cursor-pointer shadow-md"
+            className="flex items-center gap-1.5 px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-semibold cursor-pointer transition-colors shadow-2xs"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-3.5 h-3.5" />
             <span>Add New Item</span>
           </button>
         </div>
       </div>
 
       {syncLog && (
-        <div className="p-3 rounded-xl bg-teal-950/40 border border-teal-500/30 text-xs font-mono text-teal-200">
+        <div className="p-3 rounded-lg bg-teal-50 border border-teal-200 text-xs font-mono text-teal-900">
           {syncLog}
         </div>
       )}
 
       {/* Analytics Overview Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-        <div className="p-4 bg-slate-900 border border-slate-800 rounded-xl space-y-1">
-          <div className="flex items-center justify-between text-teal-400 text-xs font-bold">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div className="p-4 bg-white border border-slate-200/90 rounded-xl space-y-1 shadow-2xs">
+          <div className="flex items-center justify-between text-teal-700 text-xs font-bold">
             <span>Models</span>
-            <Cpu className="w-4 h-4" />
+            <Cpu className="w-4 h-4 text-teal-600" />
           </div>
-          <p className="text-2xl font-extrabold text-white">{stats?.totalModels || 0}</p>
+          <p className="text-2xl font-bold text-slate-900">{stats?.totalModels || 0}</p>
         </div>
 
-        <div className="p-4 bg-slate-900 border border-slate-800 rounded-xl space-y-1">
-          <div className="flex items-center justify-between text-cyan-400 text-xs font-bold">
+        <div className="p-4 bg-white border border-slate-200/90 rounded-xl space-y-1 shadow-2xs">
+          <div className="flex items-center justify-between text-teal-700 text-xs font-bold">
             <span>Agents</span>
-            <Bot className="w-4 h-4" />
+            <Bot className="w-4 h-4 text-teal-600" />
           </div>
-          <p className="text-2xl font-extrabold text-white">{stats?.totalAgents || 0}</p>
+          <p className="text-2xl font-bold text-slate-900">{stats?.totalAgents || 0}</p>
         </div>
 
-        <div className="p-4 bg-slate-900 border border-slate-800 rounded-xl space-y-1">
-          <div className="flex items-center justify-between text-emerald-400 text-xs font-bold">
+        <div className="p-4 bg-white border border-slate-200/90 rounded-xl space-y-1 shadow-2xs">
+          <div className="flex items-center justify-between text-teal-700 text-xs font-bold">
             <span>Projects</span>
-            <FolderGit2 className="w-4 h-4" />
+            <FolderGit2 className="w-4 h-4 text-teal-600" />
           </div>
-          <p className="text-2xl font-extrabold text-white">{stats?.totalProjects || 0}</p>
+          <p className="text-2xl font-bold text-slate-900">{stats?.totalProjects || 0}</p>
         </div>
 
-        <div className="p-4 bg-slate-900 border border-slate-800 rounded-xl space-y-1">
-          <div className="flex items-center justify-between text-amber-400 text-xs font-bold">
+        <div className="p-4 bg-white border border-slate-200/90 rounded-xl space-y-1 shadow-2xs">
+          <div className="flex items-center justify-between text-amber-700 text-xs font-bold">
             <span>Companies</span>
-            <Building2 className="w-4 h-4" />
+            <Building2 className="w-4 h-4 text-amber-600" />
           </div>
-          <p className="text-2xl font-extrabold text-white">{stats?.totalCompanies || 0}</p>
+          <p className="text-2xl font-bold text-slate-900">{stats?.totalCompanies || 0}</p>
         </div>
 
-        <div className="p-4 bg-slate-900 border border-slate-800 rounded-xl space-y-1">
-          <div className="flex items-center justify-between text-pink-400 text-xs font-bold">
+        <div className="p-4 bg-white border border-slate-200/90 rounded-xl space-y-1 shadow-2xs">
+          <div className="flex items-center justify-between text-slate-700 text-xs font-bold">
             <span>Pending</span>
-            <Clock className="w-4 h-4" />
+            <Clock className="w-4 h-4 text-slate-500" />
           </div>
-          <p className="text-2xl font-extrabold text-white">{stats?.pendingSubmissionsCount || 0}</p>
+          <p className="text-2xl font-bold text-slate-900">{stats?.pendingSubmissionsCount || 0}</p>
         </div>
 
-        <div className="p-4 bg-slate-900 border border-slate-800 rounded-xl space-y-1">
-          <div className="flex items-center justify-between text-emerald-400 text-xs font-bold">
+        <div className="p-4 bg-white border border-slate-200/90 rounded-xl space-y-1 shadow-2xs">
+          <div className="flex items-center justify-between text-teal-700 text-xs font-bold">
             <span>Views</span>
-            <BarChart3 className="w-4 h-4" />
+            <BarChart3 className="w-4 h-4 text-teal-600" />
           </div>
-          <p className="text-2xl font-extrabold text-white">{stats?.totalViews || 0}</p>
+          <p className="text-2xl font-bold text-slate-900">{stats?.totalViews || 0}</p>
         </div>
       </div>
 
       {/* User Submissions Queue */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
-        <h2 className="text-lg font-bold text-white flex items-center gap-2">
-          <Clock className="w-5 h-5 text-amber-400" />
+      <div className="bg-white border border-slate-200/90 rounded-xl p-5 sm:p-6 space-y-3.5 shadow-2xs">
+        <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+          <Clock className="w-4 h-4 text-amber-600" />
           <span>User Submissions Queue</span>
         </h2>
 
         {submissions.length === 0 ? (
           <p className="text-xs text-slate-500 italic">No submissions pending review.</p>
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {submissions.map((sub) => (
               <div
                 key={sub.id}
-                className="p-4 bg-slate-950 border border-slate-800 rounded-xl flex flex-col md:flex-row md:items-center justify-between gap-4 text-xs"
+                className="p-3.5 bg-slate-50 border border-slate-200 rounded-lg flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs"
               >
-                <div className="space-y-1">
+                <div className="space-y-0.5">
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-white text-sm">{sub.name}</span>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300">
+                    <span className="font-bold text-slate-900 text-xs sm:text-sm">{sub.name}</span>
+                    <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-white text-slate-700 border border-slate-200">
                       {sub.type.toUpperCase()}
                     </span>
                     <span
-                      className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                      className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
                         sub.status === 'pending'
-                          ? 'bg-amber-500/20 text-amber-300'
+                          ? 'bg-amber-50 text-amber-800 border border-amber-200'
                           : sub.status === 'approved'
-                          ? 'bg-emerald-500/20 text-emerald-300'
-                          : 'bg-red-500/20 text-red-300'
+                          ? 'bg-teal-50 text-teal-800 border border-teal-200'
+                          : 'bg-rose-50 text-rose-800 border border-rose-200'
                       }`}
                     >
                       {sub.status.toUpperCase()}
                     </span>
                   </div>
-                  <p className="text-slate-400">{sub.description}</p>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-slate-600">{sub.description}</p>
+                  <p className="text-[11px] text-slate-400">
                     By {sub.submittedBy} • {sub.category}
                   </p>
                 </div>
@@ -309,16 +308,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <div className="flex items-center gap-2 shrink-0">
                     <button
                       onClick={() => handleApprove(sub.id)}
-                      className="flex items-center gap-1 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold"
+                      className="flex items-center gap-1 px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-white rounded-md text-xs font-semibold transition-colors cursor-pointer"
                     >
-                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      <CheckCircle2 className="w-3.5 h-3.5 text-teal-400" />
                       <span>Approve</span>
                     </button>
                     <button
                       onClick={() => handleReject(sub.id)}
-                      className="flex items-center gap-1 px-3 py-1.5 bg-red-600/30 hover:bg-red-600/50 text-red-300 border border-red-500/30 rounded-lg text-xs font-semibold"
+                      className="flex items-center gap-1 px-2.5 py-1 bg-white hover:bg-slate-100 text-rose-700 border border-slate-200 rounded-md text-xs font-semibold transition-colors cursor-pointer"
                     >
-                      <XCircle className="w-3.5 h-3.5" />
+                      <XCircle className="w-3.5 h-3.5 text-rose-600" />
                       <span>Reject</span>
                     </button>
                   </div>
@@ -330,15 +329,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       </div>
 
       {/* Directory Content Table & Delete */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
-        <h2 className="text-lg font-bold text-white flex items-center gap-2">
-          <FolderGit2 className="w-5 h-5 text-teal-400" />
+      <div className="bg-white border border-slate-200/90 rounded-xl p-5 sm:p-6 space-y-3.5 shadow-2xs">
+        <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+          <FolderGit2 className="w-4 h-4 text-teal-600" />
           <span>Manage Existing Directory Items ({allItems.length})</span>
         </h2>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs text-slate-300">
-            <thead className="bg-slate-950 border-b border-slate-800 text-slate-400 uppercase text-[10px] font-bold">
+          <table className="w-full text-left text-xs text-slate-700">
+            <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[10px] font-bold">
               <tr>
                 <th className="p-3">Name</th>
                 <th className="p-3">Type</th>
@@ -347,22 +346,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <th className="p-3 text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/60">
+            <tbody className="divide-y divide-slate-100">
               {allItems.map((item) => (
-                <tr key={item.id} className="hover:bg-slate-950/40">
-                  <td className="p-3 font-semibold text-white flex items-center gap-2">
-                    <img src={item.logo} alt="" className="w-4 h-4 object-contain" />
+                <tr key={item.id} className="hover:bg-slate-50/50">
+                  <td className="p-3 font-semibold text-slate-900 flex items-center gap-2">
+                    <img src={item.logo} alt="" className="w-4 h-4 object-contain rounded" />
                     <span>{item.name}</span>
                   </td>
-                  <td className="p-3 uppercase text-[10px] font-bold text-teal-400">{item.type}</td>
+                  <td className="p-3 uppercase text-[10px] font-bold text-teal-700">{item.type}</td>
                   <td className="p-3">{'category' in item ? item.category : 'N/A'}</td>
-                  <td className="p-3 font-mono text-[11px]">
+                  <td className="p-3 font-mono text-[11px] text-slate-500">
                     {'license' in item ? item.license : 'Verified'}
                   </td>
                   <td className="p-3 text-right">
                     <button
                       onClick={() => handleDeleteItem(item.id)}
-                      className="text-slate-500 hover:text-red-400 p-1 cursor-pointer"
+                      className="text-slate-400 hover:text-rose-600 p-1 cursor-pointer transition-colors"
                       title="Delete Item"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -377,22 +376,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
       {/* Modal Add Item */}
       {showAddForm && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-              <h3 className="text-lg font-bold text-white">Add Directory Item</h3>
-              <button onClick={() => setShowAddForm(false)} className="text-slate-400 hover:text-white">
+        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white border border-slate-200 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl text-slate-800">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h3 className="text-base font-bold text-slate-900">Add Directory Item</h3>
+              <button onClick={() => setShowAddForm(false)} className="text-slate-400 hover:text-slate-700 cursor-pointer">
                 <XCircle className="w-5 h-5" />
               </button>
             </div>
 
             <form onSubmit={handleCreateNewItem} className="space-y-3 text-xs">
               <div>
-                <label className="block text-slate-400 mb-1">Item Type</label>
+                <label className="block text-slate-600 font-medium mb-1">Item Type</label>
                 <select
                   value={newItemType}
                   onChange={(e) => setNewItemType(e.target.value as any)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-white"
+                  className="w-full bg-white border border-slate-200 rounded-lg p-2 text-slate-800 focus:outline-none focus:ring-1 focus:ring-teal-500 shadow-2xs"
                 >
                   <option value="project">Project / Framework</option>
                   <option value="model">AI Model / Open Weights</option>
@@ -401,69 +400,69 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
 
               <div>
-                <label className="block text-slate-400 mb-1">Name</label>
+                <label className="block text-slate-600 font-medium mb-1">Name</label>
                 <input
                   type="text"
                   required
                   value={newItemName}
                   onChange={(e) => setNewItemName(e.target.value)}
                   placeholder="e.g. DeepSeek-Coder-V2"
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-white"
+                  className="w-full bg-white border border-slate-200 rounded-lg p-2 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-teal-500 shadow-2xs"
                 />
               </div>
 
               <div>
-                <label className="block text-slate-400 mb-1">Description</label>
+                <label className="block text-slate-600 font-medium mb-1">Description</label>
                 <textarea
                   required
                   rows={2}
                   value={newItemDesc}
                   onChange={(e) => setNewItemDesc(e.target.value)}
                   placeholder="Short overview..."
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-white"
+                  className="w-full bg-white border border-slate-200 rounded-lg p-2 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-teal-500 resize-none shadow-2xs"
                 />
               </div>
 
               <div>
-                <label className="block text-slate-400 mb-1">Category</label>
+                <label className="block text-slate-600 font-medium mb-1">Category</label>
                 <input
                   type="text"
                   value={newItemCategory}
                   onChange={(e) => setNewItemCategory(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-white"
+                  className="w-full bg-white border border-slate-200 rounded-lg p-2 text-slate-800 focus:outline-none focus:ring-1 focus:ring-teal-500 shadow-2xs"
                 />
               </div>
 
               <div>
-                <label className="block text-slate-400 mb-1">Company / Creator</label>
+                <label className="block text-slate-600 font-medium mb-1">Company / Creator</label>
                 <input
                   type="text"
                   value={newItemCompany}
                   onChange={(e) => setNewItemCompany(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-white"
+                  className="w-full bg-white border border-slate-200 rounded-lg p-2 text-slate-800 focus:outline-none focus:ring-1 focus:ring-teal-500 shadow-2xs"
                 />
               </div>
 
               <div>
-                <label className="block text-slate-400 mb-1">Repository URL (optional)</label>
+                <label className="block text-slate-600 font-medium mb-1">Repository URL (optional)</label>
                 <input
                   type="url"
                   value={newItemRepoUrl}
                   onChange={(e) => setNewItemRepoUrl(e.target.value)}
                   placeholder="https://github.com/..."
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-white"
+                  className="w-full bg-white border border-slate-200 rounded-lg p-2 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-teal-500 shadow-2xs"
                 />
               </div>
 
-              <div className="flex justify-end gap-2 pt-2 border-t border-slate-800">
+              <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
                 <button
                   type="button"
                   onClick={() => setShowAddForm(false)}
-                  className="px-4 py-2 bg-slate-800 text-slate-300 rounded-lg font-semibold"
+                  className="px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-medium transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
-                <button type="submit" className="px-4 py-2 bg-emerald-600 text-white rounded-lg font-semibold">
+                <button type="submit" className="px-4 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg font-medium transition-colors cursor-pointer shadow-2xs">
                   Save Item
                 </button>
               </div>

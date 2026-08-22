@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { AgentItem } from '../types';
 import { formatNumber, formatDate } from '../lib/utils';
 import { getItemBadges } from '../lib/searchUtils';
-import { Bot, Star, Download, Clock, ChevronRight, Flame, TrendingUp, RefreshCw } from 'lucide-react';
+import { Bot, Star, Download, Clock, ChevronRight, Flame, TrendingUp } from 'lucide-react';
 
 interface TrendingAgentsProps {
   agents: AgentItem[];
@@ -25,66 +25,62 @@ export const TrendingAgentsSection: React.FC<TrendingAgentsProps> = ({
         if (rankA !== rankB) return rankA - rankB;
       }
       return (b.stars || 0) - (a.stars || 0);
-    }).slice(0, 8);
+    }).slice(0, 6);
   }, [agents, period]);
 
   return (
-    <section className="py-10 sm:py-12 px-4 sm:px-6 lg:px-8 max-w-[1600px] mx-auto border-t border-slate-800/80">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 sm:mb-8">
+    <section className="py-10 sm:py-14 px-4 sm:px-6 lg:px-8 max-w-[1350px] mx-auto border-b border-slate-200/90">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
         <div>
-          <div className="flex items-center gap-2 text-cyan-400 text-xs font-bold uppercase tracking-wider mb-1">
-            <Bot className="w-4 h-4 text-cyan-400" />
-            <span>Autonomous Workflows & IDE Assistants</span>
-          </div>
-          <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
             Trending AI Agents
           </h2>
-          <p className="text-slate-400 text-xs sm:text-sm mt-1">
+          <p className="text-slate-600 text-xs sm:text-sm mt-0.5">
             Autonomous coders, multi-agent orchestrators, and terminal CLI assistants.
           </p>
         </div>
 
         <div className="flex items-center gap-3">
           {/* Period Toggle */}
-          <div className="inline-flex items-center p-1 bg-slate-900 border border-slate-800 rounded-xl shrink-0">
+          <div className="inline-flex items-center p-0.5 bg-white border border-slate-200 rounded-lg shrink-0 shadow-2xs">
             <button
               id="btn-agents-trending-today"
               onClick={() => setPeriod('today')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+              className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                 period === 'today'
-                  ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-sm'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-slate-100 text-slate-900 font-semibold'
+                  : 'text-slate-500 hover:text-slate-800'
               }`}
             >
-              <Flame className="w-3.5 h-3.5 text-amber-400" />
-              <span>Trending Today</span>
+              <Flame className="w-3.5 h-3.5 text-amber-500" />
+              <span>Today</span>
             </button>
             <button
               id="btn-agents-trending-week"
               onClick={() => setPeriod('week')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+              className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                 period === 'week'
-                  ? 'bg-teal-500/20 text-teal-300 border border-teal-500/40 shadow-sm'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-slate-100 text-slate-900 font-semibold'
+                  : 'text-slate-500 hover:text-slate-800'
               }`}
             >
-              <TrendingUp className="w-3.5 h-3.5 text-teal-400" />
-              <span>Trending This Week</span>
+              <TrendingUp className="w-3.5 h-3.5 text-teal-600" />
+              <span>This Week</span>
             </button>
           </div>
 
           <button
             id="btn-view-all-agents"
             onClick={() => onSelectTab('agents')}
-            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-cyan-400 hover:text-cyan-300 transition-colors cursor-pointer self-start md:self-auto min-h-[44px]"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:text-teal-900 transition-colors cursor-pointer"
           >
-            <span>Explore All 40 Agent Categories</span>
-            <ChevronRight className="w-4 h-4 text-cyan-400" />
+            <span>Explore All Agents</span>
+            <ChevronRight className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-5 gap-4 sm:gap-5 xl:gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {displayedAgents.map((agent) => {
           const badges = getItemBadges(agent, period);
 
@@ -93,16 +89,13 @@ export const TrendingAgentsSection: React.FC<TrendingAgentsProps> = ({
               key={agent.id}
               id={`agent-card-${agent.slug}`}
               onClick={() => onSelectAgent(agent.slug)}
-              className="group relative flex flex-col justify-between bg-slate-900/90 border border-slate-800 hover:border-cyan-500/50 rounded-2xl p-5 shadow-lg hover:shadow-cyan-500/10 transition-all duration-300 cursor-pointer overflow-hidden h-full"
+              className="group relative flex flex-col justify-between bg-white border border-slate-200/90 hover:border-slate-300 rounded-xl p-5 shadow-2xs hover:shadow-md transition-all duration-200 cursor-pointer h-full hover:-translate-y-0.5"
             >
-              {/* Top gradient accent */}
-              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-cyan-500 via-teal-500 to-indigo-500 opacity-0 group-hover:opacity-100 transition-opacity" />
-
-              <div>
+              <div className="space-y-3">
                 {/* Header */}
-                <div className="card-header flex items-start justify-between gap-3 mb-3">
-                  <div className="card-title-wrapper flex items-start gap-3 flex-1 min-w-0">
-                    <div className="w-10 h-10 rounded-xl bg-slate-950 border border-slate-800 p-1.5 flex items-center justify-center shrink-0">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-start gap-3 min-w-0 flex-1">
+                    <div className="w-10 h-10 rounded-lg bg-slate-50 border border-slate-200 p-1.5 flex items-center justify-center shrink-0">
                       <img
                         src={agent.logo}
                         alt={agent.name}
@@ -113,32 +106,32 @@ export const TrendingAgentsSection: React.FC<TrendingAgentsProps> = ({
                         }}
                       />
                     </div>
-                    <div className="card-title-content flex-1 min-w-0">
-                      <h3 className="card-title font-bold text-white text-base group-hover:text-cyan-300 transition-colors">
+                    <div className="min-w-0 flex-1">
+                      <h3 className="font-bold text-slate-900 text-base group-hover:text-teal-700 transition-colors line-clamp-1">
                         {agent.name}
                       </h3>
-                      <p className="text-xs text-slate-400 truncate mt-0.5">{agent.company}</p>
+                      <p className="text-xs text-slate-500 truncate mt-0.5">{agent.company}</p>
                     </div>
                   </div>
 
                   <span
-                    className={`card-badge px-2 py-0.5 text-[10px] font-bold rounded-full uppercase tracking-wider shrink-0 border ${
+                    className={`px-2 py-0.5 text-[11px] font-medium rounded uppercase shrink-0 border ${
                       agent.isOpenSource
-                        ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
-                        : 'bg-amber-500/10 text-amber-400 border-amber-500/20'
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        : 'bg-amber-50 text-amber-700 border-amber-200'
                     }`}
                   >
-                    {agent.isOpenSource ? 'Open Source' : 'Closed Source'}
+                    {agent.isOpenSource ? 'Open Source' : 'Closed'}
                   </span>
                 </div>
 
                 {/* Badges Bar */}
                 {badges.length > 0 && (
-                  <div className="flex flex-wrap gap-1 mb-3">
+                  <div className="flex flex-wrap gap-1">
                     {badges.map((b) => (
                       <span
                         key={b.type}
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold rounded-full border ${b.colorClass}`}
+                        className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-medium rounded-full bg-slate-50 text-slate-700 border border-slate-200"
                       >
                         <span>{b.icon}</span>
                         <span>{b.label}</span>
@@ -148,58 +141,38 @@ export const TrendingAgentsSection: React.FC<TrendingAgentsProps> = ({
                 )}
 
                 {/* Description */}
-                <p className="text-xs text-slate-400 line-clamp-2 leading-relaxed mb-4">
+                <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
                   {agent.description}
                 </p>
 
                 {/* Framework & Category */}
-                <div className="flex flex-wrap gap-1.5 mb-4">
-                  <span className="px-2 py-0.5 text-[11px] font-medium rounded bg-slate-950 text-cyan-300 border border-slate-800">
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  <span className="px-2 py-0.5 text-[11px] font-medium rounded bg-slate-50 text-slate-700 border border-slate-200">
                     {agent.category}
                   </span>
-                  <span className="px-2 py-0.5 text-[11px] font-medium rounded bg-slate-950 text-slate-300 border border-slate-800">
+                  <span className="px-2 py-0.5 text-[11px] font-medium rounded bg-slate-50 text-slate-600 border border-slate-200">
                     {agent.framework}
                   </span>
                 </div>
-
-                {/* Supported Models */}
-                <div className="pt-2 border-t border-slate-800/60 mb-4">
-                  <p className="text-[10px] uppercase font-bold text-slate-500 mb-1">
-                    Supported Models:
-                  </p>
-                  <div className="flex flex-wrap gap-1">
-                    {agent.supportedModels.slice(0, 3).map((m, idx) => (
-                      <span
-                        key={idx}
-                        className="px-1.5 py-0.5 text-[10px] rounded bg-slate-950 text-slate-300 border border-slate-800/80"
-                      >
-                        {m}
-                      </span>
-                    ))}
-                    {agent.supportedModels.length > 3 && (
-                      <span className="px-1.5 py-0.5 text-[10px] rounded bg-slate-950 text-slate-500">
-                        +{agent.supportedModels.length - 3} more
-                      </span>
-                    )}
-                  </div>
-                </div>
               </div>
 
-              {/* Footer metrics */}
-              <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
+              {/* Footer */}
+              <div className="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
                 <div className="flex items-center gap-3">
-                  <span className="flex items-center gap-1" title="GitHub Stars">
-                    <Star className="w-3.5 h-3.5 text-amber-400" />
+                  <span className="flex items-center gap-1 text-slate-700 font-semibold" title="GitHub Stars">
+                    <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
                     <span>{formatNumber(agent.stars)}</span>
                   </span>
-                  <span className="flex items-center gap-1" title="Downloads / Pulls">
-                    <Download className="w-3.5 h-3.5 text-teal-400" />
-                    <span>{formatNumber(agent.downloads)}</span>
-                  </span>
+                  {agent.downloads > 0 && (
+                    <span className="flex items-center gap-1 text-teal-700 font-semibold" title="Downloads / Pulls">
+                      <Download className="w-3.5 h-3.5 text-teal-600" />
+                      <span>{formatNumber(agent.downloads)}</span>
+                    </span>
+                  )}
                 </div>
 
-                <span className="text-[11px] text-slate-500 flex items-center gap-1">
-                  <Clock className="w-3 h-3 text-slate-500" />
+                <span className="text-[11px] text-slate-400 flex items-center gap-1">
+                  <Clock className="w-3 h-3 text-slate-400" />
                   {formatDate(agent.updatedAt)}
                 </span>
               </div>

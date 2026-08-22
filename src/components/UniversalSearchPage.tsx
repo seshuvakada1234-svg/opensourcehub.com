@@ -21,7 +21,6 @@ import {
   Shield,
   Clock,
   ArrowUpDown,
-  SlidersHorizontal,
   ArrowRight,
   Mic,
   Volume2,
@@ -36,13 +35,12 @@ import {
   ChevronLeft,
   ChevronRight,
   RefreshCw,
-  Tag,
   Flame,
-  CheckCircle2,
   Filter,
   Database,
   AlertTriangle,
-  Loader2
+  Loader2,
+  X
 } from 'lucide-react';
 
 interface UniversalSearchProps {
@@ -58,18 +56,16 @@ interface UniversalSearchProps {
 }
 
 const PRESET_SEARCH_TOPICS = [
-  'AI voice agent',
-  'trading agent',
-  'coding agent',
-  'browser agent',
-  'research agent',
-  'OCR',
-  'text to video',
-  'image generation',
-  'speech',
-  'RAG',
+  'DeepSeek-R1',
+  'Coding Agent',
+  'Text to Video',
+  'Image Generation',
+  'Voice AI',
   'MCP',
-  'AI agent'
+  'RAG',
+  'LLM',
+  'OCR',
+  'Ollama'
 ];
 
 const POPULAR_LANGUAGES = [
@@ -81,8 +77,7 @@ const POPULAR_LANGUAGES = [
   'Go',
   'JavaScript',
   'Jupyter Notebook',
-  'C#',
-  'Java'
+  'C#'
 ];
 
 const POPULAR_LICENSES = [
@@ -90,7 +85,6 @@ const POPULAR_LICENSES = [
   'MIT',
   'Apache 2.0',
   'BSD-3-Clause',
-  'BSD-2-Clause',
   'GPL-3.0',
   'Llama 3.3 Community',
   'OpenRAIL',
@@ -107,36 +101,36 @@ const VOICE_CATEGORIES: {
   {
     name: 'Voice AI Agents',
     icon: Bot,
-    color: 'text-cyan-400',
-    badgeBg: 'bg-cyan-500/10 text-cyan-300 border-cyan-500/30',
+    color: 'text-teal-600',
+    badgeBg: 'bg-teal-50 text-teal-700 border-teal-200',
     description: 'Autonomous voice bots, conversational AI agents, and speech assistants.'
   },
   {
     name: 'Speech-to-Text',
     icon: Mic,
-    color: 'text-emerald-400',
-    badgeBg: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30',
+    color: 'text-emerald-600',
+    badgeBg: 'bg-emerald-50 text-emerald-700 border-emerald-200',
     description: 'Automatic speech recognition (ASR), transcription, and audio alignment.'
   },
   {
     name: 'Text-to-Speech',
     icon: Volume2,
-    color: 'text-purple-400',
-    badgeBg: 'bg-purple-500/10 text-purple-300 border-purple-500/30',
+    color: 'text-sky-600',
+    badgeBg: 'bg-sky-50 text-sky-700 border-sky-200',
     description: 'Voice synthesis, expressive TTS models, and neural audio generation.'
   },
   {
     name: 'Real-time Voice Models',
     icon: Radio,
-    color: 'text-amber-400',
-    badgeBg: 'bg-amber-500/10 text-amber-300 border-amber-500/30',
+    color: 'text-amber-600',
+    badgeBg: 'bg-amber-50 text-amber-700 border-amber-200',
     description: 'Full-duplex conversational voice models with ultra-low streaming latency.'
   },
   {
     name: 'Audio Frameworks',
     icon: Layers,
-    color: 'text-indigo-400',
-    badgeBg: 'bg-indigo-500/10 text-indigo-300 border-indigo-500/30',
+    color: 'text-indigo-600',
+    badgeBg: 'bg-indigo-50 text-indigo-700 border-indigo-200',
     description: 'Toolkits, processing engines, and libraries for audio signals and speech.'
   }
 ];
@@ -144,6 +138,7 @@ const VOICE_CATEGORIES: {
 export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
   items: propsItems,
   onSelectItem,
+  onSelectTab,
   apiError: propsApiError = null,
   errorType: propsErrorType = null,
   onRetrySearch: propsOnRetrySearch
@@ -174,7 +169,9 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
   const errorType = searchCtx.errorType || propsErrorType;
   const retrySearch = searchCtx.retrySearch || propsOnRetrySearch;
 
-  // Effective items pool (prefer non-empty context items, or fallback to propsItems)
+  const [isMobileFilterModalOpen, setIsMobileFilterModalOpen] = useState(false);
+
+  // Effective items pool
   const sourceItems = useMemo(() => {
     if (contextItems.length > 0) return contextItems;
     if (propsItems && propsItems.length > 0) return propsItems;
@@ -183,8 +180,8 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
 
   const [forceGroupedView, setForceGroupedView] = useState<boolean>(false);
 
-  // Pagination state (20 results per page)
-  const ITEMS_PER_PAGE = 20;
+  // Pagination state (24 results per page for clean 3-col grid)
+  const ITEMS_PER_PAGE = 24;
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [paginationMode, setPaginationMode] = useState<'paged' | 'infinite'>('paged');
   const [visibleCount, setVisibleCount] = useState<number>(ITEMS_PER_PAGE);
@@ -195,7 +192,7 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
     setVisibleCount(ITEMS_PER_PAGE);
   }, [query, typeFilter, categoryFilter, languageFilter, licenseFilter, companyFilter, isOpenSourceOnly, sortBy]);
 
-  // Extract unique categories from items
+  // Extract unique categories
   const categories = useMemo(() => {
     return Array.from(
       new Set(
@@ -267,7 +264,6 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
         const score = calculateRelevanceScore(item, expandedQuery);
         if (score > 0) return true;
 
-        // Loose match fallback
         const rawLower = expandedQuery.normalized;
         const words = rawLower.split(/\s+/).filter((w) => w.length > 1);
         const nameLower = item.name.toLowerCase();
@@ -309,7 +305,6 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
         return rA - rB;
       }
 
-      // Default 'relevance' sort: use calculateRelevanceScore if search query exists
       if (expandedQuery) {
         const scoreA = calculateRelevanceScore(a, expandedQuery);
         const scoreB = calculateRelevanceScore(b, expandedQuery);
@@ -324,11 +319,9 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
     return list;
   }, [sourceItems, typeFilter, isOpenSourceOnly, companyFilter, categoryFilter, languageFilter, licenseFilter, expandedQuery, sortBy]);
 
-  // Determine pagination values
   const totalResults = filteredAndSortedItems.length;
   const totalPages = Math.ceil(totalResults / ITEMS_PER_PAGE) || 1;
 
-  // Paginated subset of items
   const paginatedItems = useMemo(() => {
     if (paginationMode === 'infinite') {
       return filteredAndSortedItems.slice(0, visibleCount);
@@ -337,10 +330,8 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
     return filteredAndSortedItems.slice(startIndex, startIndex + ITEMS_PER_PAGE);
   }, [filteredAndSortedItems, currentPage, paginationMode, visibleCount]);
 
-  // Decide if we display Grouped View
   const showGroupedView = forceGroupedView || isVoiceSearch;
 
-  // Group items by voice category if enabled
   const groupedItems: Record<VoiceCategoryGroup, AnyItem[]> = useMemo(() => {
     const groups: Record<VoiceCategoryGroup, AnyItem[]> = {
       'Voice AI Agents': [],
@@ -360,325 +351,362 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
     return groups;
   }, [filteredAndSortedItems, showGroupedView]);
 
-  // Render individual card for GitHub repos & HF models
+  // Clean White Directory Result Card
   const renderCard = (item: AnyItem) => {
     const isOpenSource = 'isOpenSource' in item ? item.isOpenSource : true;
     const companyName = 'company' in item ? item.company : item.name;
-
-    // Stars / Likes
     const starsVal = 'stars' in item ? item.stars : 'likes' in item ? item.likes : undefined;
-
-    // Forks
-    const forksVal = 'forks' in item ? item.forks : undefined;
-
-    // Downloads
     const downloadsVal = 'downloads' in item && item.downloads > 0 ? item.downloads : undefined;
-
-    // Language / Framework
-    const languageVal =
-      'language' in item
-        ? (item as ProjectItem).language
-        : 'supportedLanguages' in item && (item as ModelItem).supportedLanguages.length > 0
-        ? (item as ModelItem).supportedLanguages.slice(0, 2).join(', ')
-        : 'framework' in item
-        ? (item as AgentItem).framework
-        : null;
-
-    // License
     const licenseVal = 'license' in item ? item.license : null;
-
-    // Last Updated
     const updatedAtVal = 'updatedAt' in item ? item.updatedAt : null;
+    const itemCategory = 'category' in item ? item.category : item.type.toUpperCase();
 
-    // Official Website or Repo URL
-    const repoOrWebUrl =
-      'repoUrl' in item && item.repoUrl
-        ? item.repoUrl
-        : 'hfUrl' in item && item.hfUrl
-        ? item.hfUrl
-        : 'websiteUrl' in item && item.websiteUrl
-        ? item.websiteUrl
-        : null;
+    // Specific specs based on type
+    const isModel = item.type === 'model';
+    const isAgent = item.type === 'agent';
+    const isProject = item.type === 'project';
 
-    // Topics / Tags
-    const tagsList = 'tags' in item ? item.tags.slice(0, 4) : [];
-
-    // Rank badge & Source badge
-    const itemRank = (item as any).rank;
-    const itemSource = (item as any).source === 'huggingface' ? 'Hugging Face' : 'GitHub';
+    const paramsVal = isModel ? (item as ModelItem).modelSizes?.[0] : null;
+    const contextVal = isModel ? (item as ModelItem).contextLength : null;
+    const frameworkVal = isAgent ? (item as AgentItem).framework : null;
+    const languageVal = isProject ? (item as ProjectItem).language : null;
 
     return (
       <div
         key={item.id}
         id={`search-card-${item.type}-${item.slug}`}
         onClick={() => onSelectItem(item)}
-        className={`group relative flex flex-col justify-between bg-slate-900/90 border border-slate-800 hover:border-emerald-500/50 rounded-2xl p-5 shadow-lg hover:shadow-emerald-500/10 transition-all duration-300 cursor-pointer h-full hover:-translate-y-0.5`}
+        className="group relative flex flex-col justify-between bg-white border border-slate-200/90 hover:border-slate-300 rounded-xl p-5 shadow-2xs hover:shadow-md transition-all duration-200 cursor-pointer h-full hover:-translate-y-0.5"
       >
         <div className="space-y-3">
-          {/* Top Header Row: Logo, Title, Owner, Type & OS Badge */}
-          <div className="card-header flex items-start justify-between gap-3 mb-3">
-            <div className="card-title-wrapper flex items-start gap-3 flex-1 min-w-0">
-              <div className="w-11 h-11 rounded-xl bg-slate-950 border border-slate-800 p-2 flex items-center justify-center shrink-0 shadow-inner group-hover:border-slate-700 transition-colors">
-                <img
-                  src={item.logo}
-                  alt={item.name}
-                  loading="lazy"
-                  className="w-full h-full object-contain"
-                  onError={(e) => {
-                    (e.target as HTMLElement).style.display = 'none';
-                  }}
-                />
+          {/* Header Row: Logo, Title, Organization, Rating */}
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-start gap-3 min-w-0 flex-1">
+              <div className="w-10 h-10 rounded-lg bg-slate-50 border border-slate-200 p-1.5 flex items-center justify-center shrink-0 shadow-2xs">
+                {item.logo ? (
+                  <img
+                    src={item.logo}
+                    alt={item.name}
+                    loading="lazy"
+                    className="w-full h-full object-contain"
+                    onError={(e) => {
+                      (e.target as HTMLElement).style.display = 'none';
+                    }}
+                  />
+                ) : isModel ? (
+                  <Cpu className="w-5 h-5 text-teal-600" />
+                ) : isAgent ? (
+                  <Bot className="w-5 h-5 text-teal-600" />
+                ) : (
+                  <FolderGit2 className="w-5 h-5 text-teal-600" />
+                )}
               </div>
-              <div className="card-title-content flex-1 min-w-0">
-                <div className="flex items-start gap-2 mb-0.5">
-                  {itemRank && (
-                    <span className="px-2 py-0.5 text-xs font-black rounded-md bg-slate-800 text-emerald-400 border border-slate-700 font-mono shrink-0 mt-0.5">
-                      #{itemRank}
-                    </span>
-                  )}
-                  <h3 className="card-title font-bold text-white text-base group-hover:text-emerald-300 transition-colors flex-1 min-w-0">
-                    {item.name}
-                  </h3>
-                </div>
-                <div className="flex items-center gap-2 text-xs text-slate-400 truncate">
-                  <Building2 className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-                  <span className="truncate font-medium">{companyName}</span>
-                  <span className="text-slate-600">•</span>
-                  <span className="text-[10px] text-slate-400 font-semibold">{itemSource}</span>
+
+              <div className="min-w-0 flex-1">
+                <h3 className="font-bold text-slate-900 text-base group-hover:text-teal-700 transition-colors line-clamp-1">
+                  {item.name}
+                </h3>
+                <div className="flex items-center gap-1.5 text-xs text-slate-500 mt-0.5 truncate">
+                  <span className="font-medium text-slate-600">{companyName}</span>
                 </div>
               </div>
             </div>
 
-            <div className="card-badge flex flex-col items-end gap-1.5 shrink-0">
-              <span className={`px-2 py-0.5 text-[10px] font-bold rounded uppercase tracking-wider border ${
-                item.type === 'model'
-                  ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
-                  : item.type === 'agent'
-                  ? 'bg-cyan-500/10 text-cyan-400 border-cyan-500/20'
-                  : 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20'
-              }`}>
-                {item.type}
-              </span>
-              {item.type !== 'company' && (
-                <span
-                  className="px-2 py-0.5 text-[10px] font-bold rounded-full uppercase tracking-wider border flex items-center gap-1 bg-slate-950 text-slate-300 border-slate-800"
-                >
-                  <span className={`w-1.5 h-1.5 rounded-full ${isOpenSource ? 'bg-emerald-400' : 'bg-slate-500'}`} />
-                  {isOpenSource ? 'Open Source' : 'Closed Source'}
-                </span>
-              )}
-            </div>
+            {/* Popularity / Stars */}
+            {starsVal !== undefined && starsVal > 0 ? (
+              <div className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200/60 text-amber-700 text-xs font-semibold shrink-0">
+                <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
+                <span>{formatNumber(starsVal)}</span>
+              </div>
+            ) : downloadsVal !== undefined && downloadsVal > 0 ? (
+              <div className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-teal-50 border border-teal-200/60 text-teal-700 text-xs font-semibold shrink-0">
+                <Download className="w-3 h-3 text-teal-600" />
+                <span>{formatNumber(downloadsVal)}</span>
+              </div>
+            ) : null}
           </div>
 
-          {/* Item Badges (Trending Today, Trending This Week, Most Starred, etc.) */}
-          {(() => {
-            const badges = getItemBadges(item, 'today');
-            if (!badges || badges.length === 0) return null;
-            return (
-              <div className="flex flex-wrap gap-1 mb-2">
-                {badges.map((b) => (
-                  <span
-                    key={b.type}
-                    className={`inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold rounded-full border ${b.colorClass}`}
-                  >
-                    <span>{b.icon}</span>
-                    <span>{b.label}</span>
-                  </span>
-                ))}
-              </div>
-            );
-          })()}
+          {/* Badges: Category & Open Source */}
+          <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+            <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200/80">
+              {itemCategory}
+            </span>
 
-          {/* Description */}
-          <p className="text-xs text-zinc-300 line-clamp-2 leading-relaxed">
+            {isOpenSource && (
+              <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                Open Source
+              </span>
+            )}
+
+            {licenseVal && licenseVal !== 'No official data available.' && (
+              <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-slate-50 text-slate-600 border border-slate-200">
+                {licenseVal}
+              </span>
+            )}
+          </div>
+
+          {/* Short Description */}
+          <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed font-normal">
             {item.description}
           </p>
 
-          {/* Metadata Specs & Badges */}
-          <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-            {/* Programming Language */}
-            {languageVal && languageVal !== 'No official data available.' && (
-              <span className="px-2 py-0.5 font-medium rounded bg-black text-zinc-300 border border-zinc-800 flex items-center gap-1">
-                <Code2 className="w-3 h-3 text-zinc-400 shrink-0" />
-                <span>{languageVal}</span>
-              </span>
+          {/* Key Details Grid */}
+          <div className="pt-2 border-t border-slate-100 grid grid-cols-2 gap-2 text-[11px] text-slate-600">
+            {isModel && (
+              <>
+                <div>
+                  <span className="text-slate-400 block text-[10px]">Parameters</span>
+                  <span className="font-medium text-slate-800">{paramsVal || 'Open Weights'}</span>
+                </div>
+                <div>
+                  <span className="text-slate-400 block text-[10px]">Context</span>
+                  <span className="font-medium text-slate-800">{contextVal || 'Standard'}</span>
+                </div>
+              </>
             )}
 
-            {/* License */}
-            {licenseVal && licenseVal !== 'No official data available.' && (
-              <span className="px-2 py-0.5 font-medium rounded bg-black text-zinc-300 border border-zinc-800 flex items-center gap-1">
-                <Shield className="w-3 h-3 text-zinc-400 shrink-0" />
-                <span>{licenseVal}</span>
-              </span>
+            {isAgent && (
+              <>
+                <div>
+                  <span className="text-slate-400 block text-[10px]">Framework</span>
+                  <span className="font-medium text-slate-800">{frameworkVal || 'Autonomous'}</span>
+                </div>
+                <div>
+                  <span className="text-slate-400 block text-[10px]">License</span>
+                  <span className="font-medium text-slate-800">{licenseVal || 'Open Source'}</span>
+                </div>
+              </>
             )}
 
-            {/* Last Updated */}
-            <span className="px-2 py-0.5 font-medium rounded bg-black text-zinc-400 border border-zinc-800 flex items-center gap-1">
-              <Clock className="w-3 h-3 text-zinc-500 shrink-0" />
-              <span>{updatedAtVal ? formatDate(updatedAtVal) : 'Recently'}</span>
-            </span>
-
-            {/* External Repo/Website */}
-            {repoOrWebUrl && (
-              <a
-                href={repoOrWebUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(e) => e.stopPropagation()}
-                className="px-2 py-0.5 font-medium rounded bg-black text-white border border-zinc-800 hover:border-white flex items-center gap-1 transition-colors ml-auto"
-                title="View Repository or Site"
-              >
-                <Globe className="w-3 h-3 text-white shrink-0" />
-                <span>Repo</span>
-                <ExternalLink className="w-2.5 h-2.5 text-zinc-500" />
-              </a>
+            {isProject && (
+              <>
+                <div>
+                  <span className="text-slate-400 block text-[10px]">Language</span>
+                  <span className="font-medium text-slate-800">{languageVal || 'Multi-language'}</span>
+                </div>
+                <div>
+                  <span className="text-slate-400 block text-[10px]">License</span>
+                  <span className="font-medium text-slate-800">{licenseVal || 'Open Source'}</span>
+                </div>
+              </>
             )}
           </div>
-
-          {/* Repository Topics & Tags */}
-          {tagsList.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1 pt-1">
-              {tagsList.map((tag) => (
-                <span
-                  key={tag}
-                  className="px-1.5 py-0.5 text-[10px] rounded bg-black text-zinc-400 border border-zinc-800/80 hover:text-white transition-colors"
-                >
-                  #{tag}
-                </span>
-              ))}
-            </div>
-          )}
         </div>
 
-        {/* Card Footer: Metrics (Stars, Forks, Downloads) */}
-        <div className="pt-3 mt-3 border-t border-zinc-800/80 flex items-center justify-between text-xs text-zinc-400">
-          <div className="flex items-center gap-3">
-            {/* Stars / Likes */}
-            <span className="flex items-center gap-1" title="GitHub Stars / Likes">
-              <Star className="w-3.5 h-3.5 text-zinc-300 fill-zinc-300/20" />
-              <span className="font-semibold text-zinc-200">
-                {starsVal !== undefined ? formatNumber(starsVal) : 'N/A'}
-              </span>
-            </span>
-
-            {/* GitHub Forks */}
-            {forksVal !== undefined && forksVal > 0 && (
-              <span className="flex items-center gap-1" title="GitHub Forks">
-                <GitFork className="w-3.5 h-3.5 text-zinc-400" />
-                <span className="font-semibold text-zinc-200">{formatNumber(forksVal)}</span>
-              </span>
-            )}
-
-            {/* Hugging Face Downloads */}
-            {downloadsVal !== undefined && downloadsVal > 0 && (
-              <span className="flex items-center gap-1" title="Hugging Face Downloads">
-                <Download className="w-3.5 h-3.5 text-zinc-400" />
-                <span className="font-semibold text-zinc-200">{formatNumber(downloadsVal)}</span>
-              </span>
-            )}
-          </div>
-
-          <span className="text-[11px] text-white font-semibold group-hover:underline flex items-center gap-1">
-            <span>Details</span>
-            <ArrowRight className="w-3 h-3" />
+        {/* Card Bottom: Updated Date & Action Button */}
+        <div className="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+          <span className="text-[11px] text-slate-400 flex items-center gap-1">
+            <Clock className="w-3 h-3 text-slate-400" />
+            {updatedAtVal ? formatDate(updatedAtVal) : 'Recently'}
           </span>
+
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              onSelectItem(item);
+            }}
+            className="flex items-center gap-1 px-3 py-1.5 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-xs font-semibold shadow-2xs transition-colors cursor-pointer"
+          >
+            <span>View ↗</span>
+          </button>
         </div>
       </div>
     );
   };
 
   return (
-    <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
-      {/* Universal Search Input Header */}
-      <div className="space-y-4">
-        {/* API Error / Warning Banner */}
-        {apiError && (
-          <div className="bg-zinc-900 border border-zinc-700 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-zinc-200 shadow-lg animate-fade-in">
-            <div className="flex items-center gap-2.5">
-              <AlertTriangle className="w-5 h-5 text-white shrink-0" />
-              <div>
-                <p className="font-bold text-white">
-                  {errorType === 'network' ? 'Network Error' : errorType === 'server' ? 'Server Error' : 'API Error'}
-                </p>
-                <p className="text-zinc-400 font-mono text-[11px] mt-0.5">{apiError}</p>
-              </div>
+    <div className="max-w-[1350px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      
+      {/* Dynamic Category / Type Header Banner */}
+      {(categoryFilter !== 'all' || typeFilter !== 'all') && (
+        <div className="bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs">
+          <div className="flex items-center justify-between flex-wrap gap-4">
+            <div>
+              <h1 className="text-xl sm:text-2xl font-bold text-slate-900 capitalize">
+                {categoryFilter !== 'all' ? categoryFilter : `${typeFilter}s`}
+              </h1>
+              <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-2xl">
+                Discover open-source and developer-focused {categoryFilter !== 'all' ? categoryFilter.toLowerCase() : `${typeFilter}s`} for modern software and AI workflows.
+              </p>
             </div>
+            <div className="flex items-center gap-2">
+              <span className="px-3 py-1 bg-slate-100 text-slate-700 rounded-lg text-xs font-semibold border border-slate-200">
+                {totalResults} Results
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* API Error / Warning Banner */}
+      {apiError && (
+        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-amber-900 shadow-2xs">
+          <div className="flex items-center gap-2.5">
+            <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0" />
+            <div>
+              <p className="font-bold">
+                {errorType === 'network' ? 'Network Error' : errorType === 'server' ? 'Server Error' : 'API Notice'}
+              </p>
+              <p className="text-amber-800 text-[11px] mt-0.5">{apiError}</p>
+            </div>
+          </div>
+          {retrySearch && (
+            <button
+              onClick={retrySearch}
+              className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg font-semibold flex items-center gap-1.5 shrink-0 transition-colors"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              <span>Retry</span>
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Clean White Filter & Search Panel */}
+      <div className="bg-white border border-slate-200/90 rounded-xl p-5 shadow-2xs space-y-4">
+        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+            <Filter className="w-4 h-4 text-teal-600" />
+            <span>Filters & Search</span>
+          </h2>
+
+          <div className="flex items-center gap-2">
+            {(query || typeFilter !== 'all' || categoryFilter !== 'all' || languageFilter !== 'All Languages' || licenseFilter !== 'All Licenses' || isOpenSourceOnly) && (
+              <button
+                onClick={() => searchCtx.resetFilters()}
+                className="text-xs font-medium text-slate-500 hover:text-slate-900 hover:underline cursor-pointer"
+              >
+                Clear Filters
+              </button>
+            )}
+
             {retrySearch && (
               <button
                 onClick={retrySearch}
-                className="px-3 py-1.5 bg-zinc-800 hover:bg-zinc-700 text-white border border-zinc-600 rounded-xl font-semibold flex items-center gap-1.5 shrink-0 transition-colors"
+                className="hidden sm:flex items-center gap-1 text-xs font-medium text-teal-700 hover:text-teal-900 cursor-pointer"
               >
-                <RefreshCw className="w-3.5 h-3.5" />
-                <span>Retry API</span>
+                <RefreshCw className="w-3 h-3" />
+                <span>Refresh Data</span>
               </button>
             )}
           </div>
-        )}
+        </div>
 
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-xl">
-          {/* Main Search Input */}
-          <div className="relative flex-1 w-full">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-            <input
-              id="explorer-search-input"
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  searchCtx.executeSearch(query, true, 'UniversalSearchPage:PressEnter');
-                }
-              }}
-              placeholder="Search GitHub repositories & Hugging Face models (e.g. AI voice agent, trading agent, RAG, MCP)..."
-              className="w-full pl-11 pr-24 py-3 bg-slate-950 border border-slate-800 rounded-xl text-white placeholder-slate-500 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-emerald-500 min-h-[48px]"
-            />
-            <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-2">
-              {(isLoading || isSearching) && (
-                <div className="flex items-center gap-1.5 px-2 py-1 bg-slate-800 border border-slate-700 rounded text-slate-200 text-xs animate-pulse">
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-400" />
-                  <span className="hidden sm:inline font-mono">Searching...</span>
-                </div>
-              )}
-              {query && (
-                <button
-                  onClick={() => setQuery('')}
-                  className="text-xs text-slate-400 hover:text-white bg-slate-800 px-2 py-1 rounded"
-                >
-                  Clear
-                </button>
-              )}
-            </div>
+        {/* Search Input */}
+        <div className="relative">
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+          <input
+            id="explorer-search-input"
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                searchCtx.executeSearch(query, true, 'UniversalSearchPage:PressEnter');
+              }
+            }}
+            placeholder="Search by name, description, organization, technology..."
+            className="w-full pl-10 pr-24 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 text-sm focus:outline-none focus:bg-white focus:border-teal-600 focus:ring-2 focus:ring-teal-500/10 transition-all"
+          />
+          <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-2">
+            {(isLoading || isSearching) && (
+              <div className="flex items-center gap-1 text-teal-600 text-xs">
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              </div>
+            )}
+            {query && (
+              <button
+                onClick={() => setQuery('')}
+                className="text-xs text-slate-400 hover:text-slate-600 px-1.5 py-0.5 rounded cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Dropdown Filters Row */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-2.5 pt-1 text-xs">
+          {/* Type Filter */}
+          <div>
+            <label className="text-[11px] font-medium text-slate-500 block mb-1">Type</label>
+            <select
+              id="filter-select-type"
+              value={typeFilter}
+              onChange={(e) => setTypeFilter(e.target.value as any)}
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 text-slate-800 focus:outline-none focus:border-teal-600 text-xs"
+            >
+              <option value="all">All Types</option>
+              <option value="model">AI Models</option>
+              <option value="agent">AI Agents</option>
+              <option value="project">Repositories</option>
+              <option value="company">Companies</option>
+            </select>
           </div>
 
-          {/* Controls: Grouped View Toggle & Sort Selector */}
-          <div className="flex items-center justify-between sm:justify-end gap-3 w-full md:w-auto">
-            {/* Voice AI Categories View Mode Toggle */}
-            <button
-              id="toggle-grouped-view"
-              onClick={() => setForceGroupedView(!forceGroupedView)}
-              className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-colors border min-h-[44px] ${
-                showGroupedView
-                  ? 'bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 border-emerald-400'
-                  : 'bg-slate-950 text-slate-400 border-slate-800 hover:text-white'
-              }`}
+          {/* Category Filter */}
+          <div>
+            <label className="text-[11px] font-medium text-slate-500 block mb-1">Category</label>
+            <select
+              id="filter-select-category"
+              value={categoryFilter}
+              onChange={(e) => setCategoryFilter(e.target.value)}
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 text-slate-800 focus:outline-none focus:border-teal-600 text-xs"
             >
-              {showGroupedView ? <LayoutGrid className="w-4 h-4 text-slate-950" /> : <ListFilter className="w-4 h-4" />}
-              <span>Voice Categories</span>
-            </button>
+              <option value="all">All Categories</option>
+              {categories.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </div>
 
-            {/* Sort Selector */}
-            <div className="flex items-center gap-1.5 text-xs text-slate-400 shrink-0">
-              <ArrowUpDown className="w-3.5 h-3.5 text-teal-400" />
-              <span>Sort:</span>
-            </div>
+          {/* License Filter */}
+          <div>
+            <label className="text-[11px] font-medium text-slate-500 block mb-1">License</label>
+            <select
+              id="filter-select-license"
+              value={licenseFilter}
+              onChange={(e) => setLicenseFilter(e.target.value)}
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 text-slate-800 focus:outline-none focus:border-teal-600 text-xs"
+            >
+              {POPULAR_LICENSES.map((lic) => (
+                <option key={lic} value={lic}>
+                  {lic}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Language Filter */}
+          <div>
+            <label className="text-[11px] font-medium text-slate-500 block mb-1">Language</label>
+            <select
+              id="filter-select-language"
+              value={languageFilter}
+              onChange={(e) => setLanguageFilter(e.target.value)}
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 text-slate-800 focus:outline-none focus:border-teal-600 text-xs"
+            >
+              {POPULAR_LANGUAGES.map((lang) => (
+                <option key={lang} value={lang}>
+                  {lang}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Sort By */}
+          <div>
+            <label className="text-[11px] font-medium text-slate-500 block mb-1">Sort</label>
             <select
               id="explorer-sort-select"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
-              className="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 min-h-[44px]"
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 text-slate-800 focus:outline-none focus:border-teal-600 text-xs"
             >
-              <option value="relevance">Semantic Relevance</option>
-              <option value="stars">Highest Stars / Likes</option>
+              <option value="relevance">Relevance</option>
+              <option value="stars">Highest Stars</option>
               <option value="downloads">Highest Downloads</option>
               <option value="updated">Recently Updated</option>
               <option value="trending">Trending Rank</option>
@@ -686,340 +714,131 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
           </div>
         </div>
 
-        {/* Preset Quick Topic Chips */}
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 text-xs">
-          <span className="text-slate-500 font-semibold flex items-center gap-1 shrink-0">
-            <Flame className="w-3.5 h-3.5 text-amber-400" />
-            Suggested:
-          </span>
-          {PRESET_SEARCH_TOPICS.map((topic) => {
-            const isActive = query.toLowerCase().trim() === topic.toLowerCase();
-            return (
-              <button
-                key={topic}
-                id={`preset-topic-${topic.toLowerCase().replace(/[^a-z0-9]/g, '-')}`}
-                onClick={() => {
-                  setQuery(topic);
-                  searchCtx.executeSearch(topic, true, 'UniversalSearchPage:PresetTopic');
-                }}
-                className={`px-3 py-1.5 rounded-xl transition-all duration-200 cursor-pointer whitespace-nowrap min-h-[36px] border ${
-                  isActive
-                    ? 'bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-extrabold border-emerald-400 shadow-sm'
-                    : 'bg-slate-900/90 text-slate-300 hover:text-white hover:bg-slate-800 border-slate-800'
-                }`}
-              >
-                {topic}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Semantic Query Expansion Banner */}
-      {expandedQuery && (
-        <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-2 shadow-inner">
-          <div className="flex items-center justify-between flex-wrap gap-2">
-            <div className="flex items-center gap-2 text-white font-bold text-xs">
-              <Sparkles className="w-4 h-4 text-white animate-pulse" />
-              <span>Intelligent GitHub & Hugging Face Semantic Expansion</span>
-            </div>
-            {isVoiceSearch && (
-              <span className="px-2.5 py-1 text-[11px] font-bold rounded-full bg-zinc-800 text-zinc-200 border border-zinc-700 flex items-center gap-1">
-                <Mic className="w-3 h-3 text-white" />
-                <span>Voice AI Intent Detected</span>
-              </span>
-            )}
-          </div>
-          <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-zinc-300">
-            <span className="text-zinc-400 font-medium">Expanded Search Terms:</span>
-            {expandedQuery.synonyms.slice(0, 10).map((syn) => (
-              <span key={syn} className="px-2 py-0.5 rounded bg-black border border-zinc-800 text-zinc-200 font-mono">
-                {syn}
-              </span>
-            ))}
-            {expandedQuery.synonyms.length > 10 && (
-              <span className="text-zinc-500 text-[10px]">+{expandedQuery.synonyms.length - 10} more</span>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* Main Filter Toolbar */}
-      <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-2xl p-4 space-y-4">
-        {/* Row 1: Item Type Tabs & Open Source Toggle */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-800/80 pb-4 text-xs font-medium">
-          {/* Type Buttons */}
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1 max-w-full">
-            <button
-              id="filter-type-all"
-              onClick={() => setTypeFilter('all')}
-              className={`px-3.5 py-2 rounded-xl transition-colors cursor-pointer whitespace-nowrap min-h-[44px] ${
-                typeFilter === 'all'
-                  ? 'bg-white text-black font-extrabold shadow-sm'
-                  : 'bg-black text-zinc-300 hover:text-white border border-zinc-800'
-              }`}
-            >
-              All Items ({sourceItems.length})
-            </button>
-            <button
-              id="filter-type-model"
-              onClick={() => setTypeFilter('model')}
-              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition-colors cursor-pointer whitespace-nowrap min-h-[44px] ${
-                typeFilter === 'model'
-                  ? 'bg-white text-black font-extrabold shadow-sm'
-                  : 'bg-black text-zinc-300 hover:text-white border border-zinc-800'
-              }`}
-            >
-              <Cpu className="w-4 h-4" />
-              Models
-            </button>
-            <button
-              id="filter-type-agent"
-              onClick={() => setTypeFilter('agent')}
-              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition-colors cursor-pointer whitespace-nowrap min-h-[44px] ${
-                typeFilter === 'agent'
-                  ? 'bg-white text-black font-extrabold shadow-sm'
-                  : 'bg-black text-zinc-300 hover:text-white border border-zinc-800'
-              }`}
-            >
-              <Bot className="w-4 h-4" />
-              Agents
-            </button>
-            <button
-              id="filter-type-project"
-              onClick={() => setTypeFilter('project')}
-              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition-colors cursor-pointer whitespace-nowrap min-h-[44px] ${
-                typeFilter === 'project'
-                  ? 'bg-white text-black font-extrabold shadow-sm'
-                  : 'bg-black text-zinc-300 hover:text-white border border-zinc-800'
-              }`}
-            >
-              <FolderGit2 className="w-4 h-4" />
-              Projects
-            </button>
-            <button
-              id="filter-type-company"
-              onClick={() => setTypeFilter('company')}
-              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition-colors cursor-pointer whitespace-nowrap min-h-[44px] ${
-                typeFilter === 'company'
-                  ? 'bg-white text-black font-extrabold shadow-sm'
-                  : 'bg-black text-zinc-300 hover:text-white border border-zinc-800'
-              }`}
-            >
-              <Building2 className="w-4 h-4" />
-              Companies
-            </button>
-          </div>
-
-          {/* Open Source Badge Checkbox */}
-          <label className="flex items-center gap-2 text-zinc-300 cursor-pointer select-none bg-black border border-zinc-800 px-3 py-2 rounded-xl shrink-0 min-h-[44px]">
+        {/* Open Source Toggle & Quick Tags */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100 text-xs">
+          <label className="inline-flex items-center gap-2 cursor-pointer select-none">
             <input
               id="checkbox-open-source-only"
               type="checkbox"
               checked={isOpenSourceOnly}
               onChange={(e) => setIsOpenSourceOnly(e.target.checked)}
-              className="w-4 h-4 rounded text-white focus:ring-white bg-black border-zinc-700"
+              className="w-4 h-4 rounded text-teal-600 focus:ring-teal-500 border-slate-300"
             />
-            <span className="font-semibold text-white text-xs">Open Source Only</span>
+            <span className="font-medium text-slate-700">Open Source Only</span>
           </label>
-        </div>
 
-        {/* Row 2: Secondary Dropdown Filters (Language & License) */}
-        <div className="flex flex-wrap items-center gap-3 text-xs">
-          <div className="flex items-center gap-1.5 text-zinc-400 font-semibold">
-            <Filter className="w-3.5 h-3.5 text-zinc-300" />
-            <span>Refine Results:</span>
-          </div>
-
-          {/* Language Selector */}
-          <div className="flex items-center gap-1 bg-black border border-zinc-800 rounded-xl px-2.5 py-1.5 text-zinc-300">
-            <Code2 className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
-            <select
-              id="language-filter-select"
-              value={languageFilter}
-              onChange={(e) => setLanguageFilter(e.target.value)}
-              className="bg-transparent text-xs text-zinc-200 focus:outline-none pr-1 min-h-[32px]"
-            >
-              {POPULAR_LANGUAGES.map((lang) => (
-                <option key={lang} value={lang} className="bg-black text-white">
-                  {lang}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* License Selector */}
-          <div className="flex items-center gap-1 bg-black border border-zinc-800 rounded-xl px-2.5 py-1.5 text-zinc-300">
-            <Shield className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
-            <select
-              id="license-filter-select"
-              value={licenseFilter}
-              onChange={(e) => setLicenseFilter(e.target.value)}
-              className="bg-transparent text-xs text-zinc-200 focus:outline-none pr-1 min-h-[32px]"
-            >
-              {POPULAR_LICENSES.map((lic) => (
-                <option key={lic} value={lic} className="bg-black text-white">
-                  {lic}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Reset Filters button if modified */}
-          {(languageFilter !== 'All Licenses' || licenseFilter !== 'All Licenses' || categoryFilter !== 'all' || companyFilter !== '') && (
-            <button
-              onClick={() => {
-                setLanguageFilter('All Languages');
-                setLicenseFilter('All Licenses');
-                setCategoryFilter('all');
-                setCompanyFilter('');
-              }}
-              className="text-xs text-zinc-300 hover:text-white underline font-medium ml-auto"
-            >
-              Reset Refinements
-            </button>
-          )}
-        </div>
-
-        {/* Row 3: Category Chips */}
-        {categories.length > 0 && (
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1 text-xs">
-            <span className="text-slate-500 font-semibold shrink-0">Category:</span>
-            <button
-              id="filter-cat-all"
-              onClick={() => setCategoryFilter('all')}
-              className={`px-3 py-1 rounded-lg transition-colors cursor-pointer whitespace-nowrap min-h-[32px] ${
-                categoryFilter === 'all'
-                  ? 'bg-slate-800 text-white font-medium border border-slate-700'
-                  : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'
-              }`}
-            >
-              All Categories
-            </button>
-            {categories.slice(0, 10).map((cat) => (
+          {/* Preset Topics */}
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+            <span className="text-slate-400 font-medium shrink-0">Popular:</span>
+            {PRESET_SEARCH_TOPICS.slice(0, 6).map((topic) => (
               <button
-                key={cat}
-                id={`filter-cat-${cat.toLowerCase().replace(/[^a-z0-9]/g, '-')}`}
-                onClick={() => setCategoryFilter(cat)}
-                className={`px-3 py-1 rounded-lg transition-colors cursor-pointer whitespace-nowrap min-h-[32px] ${
-                  categoryFilter === cat
-                    ? 'bg-slate-800 text-white font-medium border border-slate-700'
-                    : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'
-                }`}
+                key={topic}
+                onClick={() => {
+                  setQuery(topic);
+                  searchCtx.executeSearch(topic, true, 'UniversalSearchPage:ChipClick');
+                }}
+                className="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 transition-colors text-[11px] cursor-pointer whitespace-nowrap"
               >
-                {cat}
+                {topic}
               </button>
             ))}
           </div>
-        )}
+        </div>
       </div>
 
-      {/* Result Count & Pagination Header Info */}
-      <div className="flex items-center justify-between text-xs text-zinc-400 pt-1">
+      {/* Semantic Query Expansion Banner */}
+      {expandedQuery && (
+        <div className="bg-white border border-slate-200/90 rounded-xl p-3.5 space-y-1.5 shadow-2xs text-xs">
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <div className="flex items-center gap-1.5 text-slate-800 font-semibold">
+              <Sparkles className="w-3.5 h-3.5 text-teal-600" />
+              <span>Semantic Search Expansion:</span>
+            </div>
+            {isVoiceSearch && (
+              <span className="px-2 py-0.5 text-[10px] font-semibold rounded bg-teal-50 text-teal-700 border border-teal-200">
+                Voice AI Intent
+              </span>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-1 text-[11px] text-slate-600">
+            {expandedQuery.synonyms.slice(0, 8).map((syn) => (
+              <span key={syn} className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 font-mono text-[10px]">
+                {syn}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Result Count & Page Info */}
+      <div className="flex items-center justify-between text-xs text-slate-500">
         <div>
-          Showing <strong className="text-white">{totalResults > 0 ? (currentPage - 1) * ITEMS_PER_PAGE + 1 : 0}</strong>–
-          <strong className="text-white">{Math.min(currentPage * ITEMS_PER_PAGE, totalResults)}</strong> of{' '}
-          <strong className="text-white">{totalResults}</strong> GitHub repositories & Hugging Face models
+          Showing <strong className="text-slate-800">{totalResults > 0 ? (currentPage - 1) * ITEMS_PER_PAGE + 1 : 0}</strong>–
+          <strong className="text-slate-800">{Math.min(currentPage * ITEMS_PER_PAGE, totalResults)}</strong> of{' '}
+          <strong className="text-slate-800">{totalResults}</strong> items
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-zinc-500 font-medium">Page Mode:</span>
           <button
             onClick={() => setPaginationMode(paginationMode === 'paged' ? 'infinite' : 'paged')}
-            className="text-xs text-zinc-300 hover:text-white underline bg-zinc-900 border border-zinc-800 px-2 py-1 rounded"
+            className="text-xs text-slate-600 hover:text-slate-900 underline cursor-pointer"
           >
-            {paginationMode === 'paged' ? 'Switch to Infinite Scroll' : 'Switch to Page Numbers'}
+            {paginationMode === 'paged' ? 'Infinite Scroll' : 'Page Numbers'}
           </button>
         </div>
       </div>
 
-      {/* Results View / Loading Spinner / No Results Fallback / API Error State */}
+      {/* Results View / Loading Spinner / No Results Fallback */}
       {(isLoading || isSearching) && filteredAndSortedItems.length === 0 ? (
-        <div className="text-center py-24 bg-zinc-900/40 border border-zinc-800 rounded-2xl p-8 space-y-4">
-          <Loader2 className="w-10 h-10 text-white animate-spin mx-auto" />
-          <h3 className="text-lg font-bold text-zinc-200">Searching OpenSourceHub...</h3>
-          <p className="text-xs text-zinc-400 max-w-md mx-auto">
-            Searching open-source repositories, models, and developer tools for "{query || 'search query'}".
+        <div className="text-center py-20 bg-white border border-slate-200/90 rounded-xl p-8 space-y-3 shadow-2xs">
+          <Loader2 className="w-8 h-8 text-teal-600 animate-spin mx-auto" />
+          <h3 className="text-base font-bold text-slate-800">Searching directory...</h3>
+          <p className="text-xs text-slate-500">
+            Searching open-source models, agents, and repositories for "{query || 'results'}".
           </p>
         </div>
       ) : filteredAndSortedItems.length === 0 ? (
-        <div className="text-center py-16 bg-zinc-900/40 border border-zinc-800 rounded-2xl p-8 space-y-4">
-          {!isLoading && apiError ? (
-            <>
-              <div className="w-12 h-12 rounded-full bg-zinc-800 border border-zinc-700 flex items-center justify-center mx-auto text-zinc-300">
-                <AlertTriangle className="w-6 h-6" />
-              </div>
-              <h3 className="text-xl font-bold text-zinc-200">
-                {errorType === 'network' ? 'Network Error' : errorType === 'server' ? 'Server Error' : 'API Error'}
-              </h3>
-              <p className="text-xs text-zinc-300 max-w-lg mx-auto font-mono bg-black p-3 rounded-xl border border-zinc-800 text-left">
-                {apiError}
-              </p>
-              <div className="flex items-center justify-center gap-3 pt-2">
-                {retrySearch && (
-                  <button
-                    onClick={retrySearch}
-                    className="px-4 py-2.5 bg-white text-black hover:bg-zinc-200 rounded-xl text-xs font-bold min-h-[44px] flex items-center gap-2"
-                  >
-                    <RefreshCw className="w-4 h-4" />
-                    <span>Retry Request</span>
-                  </button>
-                )}
-                <button
-                  onClick={() => searchCtx.resetFilters()}
-                  className="px-4 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 rounded-xl text-xs font-semibold min-h-[44px]"
-                >
-                  Reset All Filters
-                </button>
-              </div>
-            </>
-          ) : (
-            <>
-              <Search className="w-10 h-10 text-zinc-600 mx-auto" />
-              <h3 className="text-lg font-bold text-zinc-200">No matching repositories or models found</h3>
-              <p className="text-xs text-zinc-400 max-w-md mx-auto">
-                Try broadening your search query or clearing category, language, and license filters.
-              </p>
-              <button
-                onClick={() => searchCtx.resetFilters()}
-                className="px-4 py-2.5 bg-white text-black hover:bg-zinc-200 rounded-xl text-xs font-bold min-h-[44px]"
-              >
-                Reset All Filters
-              </button>
-            </>
-          )}
+        <div className="text-center py-16 bg-white border border-slate-200/90 rounded-xl p-8 space-y-4 shadow-2xs">
+          <Search className="w-8 h-8 text-slate-400 mx-auto" />
+          <h3 className="text-base font-bold text-slate-800">No matching items found</h3>
+          <p className="text-xs text-slate-500 max-w-md mx-auto">
+            Try adjusting your search query or clearing category and license filters.
+          </p>
+          <button
+            onClick={() => searchCtx.resetFilters()}
+            className="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-xs font-semibold cursor-pointer"
+          >
+            Reset Filters
+          </button>
         </div>
       ) : showGroupedView ? (
-        /* Grouped View: Voice Categories */
+        /* Voice AI Categories Grouped View */
         <div className="space-y-8">
           {VOICE_CATEGORIES.map((cat) => {
             const catItems = groupedItems[cat.name];
             if (catItems.length === 0) return null;
-
             const CatIcon = cat.icon;
 
             return (
               <section key={cat.name} className="space-y-4">
-                {/* Category Section Header */}
-                <div className="flex items-center justify-between border-b border-zinc-800/80 pb-3">
-                  <div className="flex items-center gap-3">
-                    <div className={`p-2 rounded-xl border ${cat.badgeBg}`}>
-                      <CatIcon className={`w-5 h-5 ${cat.color}`} />
+                <div className="flex items-center justify-between border-b border-slate-200 pb-2.5">
+                  <div className="flex items-center gap-2.5">
+                    <div className={`p-1.5 rounded-lg border ${cat.badgeBg}`}>
+                      <CatIcon className={`w-4 h-4 ${cat.color}`} />
                     </div>
                     <div>
-                      <h2 className="text-lg font-bold text-white flex items-center gap-2">
+                      <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
                         <span>{cat.name}</span>
-                        <span className="px-2 py-0.5 text-xs font-bold rounded-full bg-zinc-800 text-zinc-300 border border-zinc-700">
+                        <span className="px-2 py-0.2 text-xs font-semibold rounded-full bg-slate-100 text-slate-700">
                           {catItems.length}
                         </span>
                       </h2>
-                      <p className="text-xs text-zinc-400">{cat.description}</p>
                     </div>
                   </div>
                 </div>
 
-                {/* Grid for this Category */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-5 gap-4 sm:gap-5 xl:gap-6">
+                {/* 3-Column Desktop Grid */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                   {catItems.map((item) => renderCard(item))}
                 </div>
               </section>
@@ -1027,70 +846,77 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
           })}
         </div>
       ) : (
-        /* Standard Grid View with Paginated Items */
+        /* Standard 3-Column Result Grid */
         <div className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-5 gap-4 sm:gap-5 xl:gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {paginatedItems.map((item) => renderCard(item))}
           </div>
 
           {/* Pagination Controls */}
           {paginationMode === 'paged' && totalPages > 1 && (
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-zinc-900/80 border border-zinc-800 rounded-2xl p-4">
-              <div className="text-xs text-zinc-400">
-                Page <strong className="text-white">{currentPage}</strong> of{' '}
-                <strong className="text-white">{totalPages}</strong> ({totalResults} total results)
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white border border-slate-200/90 rounded-xl p-4 shadow-2xs">
+              <div className="text-xs text-slate-500">
+                Page <strong className="text-slate-900">{currentPage}</strong> of{' '}
+                <strong className="text-slate-900">{totalPages}</strong>
               </div>
 
               {/* Page Buttons */}
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1">
                 <button
                   id="pagination-prev"
                   disabled={currentPage === 1}
                   onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                  className="px-3 py-2 rounded-xl text-xs font-semibold bg-black border border-zinc-800 text-zinc-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 min-h-[40px]"
+                  className="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-50 border border-slate-200 text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 cursor-pointer"
                 >
-                  <ChevronLeft className="w-4 h-4" />
+                  <ChevronLeft className="w-3.5 h-3.5" />
                   <span>Previous</span>
                 </button>
 
-                {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
-                  <button
-                    key={pageNum}
-                    id={`pagination-page-${pageNum}`}
-                    onClick={() => setCurrentPage(pageNum)}
-                    className={`w-9 h-9 rounded-xl text-xs font-semibold transition-colors flex items-center justify-center ${
-                      currentPage === pageNum
-                        ? 'bg-white text-black font-extrabold shadow'
-                        : 'bg-black text-zinc-400 hover:text-white border border-zinc-800'
-                    }`}
-                  >
-                    {pageNum}
-                  </button>
-                ))}
+                {Array.from({ length: Math.min(totalPages, 7) }, (_, i) => {
+                  let pageNum = i + 1;
+                  if (totalPages > 7 && currentPage > 4) {
+                    pageNum = currentPage - 3 + i;
+                    if (pageNum > totalPages) pageNum = totalPages - (6 - i);
+                  }
+                  return (
+                    <button
+                      key={pageNum}
+                      id={`pagination-page-${pageNum}`}
+                      onClick={() => setCurrentPage(pageNum)}
+                      className={`w-8 h-8 rounded-lg text-xs font-medium transition-colors flex items-center justify-center cursor-pointer ${
+                        currentPage === pageNum
+                          ? 'bg-teal-600 text-white font-bold shadow-xs'
+                          : 'bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200'
+                      }`}
+                    >
+                      {pageNum}
+                    </button>
+                  );
+                })}
 
                 <button
                   id="pagination-next"
                   disabled={currentPage === totalPages}
                   onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                  className="px-3 py-2 rounded-xl text-xs font-semibold bg-black border border-zinc-800 text-zinc-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 min-h-[40px]"
+                  className="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-50 border border-slate-200 text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 cursor-pointer"
                 >
                   <span>Next</span>
-                  <ChevronRight className="w-4 h-4" />
+                  <ChevronRight className="w-3.5 h-3.5" />
                 </button>
               </div>
             </div>
           )}
 
-          {/* Infinite Scroll Load More Button */}
+          {/* Infinite Scroll Button */}
           {paginationMode === 'infinite' && visibleCount < totalResults && (
-            <div className="text-center pt-4">
+            <div className="text-center pt-2">
               <button
                 id="infinite-load-more-btn"
                 onClick={() => setVisibleCount((prev) => prev + ITEMS_PER_PAGE)}
-                className="px-6 py-3 bg-white text-black hover:bg-zinc-200 font-bold rounded-xl text-xs shadow-lg flex items-center gap-2 mx-auto min-h-[48px] transition-all"
+                className="px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-semibold rounded-lg text-xs shadow-xs inline-flex items-center gap-2 cursor-pointer"
               >
-                <RefreshCw className="w-4 h-4 animate-spin-slow" />
-                <span>Load Next 20 Results ({totalResults - visibleCount} remaining)</span>
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span>Load Next 24 Results ({totalResults - visibleCount} remaining)</span>
               </button>
             </div>
           )}

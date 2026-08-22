@@ -529,54 +529,6 @@ class AgentCategoryService {
       // Merge and Deduplicate by Name & Repo URL
       const combined = [...ghItems, ...hfItems];
 
-      // If live API results are empty or blocked, fallback to matching items from dataSyncEngine store
-      if (combined.length === 0) {
-        const seedItems = dataSyncEngine.getItems();
-        const matchedSeed = seedItems.filter((i) => {
-          if (i.type !== 'agent') return false;
-          const catMatch =
-            (i.category && i.category.toLowerCase() === category.id.toLowerCase()) ||
-            (i.category && i.category.toLowerCase() === category.slug.toLowerCase());
-          const kwMatch = category.keywords.some(
-            (kw) =>
-              i.name.toLowerCase().includes(kw.toLowerCase()) ||
-              (i.description && i.description.toLowerCase().includes(kw.toLowerCase()))
-          );
-          return catMatch || kwMatch;
-        });
-
-        for (const s of matchedSeed) {
-          const itemAny = s as any;
-          const sRepoUrl = itemAny.githubUrl || itemAny.websiteUrl || `https://github.com/search?q=${encodeURIComponent(s.name)}`;
-          if (seenUrls.has(sRepoUrl.toLowerCase())) continue;
-          seenUrls.add(sRepoUrl.toLowerCase());
-
-          combined.push({
-            id: s.id,
-            slug: s.slug || s.name.toLowerCase().replace(/[^a-z0-9]/g, '-'),
-            name: s.name,
-            description: s.description || 'Open source AI agent.',
-            logo: s.logo || 'https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png',
-            stars: itemAny.stars || 100,
-            forks: itemAny.forks || 10,
-            watchers: itemAny.stars || 100,
-            downloads: itemAny.downloads || 0,
-            language: itemAny.language || 'Python',
-            license: itemAny.license || 'MIT',
-            updatedAt: itemAny.updatedAt || new Date().toISOString(),
-            isOpenSource: true,
-            source: 'github',
-            company: itemAny.company || 'Open Source',
-            companyId: (itemAny.company || 'opensource').toLowerCase(),
-            framework: itemAny.framework || 'Python',
-            repoUrl: sRepoUrl,
-            type: 'agent',
-            tags: s.tags || ['agent']
-          });
-        }
-        githubCount = combined.length;
-      }
-
       // Rank Priority:
       // 1. GitHub Stars / Likes (highest first)
       // 2. Repository Quality (description presence + license)

@@ -18,9 +18,7 @@ import {
   Zap,
   Bookmark,
   ArrowLeft,
-  Share2,
   CheckCircle2,
-  AlertCircle,
   FolderGit2,
   Globe
 } from 'lucide-react';
@@ -115,38 +113,36 @@ export const ModelDetailPage: React.FC<ModelDetailProps> = ({
   };
 
   return (
-    <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 text-slate-100">
+    <div className="max-w-[1350px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 text-slate-800">
       {/* Back button */}
       <button
         id="btn-back-from-model"
         onClick={onBack}
-        className="inline-flex items-center gap-2 text-xs font-semibold text-slate-400 hover:text-white transition-colors cursor-pointer"
+        className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors cursor-pointer"
       >
         <ArrowLeft className="w-4 h-4" />
         <span>Back to Explorer</span>
       </button>
 
       {/* Hero Header Card */}
-      <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
-        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500" />
-
+      <div className="bg-white border border-slate-200/90 rounded-xl p-6 sm:p-7 shadow-2xs">
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
           <div className="flex items-start gap-4">
-            <div className="w-16 h-16 rounded-2xl bg-slate-950 border border-slate-800 p-2.5 flex items-center justify-center shrink-0 shadow-inner">
+            <div className="w-14 h-14 rounded-xl bg-slate-50 border border-slate-200 p-2 flex items-center justify-center shrink-0">
               <img src={model.logo} alt={model.name} className="w-full h-full object-contain" />
             </div>
 
             <div className="space-y-2">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
+                <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
                   {model.name}
                 </h1>
 
                 <span
-                  className={`px-3 py-1 text-xs font-bold rounded-full uppercase tracking-wider border ${
+                  className={`px-2.5 py-0.5 text-xs font-medium rounded uppercase tracking-wide border ${
                     model.isOpenSource
-                      ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
-                      : 'bg-amber-500/10 text-amber-400 border-amber-500/20'
+                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                      : 'bg-amber-50 text-amber-700 border-amber-200'
                   }`}
                 >
                   {model.isOpenSource ? 'Open Source' : 'Closed Source'}
@@ -154,48 +150,48 @@ export const ModelDetailPage: React.FC<ModelDetailProps> = ({
 
                 {/* Source Badges */}
                 {isValidHfUrl(model.hfUrl || (model as any).huggingFaceUrl) && (
-                  <span className="px-3 py-1 text-xs font-bold rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/30 flex items-center gap-1">
-                    <span>🤗 Hugging Face Model</span>
+                  <span className="px-2.5 py-0.5 text-xs font-medium rounded bg-amber-50 text-amber-700 border border-amber-200 flex items-center gap-1">
+                    <span>🤗 Hugging Face</span>
                   </span>
                 )}
 
                 {isValidGithubUrl(model.repoUrl) && (
-                  <span className="px-3 py-1 text-xs font-bold rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
+                  <span className="px-2.5 py-0.5 text-xs font-medium rounded bg-slate-100 text-slate-700 border border-slate-200 flex items-center gap-1">
                     <FolderGit2 className="w-3.5 h-3.5" />
-                    <span>GitHub Repository</span>
+                    <span>GitHub</span>
                   </span>
                 )}
               </div>
 
-              <p className="text-sm text-teal-300 font-medium">
+              <p className="text-xs text-slate-600 font-medium">
                 Developed by{' '}
                 <button
                   onClick={() => onSelectTab('companies', model.companyId)}
-                  className="hover:underline font-semibold text-teal-400"
+                  className="hover:underline font-semibold text-teal-700"
                 >
                   {model.company}
                 </button>
               </p>
 
-              <p className="text-slate-300 text-sm max-w-3xl leading-relaxed">
+              <p className="text-slate-600 text-sm max-w-3xl leading-relaxed">
                 {model.fullDescription || model.description}
               </p>
             </div>
           </div>
 
           {/* Action Buttons */}
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             <button
               id={`btn-bookmark-${model.id}`}
               onClick={() => onBookmark(model.id)}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
+              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
                 isBookmarked
-                  ? 'bg-emerald-600/30 text-emerald-300 border-emerald-500'
-                  : 'bg-slate-950 border-slate-800 text-slate-300 hover:text-white'
+                  ? 'bg-teal-50 text-teal-700 border-teal-300 font-semibold'
+                  : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
               }`}
             >
-              <Bookmark className="w-4 h-4" />
-              <span>{isBookmarked ? 'Bookmarked' : 'Save Favorite'}</span>
+              <Bookmark className="w-3.5 h-3.5" />
+              <span>{isBookmarked ? 'Bookmarked' : 'Save'}</span>
             </button>
 
             {/* Hugging Face Model Button */}
@@ -204,10 +200,10 @@ export const ModelDetailPage: React.FC<ModelDetailProps> = ({
                 href={(model.hfUrl || (model as any).huggingFaceUrl)!}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-2 px-4 py-2.5 bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 text-amber-300 rounded-xl text-xs font-semibold transition-colors shadow-md cursor-pointer"
+                className="flex items-center gap-1.5 px-3.5 py-2 bg-amber-50 border border-amber-200 hover:bg-amber-100 text-amber-800 rounded-lg text-xs font-medium transition-colors cursor-pointer"
               >
-                <Cpu className="w-4 h-4 text-amber-400" />
-                <span>🤗 Hugging Face Model</span>
+                <Cpu className="w-3.5 h-3.5 text-amber-700" />
+                <span>Hugging Face</span>
               </a>
             )}
 
@@ -217,14 +213,14 @@ export const ModelDetailPage: React.FC<ModelDetailProps> = ({
                 href={model.repoUrl!}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold transition-colors shadow-md shadow-emerald-600/20 cursor-pointer"
+                className="flex items-center gap-1.5 px-3.5 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-xs font-medium transition-colors cursor-pointer"
               >
-                <ExternalLink className="w-4 h-4" />
-                <span>GitHub Repository</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+                <span>GitHub Repo</span>
               </a>
             )}
 
-            {/* Official Website / Documentation Button */}
+            {/* Official Website Button */}
             {isValidWebUrl(model.websiteUrl) &&
              !isValidGithubUrl(model.websiteUrl) &&
              !isValidHfUrl(model.websiteUrl) && (
@@ -232,45 +228,45 @@ export const ModelDetailPage: React.FC<ModelDetailProps> = ({
                 href={model.websiteUrl!}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-2 px-4 py-2.5 bg-slate-950 border border-slate-800 hover:border-slate-700 text-slate-200 hover:text-white rounded-xl text-xs font-semibold transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 px-3.5 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-lg text-xs font-medium transition-colors cursor-pointer"
               >
-                <Globe className="w-4 h-4 text-teal-400" />
-                <span>Official Website</span>
+                <Globe className="w-3.5 h-3.5 text-teal-600" />
+                <span>Website</span>
               </a>
             )}
           </div>
         </div>
 
         {/* Specifications Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3 mt-8 pt-6 border-t border-slate-800 text-xs">
-          <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mt-6 pt-6 border-t border-slate-100 text-xs">
+          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
             <p className="text-slate-500 uppercase font-semibold text-[10px]">Context Window</p>
-            <p className="text-sm font-bold text-white mt-0.5">{model.contextLength}</p>
+            <p className="text-sm font-bold text-slate-900 mt-0.5">{model.contextLength}</p>
           </div>
 
-          <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
+          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
             <p className="text-slate-500 uppercase font-semibold text-[10px]">License</p>
-            <p className="text-sm font-bold text-slate-200 mt-0.5">{model.license}</p>
+            <p className="text-sm font-bold text-slate-800 mt-0.5">{model.license}</p>
           </div>
 
-          <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
+          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
             <p className="text-slate-500 uppercase font-semibold text-[10px]">Downloads</p>
-            <p className="text-sm font-bold text-slate-200 mt-0.5">{formatNumber(model.downloads)}</p>
+            <p className="text-sm font-bold text-slate-800 mt-0.5">{formatNumber(model.downloads)}</p>
           </div>
 
-          <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
+          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
             <p className="text-slate-500 uppercase font-semibold text-[10px]">Likes / Stars</p>
-            <p className="text-sm font-bold text-white mt-0.5">{formatNumber(model.likes)}</p>
+            <p className="text-sm font-bold text-slate-900 mt-0.5">{formatNumber(model.likes)}</p>
           </div>
 
-          <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
+          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
             <p className="text-slate-500 uppercase font-semibold text-[10px]">Category</p>
-            <p className="text-sm font-bold text-slate-200 mt-0.5">{model.category}</p>
+            <p className="text-sm font-bold text-slate-800 mt-0.5">{model.category}</p>
           </div>
 
-          <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
+          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
             <p className="text-slate-500 uppercase font-semibold text-[10px]">Last Updated</p>
-            <p className="text-sm font-bold text-slate-300 mt-0.5">{formatDate(model.updatedAt)}</p>
+            <p className="text-sm font-bold text-slate-800 mt-0.5">{formatDate(model.updatedAt)}</p>
           </div>
         </div>
       </div>
@@ -281,9 +277,9 @@ export const ModelDetailPage: React.FC<ModelDetailProps> = ({
       {/* Model Sizes & Runtimes */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Sizes & Languages */}
-        <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 space-y-4">
-          <h3 className="text-lg font-bold text-white flex items-center gap-2">
-            <Layers className="w-5 h-5 text-emerald-400" />
+        <div className="bg-white border border-slate-200/90 rounded-xl p-6 space-y-4 shadow-2xs">
+          <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+            <Layers className="w-4 h-4 text-teal-600" />
             <span>Available Parameters & Sizes</span>
           </h3>
 
@@ -291,18 +287,18 @@ export const ModelDetailPage: React.FC<ModelDetailProps> = ({
             {model.modelSizes.map((size) => (
               <span
                 key={size}
-                className="px-3 py-1.5 rounded-xl bg-emerald-950/50 border border-emerald-500/30 text-emerald-200 text-xs font-bold"
+                className="px-2.5 py-1 rounded-md bg-teal-50 border border-teal-200 text-teal-800 text-xs font-semibold"
               >
                 {size}
               </span>
             ))}
           </div>
 
-          <div className="pt-3 border-t border-slate-800 space-y-2">
-            <h4 className="text-xs font-bold uppercase text-slate-400">Supported Languages & Tools</h4>
+          <div className="pt-3 border-t border-slate-100 space-y-2">
+            <h4 className="text-xs font-semibold uppercase text-slate-500">Supported Languages & Tools</h4>
             <div className="flex flex-wrap gap-1.5">
               {model.supportedLanguages.map((lang) => (
-                <span key={lang} className="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-300">
+                <span key={lang} className="px-2.5 py-1 rounded-md bg-slate-50 border border-slate-200 text-xs text-slate-700">
                   {lang}
                 </span>
               ))}
@@ -311,158 +307,134 @@ export const ModelDetailPage: React.FC<ModelDetailProps> = ({
         </div>
 
         {/* Local Runtime Compatibility Flags */}
-        <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 space-y-4">
-          <h3 className="text-lg font-bold text-white flex items-center gap-2">
-            <Zap className="w-5 h-5 text-emerald-400" />
+        <div className="bg-white border border-slate-200/90 rounded-xl p-6 space-y-4 shadow-2xs">
+          <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+            <Zap className="w-4 h-4 text-teal-600" />
             <span>Native Runtime Compatibility</span>
           </h3>
 
           <div className="grid grid-cols-2 gap-3">
-            <div className={`p-3 rounded-xl border flex items-center justify-between text-xs font-semibold ${
-              model.supportsOllama ? 'bg-emerald-950/30 border-emerald-500/30 text-emerald-300' : 'bg-slate-950/40 border-slate-800 text-slate-500'
+            <div className={`p-3 rounded-lg border flex items-center justify-between text-xs font-semibold ${
+              model.supportsOllama ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-400'
             }`}>
               <span>Ollama</span>
-              <CheckCircle2 className={`w-4 h-4 ${model.supportsOllama ? 'text-emerald-400' : 'text-slate-600'}`} />
+              <CheckCircle2 className={`w-4 h-4 ${model.supportsOllama ? 'text-emerald-600' : 'text-slate-300'}`} />
             </div>
 
-            <div className={`p-3 rounded-xl border flex items-center justify-between text-xs font-semibold ${
-              model.supportsVLLM ? 'bg-teal-950/30 border-teal-500/30 text-teal-300' : 'bg-slate-950/40 border-slate-800 text-slate-500'
+            <div className={`p-3 rounded-lg border flex items-center justify-between text-xs font-semibold ${
+              model.supportsVLLM ? 'bg-teal-50 border-teal-200 text-teal-800' : 'bg-slate-50 border-slate-200 text-slate-400'
             }`}>
               <span>vLLM</span>
-              <CheckCircle2 className={`w-4 h-4 ${model.supportsVLLM ? 'text-teal-400' : 'text-slate-600'}`} />
+              <CheckCircle2 className={`w-4 h-4 ${model.supportsVLLM ? 'text-teal-600' : 'text-slate-300'}`} />
             </div>
 
-            <div className={`p-3 rounded-xl border flex items-center justify-between text-xs font-semibold ${
-              model.supportsLMStudio ? 'bg-cyan-950/30 border-cyan-500/30 text-cyan-300' : 'bg-slate-950/40 border-slate-800 text-slate-500'
+            <div className={`p-3 rounded-lg border flex items-center justify-between text-xs font-semibold ${
+              model.supportsLMStudio ? 'bg-cyan-50 border-cyan-200 text-cyan-800' : 'bg-slate-50 border-slate-200 text-slate-400'
             }`}>
               <span>LM Studio</span>
-              <CheckCircle2 className={`w-4 h-4 ${model.supportsLMStudio ? 'text-cyan-400' : 'text-slate-600'}`} />
+              <CheckCircle2 className={`w-4 h-4 ${model.supportsLMStudio ? 'text-cyan-600' : 'text-slate-300'}`} />
             </div>
 
-            <div className={`p-3 rounded-xl border flex items-center justify-between text-xs font-semibold ${
-              model.supportsTransformers ? 'bg-amber-950/30 border-amber-500/30 text-amber-300' : 'bg-slate-950/40 border-slate-800 text-slate-500'
+            <div className={`p-3 rounded-lg border flex items-center justify-between text-xs font-semibold ${
+              model.supportsTransformers ? 'bg-amber-50 border-amber-200 text-amber-800' : 'bg-slate-50 border-slate-200 text-slate-400'
             }`}>
-              <span>HuggingFace Transformers</span>
-              <CheckCircle2 className={`w-4 h-4 ${model.supportsTransformers ? 'text-amber-400' : 'text-slate-600'}`} />
+              <span>Transformers</span>
+              <CheckCircle2 className={`w-4 h-4 ${model.supportsTransformers ? 'text-amber-600' : 'text-slate-300'}`} />
             </div>
           </div>
         </div>
       </div>
 
       {/* Benchmarks Section */}
-      <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6">
+      <div className="bg-white border border-slate-200/90 rounded-xl p-6 sm:p-7 space-y-5 shadow-2xs">
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="text-xl font-bold text-white">Evaluations & Benchmark Scores</h3>
-            <p className="text-xs text-slate-400">Standardized scores across math, coding, reasoning, and arena rating.</p>
+            <h3 className="text-base font-bold text-slate-900">Evaluations & Benchmark Scores</h3>
+            <p className="text-xs text-slate-500">Standardized scores across math, coding, reasoning, and arena rating.</p>
           </div>
 
           {model.benchmarks.arenaElo && (
-            <div className="px-3 py-1.5 rounded-xl bg-teal-500/10 border border-teal-500/30 text-teal-300 text-xs font-extrabold">
+            <div className="px-2.5 py-1 rounded-md bg-teal-50 border border-teal-200 text-teal-800 text-xs font-bold">
               Arena Elo: {model.benchmarks.arenaElo}
             </div>
           )}
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="p-4 rounded-xl bg-slate-950 border border-slate-800">
-            <p className="text-xs text-slate-400 font-semibold mb-1">MMLU Score</p>
-            <p className="text-xl font-extrabold text-emerald-400">
-              {model.benchmarks.mmlu !== undefined ? `${model.benchmarks.mmlu}%` : 'No official data available.'}
+          <div className="p-4 rounded-lg bg-slate-50 border border-slate-200">
+            <p className="text-xs text-slate-500 font-semibold mb-1">MMLU Score</p>
+            <p className="text-xl font-bold text-slate-900">
+              {model.benchmarks.mmlu !== undefined ? `${model.benchmarks.mmlu}%` : 'N/A'}
             </p>
             {model.benchmarks.mmlu !== undefined && (
-              <div className="w-full bg-slate-800 h-1.5 rounded-full mt-2 overflow-hidden">
-                <div className="bg-emerald-500 h-full rounded-full" style={{ width: `${model.benchmarks.mmlu}%` }} />
+              <div className="w-full bg-slate-200 h-1.5 rounded-full mt-2 overflow-hidden">
+                <div className="bg-teal-600 h-full rounded-full" style={{ width: `${model.benchmarks.mmlu}%` }} />
               </div>
             )}
           </div>
 
-          <div className="p-4 rounded-xl bg-slate-950 border border-slate-800">
-            <p className="text-xs text-slate-400 font-semibold mb-1">HumanEval (Code)</p>
-            <p className="text-xl font-extrabold text-cyan-400">
-              {model.benchmarks.humanEval !== undefined ? `${model.benchmarks.humanEval}%` : 'No official data available.'}
+          <div className="p-4 rounded-lg bg-slate-50 border border-slate-200">
+            <p className="text-xs text-slate-500 font-semibold mb-1">HumanEval (Code)</p>
+            <p className="text-xl font-bold text-slate-900">
+              {model.benchmarks.humanEval !== undefined ? `${model.benchmarks.humanEval}%` : 'N/A'}
             </p>
             {model.benchmarks.humanEval !== undefined && (
-              <div className="w-full bg-slate-800 h-1.5 rounded-full mt-2 overflow-hidden">
-                <div className="bg-cyan-500 h-full rounded-full" style={{ width: `${model.benchmarks.humanEval}%` }} />
+              <div className="w-full bg-slate-200 h-1.5 rounded-full mt-2 overflow-hidden">
+                <div className="bg-teal-600 h-full rounded-full" style={{ width: `${model.benchmarks.humanEval}%` }} />
               </div>
             )}
           </div>
 
-          <div className="p-4 rounded-xl bg-slate-950 border border-slate-800">
-            <p className="text-xs text-slate-400 font-semibold mb-1">GSM8K (Math)</p>
-            <p className="text-xl font-extrabold text-emerald-400">
-              {model.benchmarks.gsm8k !== undefined ? `${model.benchmarks.gsm8k}%` : 'No official data available.'}
+          <div className="p-4 rounded-lg bg-slate-50 border border-slate-200">
+            <p className="text-xs text-slate-500 font-semibold mb-1">GSM8K (Math)</p>
+            <p className="text-xl font-bold text-slate-900">
+              {model.benchmarks.gsm8k !== undefined ? `${model.benchmarks.gsm8k}%` : 'N/A'}
             </p>
             {model.benchmarks.gsm8k !== undefined && (
-              <div className="w-full bg-slate-800 h-1.5 rounded-full mt-2 overflow-hidden">
-                <div className="bg-emerald-500 h-full rounded-full" style={{ width: `${model.benchmarks.gsm8k}%` }} />
+              <div className="w-full bg-slate-200 h-1.5 rounded-full mt-2 overflow-hidden">
+                <div className="bg-teal-600 h-full rounded-full" style={{ width: `${model.benchmarks.gsm8k}%` }} />
               </div>
             )}
           </div>
 
-          <div className="p-4 rounded-xl bg-slate-950 border border-slate-800">
-            <p className="text-xs text-slate-400 font-semibold mb-1">Inference Speed</p>
-            <p className="text-xl font-extrabold text-amber-400">
-              {model.benchmarks.speedTokensSec !== undefined ? `${model.benchmarks.speedTokensSec} tok/s` : 'No official data available.'}
+          <div className="p-4 rounded-lg bg-slate-50 border border-slate-200">
+            <p className="text-xs text-slate-500 font-semibold mb-1">Inference Speed</p>
+            <p className="text-xl font-bold text-slate-900">
+              {model.benchmarks.speedTokensSec !== undefined ? `${model.benchmarks.speedTokensSec} tok/s` : 'N/A'}
             </p>
           </div>
         </div>
       </div>
 
       {/* Installation Code Tabs */}
-      <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-4">
+      <div className="bg-white border border-slate-200/90 rounded-xl p-6 sm:p-7 space-y-4 shadow-2xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <h3 className="text-xl font-bold text-white flex items-center gap-2">
-            <Terminal className="w-5 h-5 text-cyan-400" />
+          <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+            <Terminal className="w-4 h-4 text-teal-600" />
             <span>Quickstart & Installation Commands</span>
           </h3>
 
           <div className="flex flex-wrap items-center gap-1.5 text-xs">
-            <button
-              id="tab-install-ollama"
-              onClick={() => setActiveTab('ollama')}
-              className={`px-3 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer ${
-                activeTab === 'ollama' ? 'bg-emerald-600 text-white' : 'bg-slate-950 text-slate-400 hover:text-white'
-              }`}
-            >
-              Ollama
-            </button>
-            <button
-              id="tab-install-vllm"
-              onClick={() => setActiveTab('vllm')}
-              className={`px-3 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer ${
-                activeTab === 'vllm' ? 'bg-violet-600 text-white' : 'bg-slate-950 text-slate-400 hover:text-white'
-              }`}
-            >
-              vLLM
-            </button>
-            <button
-              id="tab-install-python"
-              onClick={() => setActiveTab('python')}
-              className={`px-3 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer ${
-                activeTab === 'python' ? 'bg-teal-600 text-white' : 'bg-slate-950 text-slate-400 hover:text-white'
-              }`}
-            >
-              Python
-            </button>
-            <button
-              id="tab-install-docker"
-              onClick={() => setActiveTab('docker')}
-              className={`px-3 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer ${
-                activeTab === 'docker' ? 'bg-cyan-600 text-white' : 'bg-slate-950 text-slate-400 hover:text-white'
-              }`}
-            >
-              Docker
-            </button>
+            {(['ollama', 'vllm', 'python', 'docker'] as const).map((tab) => (
+              <button
+                key={tab}
+                id={`tab-install-${tab}`}
+                onClick={() => setActiveTab(tab)}
+                className={`px-3 py-1.5 rounded-md font-medium capitalize transition-colors cursor-pointer ${
+                  activeTab === tab ? 'bg-teal-600 text-white font-semibold shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                }`}
+              >
+                {tab}
+              </button>
+            ))}
           </div>
         </div>
 
-        <div className="relative bg-slate-950 border border-slate-800 rounded-xl p-4 font-mono text-xs text-slate-200 overflow-x-auto">
+        <div className="relative bg-slate-900 rounded-lg p-4 font-mono text-xs text-slate-200 overflow-x-auto">
           <button
             id="btn-copy-install-code"
             onClick={handleCopy}
-            className="absolute top-3 right-3 flex items-center gap-1.5 px-2.5 py-1 bg-slate-900 border border-slate-700 hover:border-slate-500 rounded-lg text-[11px] font-sans text-slate-300 transition-colors"
+            className="absolute top-3 right-3 flex items-center gap-1 px-2.5 py-1 bg-slate-800 border border-slate-700 hover:border-slate-600 rounded text-[11px] font-sans text-slate-300 transition-colors"
           >
             {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-slate-400" />}
             <span>{copied ? 'Copied!' : 'Copy'}</span>
@@ -472,30 +444,30 @@ export const ModelDetailPage: React.FC<ModelDetailProps> = ({
       </div>
 
       {/* Live Model Card / Documentation */}
-      <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-4">
+      <div className="bg-white border border-slate-200/90 rounded-xl p-6 sm:p-7 space-y-4 shadow-2xs">
         <div className="flex items-center justify-between">
-          <h3 className="text-xl font-bold text-white flex items-center gap-2">
-            <Layers className="w-5 h-5 text-emerald-400" />
-            <span>Hugging Face Model Card & Documentation</span>
+          <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+            <Layers className="w-4 h-4 text-teal-600" />
+            <span>Model Card & Documentation</span>
           </h3>
 
           {isLoadingLiveCard && (
-            <span className="flex items-center gap-1.5 text-xs text-emerald-400 font-medium animate-pulse">
-              Fetching Model Card from Hugging Face...
+            <span className="text-xs text-teal-700 font-medium animate-pulse">
+              Fetching Model Card...
             </span>
           )}
         </div>
 
-        <div className="bg-slate-950 border border-slate-800 rounded-xl p-6 font-mono text-xs leading-relaxed text-slate-300 whitespace-pre-wrap max-h-[500px] overflow-y-auto">
+        <div className="bg-slate-50 border border-slate-200 rounded-lg p-5 font-mono text-xs leading-relaxed text-slate-700 whitespace-pre-wrap max-h-[500px] overflow-y-auto">
           {liveCard || model.fullDescription || `${model.name} (${model.company})\nCategory: ${model.category}\nTags: ${(model.tags || []).join(', ')}`}
         </div>
       </div>
 
-      {/* Gemini AI Deployment Advisor */}
-      <div className="bg-gradient-to-r from-slate-900 via-emerald-950/40 to-slate-900 border border-emerald-500/30 rounded-2xl p-6 space-y-4">
+      {/* AI Deployment Advisor */}
+      <div className="bg-teal-50/60 border border-teal-200 rounded-xl p-6 space-y-3">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-emerald-300 font-bold text-sm">
-            <Sparkles className="w-4 h-4 text-emerald-400" />
+          <div className="flex items-center gap-2 text-teal-900 font-bold text-sm">
+            <Sparkles className="w-4 h-4 text-teal-600" />
             <span>AI Hardware & Deployment Advisor</span>
           </div>
 
@@ -503,37 +475,37 @@ export const ModelDetailPage: React.FC<ModelDetailProps> = ({
             id="btn-ask-gemini-model"
             onClick={handleGenerateAiInsight}
             disabled={isAiLoading}
-            className="px-3 py-1.5 bg-gradient-to-r from-emerald-500 to-teal-500 hover:opacity-90 text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer"
+            className="px-3 py-1.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer"
           >
             {isAiLoading ? 'Analyzing...' : 'Generate Deployment Advice'}
           </button>
         </div>
 
         {aiInsight && (
-          <div className="p-4 bg-slate-950/80 border border-emerald-500/20 rounded-xl text-xs leading-relaxed text-slate-200 whitespace-pre-wrap">
+          <div className="p-4 bg-white border border-teal-200 rounded-lg text-xs leading-relaxed text-slate-800 whitespace-pre-wrap">
             {aiInsight}
           </div>
         )}
       </div>
 
       {/* User Reviews & Comments */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Reviews */}
-        <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 space-y-4">
-          <h3 className="text-lg font-bold text-white flex items-center gap-2">
-            <Star className="w-5 h-5 text-amber-400" />
+        <div className="bg-white border border-slate-200/90 rounded-xl p-6 space-y-4 shadow-2xs">
+          <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+            <Star className="w-4 h-4 text-amber-500 fill-amber-500" />
             <span>Developer Reviews & Ratings</span>
           </h3>
 
-          <form onSubmit={handleAddReview} className="space-y-3 bg-slate-950 border border-slate-800 p-4 rounded-xl">
+          <form onSubmit={handleAddReview} className="space-y-3 bg-slate-50 border border-slate-200 p-4 rounded-lg">
             <div className="flex items-center gap-2">
-              <span className="text-xs text-slate-400">Rating:</span>
+              <span className="text-xs text-slate-600 font-medium">Rating:</span>
               {[1, 2, 3, 4, 5].map((star) => (
                 <button
                   key={star}
                   type="button"
                   onClick={() => setNewRating(star)}
-                  className={`p-1 cursor-pointer ${star <= newRating ? 'text-amber-400' : 'text-slate-600'}`}
+                  className={`p-0.5 cursor-pointer ${star <= newRating ? 'text-amber-500' : 'text-slate-300'}`}
                 >
                   <Star className="w-4 h-4 fill-current" />
                 </button>
@@ -546,34 +518,34 @@ export const ModelDetailPage: React.FC<ModelDetailProps> = ({
               value={newReviewText}
               onChange={(e) => setNewReviewText(e.target.value)}
               placeholder="Write a review about latency, quantizations, or accuracy..."
-              className="w-full bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:ring-1 focus:ring-emerald-500"
+              className="w-full bg-white border border-slate-200 rounded-md p-2.5 text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-teal-500"
             />
 
             <button
               id="btn-submit-review"
               type="submit"
-              className="px-4 py-1.5 bg-gradient-to-r from-emerald-500 to-teal-500 hover:opacity-90 text-white rounded-lg text-xs font-semibold"
+              className="px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-md text-xs font-semibold cursor-pointer"
             >
               Post Review
             </button>
           </form>
 
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {reviewsList.length === 0 ? (
               <p className="text-xs text-slate-500 italic">No reviews yet. Be the first developer to rate!</p>
             ) : (
               reviewsList.map((rev) => (
-                <div key={rev.id} className="p-3 bg-slate-950 border border-slate-800 rounded-xl space-y-1.5 text-xs">
+                <div key={rev.id} className="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-1 text-xs">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-slate-200">{rev.userName}</span>
-                    <div className="flex text-amber-400">
+                    <span className="font-bold text-slate-900">{rev.userName}</span>
+                    <div className="flex text-amber-500">
                       {Array.from({ length: rev.rating }).map((_, i) => (
                         <Star key={i} className="w-3 h-3 fill-current" />
                       ))}
                     </div>
                   </div>
-                  <p className="text-slate-300">{rev.comment}</p>
-                  <span className="text-[10px] text-slate-500">{formatDate(rev.createdAt)}</span>
+                  <p className="text-slate-600">{rev.comment}</p>
+                  <span className="text-[10px] text-slate-400">{formatDate(rev.createdAt)}</span>
                 </div>
               ))
             )}
@@ -581,74 +553,45 @@ export const ModelDetailPage: React.FC<ModelDetailProps> = ({
         </div>
 
         {/* Comments */}
-        <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 space-y-4">
-          <h3 className="text-lg font-bold text-white flex items-center gap-2">
-            <MessageSquare className="w-5 h-5 text-cyan-400" />
+        <div className="bg-white border border-slate-200/90 rounded-xl p-6 space-y-4 shadow-2xs">
+          <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+            <MessageSquare className="w-4 h-4 text-teal-600" />
             <span>Community Discussion ({commentsList.length})</span>
           </h3>
 
-          <form onSubmit={handleAddComment} className="space-y-3 bg-slate-950 border border-slate-800 p-4 rounded-xl">
+          <form onSubmit={handleAddComment} className="space-y-3 bg-slate-50 border border-slate-200 p-4 rounded-lg">
             <textarea
               id="model-comment-textarea"
               rows={2}
               value={newCommentText}
               onChange={(e) => setNewCommentText(e.target.value)}
               placeholder="Ask a technical question or share your benchmark results..."
-              className="w-full bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:ring-1 focus:ring-cyan-500"
+              className="w-full bg-white border border-slate-200 rounded-md p-2.5 text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-teal-500"
             />
 
             <button
               id="btn-submit-comment"
               type="submit"
-              className="px-4 py-1.5 bg-cyan-600 hover:bg-cyan-500 text-white rounded-lg text-xs font-semibold"
+              className="px-3.5 py-1.5 bg-teal-600 hover:bg-teal-700 text-white rounded-md text-xs font-semibold cursor-pointer"
             >
               Post Comment
             </button>
           </form>
 
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {commentsList.length === 0 ? (
               <p className="text-xs text-slate-500 italic">No comments yet. Start the conversation!</p>
             ) : (
               commentsList.map((comm) => (
-                <div key={comm.id} className="p-3 bg-slate-950 border border-slate-800 rounded-xl space-y-1 text-xs">
+                <div key={comm.id} className="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-1 text-xs">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-slate-200">{comm.userName}</span>
-                    <span className="text-[10px] text-slate-500">{formatDate(comm.createdAt)}</span>
+                    <span className="font-bold text-slate-900">{comm.userName}</span>
+                    <span className="text-[10px] text-slate-400">{formatDate(comm.createdAt)}</span>
                   </div>
-                  <p className="text-slate-300">{comm.text}</p>
+                  <p className="text-slate-600">{comm.text}</p>
                 </div>
               ))
             )}
-          </div>
-        </div>
-
-        {/* Machine-Readable AEO/GEO Entity Overview & FAQ Section */}
-        <div className="bg-slate-900/80 border border-slate-800/80 rounded-2xl p-6 space-y-4 text-xs sm:text-sm">
-          <div className="flex items-center gap-2 text-emerald-400 font-extrabold uppercase tracking-wider text-xs">
-            <Sparkles className="w-4 h-4" />
-            <h2>{model.name} — Machine-Readable Specifications & AEO Guide</h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-              <span className="font-bold text-white block">Key Technical Summary</span>
-              <ul className="space-y-1 text-slate-300 list-disc list-inside">
-                <li><strong>Model Name:</strong> {model.name}</li>
-                <li><strong>Maintainer / Lab:</strong> {model.company}</li>
-                <li><strong>License:</strong> {model.license}</li>
-                <li><strong>Category:</strong> {model.category}</li>
-                <li><strong>Parameters:</strong> {model.parameters || 'Multi-size options'}</li>
-                <li><strong>Context Length:</strong> {model.contextWindow || '128k tokens'}</li>
-              </ul>
-            </div>
-
-            <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-              <span className="font-bold text-white block">How to Deploy {model.name}</span>
-              <p className="text-slate-300 leading-relaxed">
-                Run <code>ollama run {model.slug}</code> in your terminal or launch with vLLM using <code>vllm serve {model.hfUrl || model.slug}</code>. Compatible with LM Studio, Hugging Face Transformers, and OpenAI API proxy wrappers.
-              </p>
-            </div>
           </div>
         </div>
       </div>

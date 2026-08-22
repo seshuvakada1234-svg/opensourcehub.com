@@ -13,10 +13,7 @@ import {
   Bookmark,
   Sparkles,
   Layers,
-  Video,
-  Image,
   MessageSquare,
-  ShieldCheck,
   CheckCircle2,
   FolderGit2,
   Cpu,
@@ -77,38 +74,36 @@ export const AgentDetailPage: React.FC<AgentDetailProps> = ({
   };
 
   return (
-    <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 text-slate-100">
+    <div className="max-w-[1350px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 text-slate-800">
       {/* Back button */}
       <button
         id="btn-back-from-agent"
         onClick={onBack}
-        className="inline-flex items-center gap-2 text-xs font-semibold text-slate-400 hover:text-white transition-colors cursor-pointer"
+        className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors cursor-pointer"
       >
         <ArrowLeft className="w-4 h-4" />
         <span>Back to Explorer</span>
       </button>
 
       {/* Hero Card */}
-      <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
-        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500" />
-
+      <div className="bg-white border border-slate-200/90 rounded-xl p-6 sm:p-7 shadow-2xs">
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
           <div className="flex items-start gap-4">
-            <div className="w-16 h-16 rounded-2xl bg-slate-950 border border-slate-800 p-2.5 flex items-center justify-center shrink-0">
+            <div className="w-14 h-14 rounded-xl bg-slate-50 border border-slate-200 p-2 flex items-center justify-center shrink-0">
               <img src={agent.logo} alt={agent.name} className="w-full h-full object-contain" />
             </div>
 
             <div className="space-y-2">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
+                <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
                   {agent.name}
                 </h1>
 
                 <span
-                  className={`px-3 py-1 text-xs font-bold rounded-full uppercase tracking-wider border ${
+                  className={`px-2.5 py-0.5 text-xs font-medium rounded uppercase tracking-wide border ${
                     agent.isOpenSource
-                      ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
-                      : 'bg-amber-500/10 text-amber-400 border-amber-500/20'
+                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                      : 'bg-amber-50 text-amber-700 border-amber-200'
                   }`}
                 >
                   {agent.isOpenSource ? 'Open Source Agent' : 'Closed Source'}
@@ -116,48 +111,48 @@ export const AgentDetailPage: React.FC<AgentDetailProps> = ({
 
                 {/* Source Badges */}
                 {isValidHfUrl((agent as any).hfUrl || (agent as any).huggingFaceUrl) && (
-                  <span className="px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/30 text-xs font-bold flex items-center gap-1">
-                    <span>🤗 Hugging Face Model</span>
+                  <span className="px-2.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200 text-xs font-medium flex items-center gap-1">
+                    <span>🤗 Hugging Face</span>
                   </span>
                 )}
 
                 {isValidGithubUrl(agent.repoUrl) && (
-                  <span className="px-2.5 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 text-xs font-bold flex items-center gap-1">
+                  <span className="px-2.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 text-xs font-medium flex items-center gap-1">
                     <FolderGit2 className="w-3.5 h-3.5" />
-                    <span>GitHub Repository</span>
+                    <span>GitHub</span>
                   </span>
                 )}
               </div>
 
-              <p className="text-sm text-cyan-300 font-medium">
+              <p className="text-xs text-slate-600 font-medium">
                 Developed by{' '}
                 <button
                   onClick={() => onSelectTab('companies', agent.companyId)}
-                  className="hover:underline font-semibold text-cyan-400"
+                  className="hover:underline font-semibold text-teal-700"
                 >
                   {agent.company}
                 </button>
               </p>
 
-              <p className="text-slate-300 text-sm max-w-3xl leading-relaxed">
+              <p className="text-slate-600 text-sm max-w-3xl leading-relaxed">
                 {agent.fullDescription || agent.description}
               </p>
             </div>
           </div>
 
           {/* Action buttons */}
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             <button
               id={`btn-bookmark-agent-${agent.id}`}
               onClick={() => onBookmark(agent.id)}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
+              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
                 isBookmarked
-                  ? 'bg-cyan-600/30 text-cyan-300 border-cyan-500'
-                  : 'bg-slate-950 border-slate-800 text-slate-300 hover:text-white'
+                  ? 'bg-teal-50 text-teal-700 border-teal-300 font-semibold'
+                  : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
               }`}
             >
-              <Bookmark className="w-4 h-4" />
-              <span>{isBookmarked ? 'Bookmarked' : 'Save Favorite'}</span>
+              <Bookmark className="w-3.5 h-3.5" />
+              <span>{isBookmarked ? 'Bookmarked' : 'Save'}</span>
             </button>
 
             {/* Hugging Face Button */}
@@ -166,10 +161,10 @@ export const AgentDetailPage: React.FC<AgentDetailProps> = ({
                 href={((agent as any).hfUrl || (agent as any).huggingFaceUrl)!}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-2 px-4 py-2.5 bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 text-amber-300 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 px-3.5 py-2 bg-amber-50 border border-amber-200 hover:bg-amber-100 text-amber-800 rounded-lg text-xs font-medium transition-colors cursor-pointer"
               >
-                <Cpu className="w-4 h-4 text-amber-400" />
-                <span>🤗 Hugging Face Model</span>
+                <Cpu className="w-3.5 h-3.5 text-amber-700" />
+                <span>Hugging Face</span>
               </a>
             )}
 
@@ -179,10 +174,10 @@ export const AgentDetailPage: React.FC<AgentDetailProps> = ({
                 href={agent.repoUrl!}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-2 px-4 py-2.5 bg-cyan-600 hover:bg-cyan-500 text-white rounded-xl text-xs font-semibold transition-colors shadow-md shadow-cyan-600/20 cursor-pointer"
+                className="flex items-center gap-1.5 px-3.5 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-xs font-medium transition-colors cursor-pointer"
               >
-                <ExternalLink className="w-4 h-4" />
-                <span>GitHub Repository</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+                <span>GitHub Repo</span>
               </a>
             )}
 
@@ -192,13 +187,13 @@ export const AgentDetailPage: React.FC<AgentDetailProps> = ({
                 href={agent.demoUrl!}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-2 px-4 py-2.5 bg-teal-600 hover:bg-teal-500 text-white rounded-xl text-xs font-semibold transition-colors shadow-md shadow-teal-600/20 cursor-pointer"
+                className="flex items-center gap-1.5 px-3.5 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-xs font-medium transition-colors cursor-pointer"
               >
                 <span>Live Demo</span>
               </a>
             )}
 
-            {/* Official Website / Documentation Button */}
+            {/* Official Website Button */}
             {isValidWebUrl(agent.websiteUrl) &&
              !isValidGithubUrl(agent.websiteUrl) &&
              !isValidHfUrl(agent.websiteUrl) && (
@@ -206,35 +201,35 @@ export const AgentDetailPage: React.FC<AgentDetailProps> = ({
                 href={agent.websiteUrl!}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-2 px-4 py-2.5 bg-slate-950 border border-slate-800 hover:border-slate-700 text-slate-200 hover:text-white rounded-xl text-xs font-semibold transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 px-3.5 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-lg text-xs font-medium transition-colors cursor-pointer"
               >
-                <Globe className="w-4 h-4 text-cyan-400" />
-                <span>Official Website</span>
+                <Globe className="w-3.5 h-3.5 text-teal-600" />
+                <span>Website</span>
               </a>
             )}
           </div>
         </div>
 
         {/* Specifications Bar */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-8 pt-6 border-t border-slate-800 text-xs">
-          <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-6 border-t border-slate-100 text-xs">
+          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
             <p className="text-slate-500 uppercase font-semibold text-[10px]">Framework & Tech</p>
-            <p className="text-sm font-bold text-cyan-300 mt-0.5">{agent.framework}</p>
+            <p className="text-sm font-bold text-slate-900 mt-0.5">{agent.framework}</p>
           </div>
 
-          <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
+          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
             <p className="text-slate-500 uppercase font-semibold text-[10px]">GitHub Stars</p>
-            <p className="text-sm font-bold text-amber-300 mt-0.5">{formatNumber(agent.stars)}</p>
+            <p className="text-sm font-bold text-slate-900 mt-0.5">{formatNumber(agent.stars)}</p>
           </div>
 
-          <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
+          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
             <p className="text-slate-500 uppercase font-semibold text-[10px]">Downloads / Pulls</p>
-            <p className="text-sm font-bold text-teal-300 mt-0.5">{formatNumber(agent.downloads)}</p>
+            <p className="text-sm font-bold text-slate-800 mt-0.5">{formatNumber(agent.downloads)}</p>
           </div>
 
-          <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
+          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
             <p className="text-slate-500 uppercase font-semibold text-[10px]">Category</p>
-            <p className="text-sm font-bold text-emerald-300 mt-0.5">{agent.category}</p>
+            <p className="text-sm font-bold text-slate-800 mt-0.5">{agent.category}</p>
           </div>
         </div>
       </div>
@@ -242,16 +237,16 @@ export const AgentDetailPage: React.FC<AgentDetailProps> = ({
       {/* Features & Supported Models */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Features list */}
-        <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 space-y-4">
-          <h3 className="text-lg font-bold text-white flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-cyan-400" />
+        <div className="bg-white border border-slate-200/90 rounded-xl p-6 space-y-4 shadow-2xs">
+          <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-teal-600" />
             <span>Key Features & Capabilities</span>
           </h3>
 
-          <ul className="space-y-2.5 text-xs text-slate-300">
+          <ul className="space-y-2 text-xs text-slate-700">
             {(agent.features || []).map((feat, idx) => (
               <li key={idx} className="flex items-start gap-2">
-                <CheckCircle2 className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
+                <CheckCircle2 className="w-4 h-4 text-teal-600 shrink-0 mt-0.5" />
                 <span>{feat}</span>
               </li>
             ))}
@@ -259,9 +254,9 @@ export const AgentDetailPage: React.FC<AgentDetailProps> = ({
         </div>
 
         {/* Supported Models */}
-        <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 space-y-4">
-          <h3 className="text-lg font-bold text-white flex items-center gap-2">
-            <Layers className="w-5 h-5 text-teal-400" />
+        <div className="bg-white border border-slate-200/90 rounded-xl p-6 space-y-4 shadow-2xs">
+          <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+            <Layers className="w-4 h-4 text-teal-600" />
             <span>Supported LLM Engines</span>
           </h3>
 
@@ -269,7 +264,7 @@ export const AgentDetailPage: React.FC<AgentDetailProps> = ({
             {agent.supportedModels.map((m) => (
               <span
                 key={m}
-                className="px-3 py-1.5 rounded-xl bg-slate-950 border border-teal-500/30 text-teal-200 text-xs font-semibold"
+                className="px-2.5 py-1 rounded-md bg-teal-50 border border-teal-200 text-teal-800 text-xs font-semibold"
               >
                 {m}
               </span>
@@ -277,12 +272,12 @@ export const AgentDetailPage: React.FC<AgentDetailProps> = ({
           </div>
 
           {agent.docsUrl && (
-            <div className="pt-4 border-t border-slate-800">
+            <div className="pt-4 border-t border-slate-100">
               <a
                 href={agent.docsUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-400 hover:underline"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 hover:underline"
               >
                 <span>Read Full Documentation</span>
                 <ExternalLink className="w-3.5 h-3.5" />
@@ -293,17 +288,17 @@ export const AgentDetailPage: React.FC<AgentDetailProps> = ({
       </div>
 
       {/* Installation Command */}
-      <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-4">
-        <h3 className="text-xl font-bold text-white flex items-center gap-2">
-          <Terminal className="w-5 h-5 text-cyan-400" />
+      <div className="bg-white border border-slate-200/90 rounded-xl p-6 sm:p-7 space-y-4 shadow-2xs">
+        <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+          <Terminal className="w-4 h-4 text-teal-600" />
           <span>Installation & Launch Script</span>
         </h3>
 
-        <div className="relative bg-slate-950 border border-slate-800 rounded-xl p-4 font-mono text-xs text-slate-200">
+        <div className="relative bg-slate-900 rounded-lg p-4 font-mono text-xs text-slate-200">
           <button
             id="btn-copy-agent-install"
             onClick={handleCopy}
-            className="absolute top-3 right-3 flex items-center gap-1.5 px-2.5 py-1 bg-slate-900 border border-slate-700 hover:border-slate-500 rounded-lg text-[11px] font-sans text-slate-300 transition-colors"
+            className="absolute top-3 right-3 flex items-center gap-1 px-2.5 py-1 bg-slate-800 border border-slate-700 hover:border-slate-600 rounded text-[11px] font-sans text-slate-300 transition-colors"
           >
             {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-slate-400" />}
             <span>{copied ? 'Copied!' : 'Copy'}</span>
@@ -313,92 +308,64 @@ export const AgentDetailPage: React.FC<AgentDetailProps> = ({
       </div>
 
       {/* Reviews & Comments */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 space-y-4">
-          <h3 className="text-lg font-bold text-white flex items-center gap-2">
-            <Star className="w-5 h-5 text-amber-400" />
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="bg-white border border-slate-200/90 rounded-xl p-6 space-y-4 shadow-2xs">
+          <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+            <Star className="w-4 h-4 text-amber-500 fill-amber-500" />
             <span>Agent Reviews ({reviewsList.length})</span>
           </h3>
 
-          <form onSubmit={handleAddReview} className="space-y-3 bg-slate-950 border border-slate-800 p-4 rounded-xl">
+          <form onSubmit={handleAddReview} className="space-y-3 bg-slate-50 border border-slate-200 p-4 rounded-lg">
             <textarea
               id="agent-review-textarea"
               rows={2}
               value={newReviewText}
               onChange={(e) => setNewReviewText(e.target.value)}
               placeholder="Leave feedback on agent autonomy, tool usage, or stability..."
-              className="w-full bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:ring-1 focus:ring-cyan-500"
+              className="w-full bg-white border border-slate-200 rounded-md p-2.5 text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-teal-500"
             />
-            <button type="submit" className="px-4 py-1.5 bg-gradient-to-r from-emerald-500 to-teal-500 hover:opacity-90 text-white rounded-lg text-xs font-semibold">
+            <button type="submit" className="px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-md text-xs font-semibold cursor-pointer">
               Post Review
             </button>
           </form>
 
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {reviewsList.map((rev) => (
-              <div key={rev.id} className="p-3 bg-slate-950 border border-slate-800 rounded-xl space-y-1 text-xs">
-                <span className="font-bold text-slate-200">{rev.userName}</span>
-                <p className="text-slate-300">{rev.comment}</p>
+              <div key={rev.id} className="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-1 text-xs">
+                <span className="font-bold text-slate-900">{rev.userName}</span>
+                <p className="text-slate-600">{rev.comment}</p>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 space-y-4">
-          <h3 className="text-lg font-bold text-white flex items-center gap-2">
-            <MessageSquare className="w-5 h-5 text-teal-400" />
+        <div className="bg-white border border-slate-200/90 rounded-xl p-6 space-y-4 shadow-2xs">
+          <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+            <MessageSquare className="w-4 h-4 text-teal-600" />
             <span>Community Discussion</span>
           </h3>
 
-          <form onSubmit={handleAddComment} className="space-y-3 bg-slate-950 border border-slate-800 p-4 rounded-xl">
+          <form onSubmit={handleAddComment} className="space-y-3 bg-slate-50 border border-slate-200 p-4 rounded-lg">
             <textarea
               id="agent-comment-textarea"
               rows={2}
               value={newCommentText}
               onChange={(e) => setNewCommentText(e.target.value)}
               placeholder="Ask a question or share setup tips..."
-              className="w-full bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:ring-1 focus:ring-teal-500"
+              className="w-full bg-white border border-slate-200 rounded-md p-2.5 text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-teal-500"
             />
-            <button type="submit" className="px-4 py-1.5 bg-gradient-to-r from-emerald-500 to-teal-500 hover:opacity-90 text-white rounded-lg text-xs font-semibold">
+            <button type="submit" className="px-3.5 py-1.5 bg-teal-600 hover:bg-teal-700 text-white rounded-md text-xs font-semibold cursor-pointer">
               Post Comment
             </button>
           </form>
 
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {commentsList.map((comm) => (
-              <div key={comm.id} className="p-3 bg-slate-950 border border-slate-800 rounded-xl space-y-1 text-xs">
-                <span className="font-bold text-slate-200">{comm.userName}</span>
-                <p className="text-slate-300">{comm.text}</p>
+              <div key={comm.id} className="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-1 text-xs">
+                <span className="font-bold text-slate-900">{comm.userName}</span>
+                <p className="text-slate-600">{comm.text}</p>
               </div>
             ))}
-          </div>
-        </div>
-
-        {/* Machine-Readable AEO/GEO Agent Specifications Block */}
-        <div className="bg-slate-900/80 border border-slate-800/80 rounded-2xl p-6 space-y-4 text-xs sm:text-sm">
-          <div className="flex items-center gap-2 text-teal-400 font-extrabold uppercase tracking-wider text-xs">
-            <Sparkles className="w-4 h-4" />
-            <h2>{agent.name} — Autonomous Agent Architecture & AEO Insights</h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-              <span className="font-bold text-white block">Autonomous Specifications</span>
-              <ul className="space-y-1 text-slate-300 list-disc list-inside">
-                <li><strong>Agent Name:</strong> {agent.name}</li>
-                <li><strong>Framework / Language:</strong> {agent.framework || 'Python / Node.js'}</li>
-                <li><strong>Developer / Organization:</strong> {agent.company}</li>
-                <li><strong>Domain Category:</strong> {agent.category}</li>
-                <li><strong>Primary Tools:</strong> File System, Shell Execution, Browser, Code Editor</li>
-              </ul>
-            </div>
-
-            <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-              <span className="font-bold text-white block">Execution & Setup Overview</span>
-              <p className="text-slate-300 leading-relaxed">
-                {agent.name} executes multi-step autonomous workflows by leveraging LLM reasoning loops with tool calling. Install directly via GitHub or run with Docker / Python virtual environments.
-              </p>
-            </div>
           </div>
         </div>
       </div>

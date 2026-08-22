@@ -28,7 +28,6 @@ import { DocsPage } from './components/DocsPage';
 import { PrivacyPage } from './components/PrivacyPage';
 import { TermsPage } from './components/TermsPage';
 import { ContactPage } from './components/ContactPage';
-import { AILeaderboardPage } from './components/AILeaderboardPage';
 import { BLOG_POSTS, BlogPost } from './data/blogPosts';
 import { SEOHead } from './components/SEOHead';
 import { SearchProvider, useSearch } from './context/SearchContext';
@@ -46,7 +45,6 @@ function AppContent() {
     if (path === '/search' || search.includes('q=') || search.includes('type=') || search.includes('company=')) {
       return 'search';
     }
-    if (path === '/leaderboard' || path === '/ai-leaderboard' || path === '/ai-models' || path === '/stats') return 'leaderboard';
     if (path === '/agents') return 'agents';
     if (path === '/companies') return 'companies';
     if (path === '/compare') return 'compare';
@@ -443,7 +441,7 @@ function AppContent() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-black text-zinc-100 font-sans selection:bg-zinc-100 selection:text-black">
+    <div className="min-h-screen flex flex-col bg-[#F4F8FC] text-slate-800 font-sans selection:bg-teal-100 selection:text-teal-900">
       <SEOHead
         title={pageTitle}
         description={pageDesc}
@@ -456,7 +454,7 @@ function AppContent() {
 
       {/* Top Notification Toast */}
       {notification && (
-        <div className="fixed bottom-5 right-5 z-50 bg-white text-black text-xs font-bold px-4 py-2.5 rounded-xl shadow-2xl border border-zinc-200 flex items-center gap-2 animate-bounce">
+        <div className="fixed bottom-5 right-5 z-50 bg-white text-slate-900 text-xs font-bold px-4 py-2.5 rounded-xl shadow-xl border border-slate-200 flex items-center gap-2 animate-bounce">
           <span>{notification}</span>
         </div>
       )}
@@ -590,16 +588,6 @@ function AppContent() {
           <ComparePage allModels={models} onSelectTab={handleSelectTab} />
         )}
 
-        {currentTab === 'leaderboard' && (
-          <AILeaderboardPage
-            onSelectTab={handleSelectTab}
-            onSelectModel={(id) => {
-              const m = models.find(item => item.id === id || item.slug === id);
-              if (m) handleSelectItem(m);
-            }}
-          />
-        )}
-
         {currentTab === 'blog' && (
           <>
             {selectedBlogSlug ? (
@@ -674,13 +662,13 @@ function AppContent() {
 
         {currentTab === 'favorites' && (
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
-              <h1 className="text-2xl font-bold text-white mb-1">My Bookmarked Favorites</h1>
-              <p className="text-xs text-slate-400">Items you have saved for quick reference.</p>
+            <div className="bg-white border border-slate-200/90 rounded-xl p-6 shadow-2xs">
+              <h1 className="text-xl sm:text-2xl font-bold text-slate-900 mb-1">My Bookmarked Favorites</h1>
+              <p className="text-xs text-slate-500">Items you have saved for quick reference.</p>
             </div>
             {bookmarkedItems.length === 0 ? (
-              <div className="text-center py-16 bg-slate-900/40 border border-slate-800 rounded-2xl p-8">
-                <p className="text-sm text-slate-400">You have no bookmarked items yet.</p>
+              <div className="text-center py-16 bg-white border border-slate-200/90 rounded-xl p-8 shadow-2xs">
+                <p className="text-xs sm:text-sm text-slate-500">You have no bookmarked items yet.</p>
               </div>
             ) : (
               <UniversalSearchPage

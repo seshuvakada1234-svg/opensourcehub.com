@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { 
   Code2, Sparkles, Zap, Globe, Cpu, Terminal, Layers, 
-  Search, GitBranch, Database, CheckCircle2, ChevronRight, 
+  Search, GitBranch, Database, ChevronRight, 
   BarChart3, BookOpen, Server, Compass, Mail
 } from 'lucide-react';
 
@@ -16,38 +16,32 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onSelectTab }) => {
     {
       icon: Search,
       title: "Keyword & Tag Search",
-      desc: "Find open-source models, agent frameworks, and developer tools using keyword queries, topic flags, or category filters.",
-      color: "from-emerald-500 to-teal-500"
+      desc: "Find open-source models, agent frameworks, and developer tools using keyword queries, topic flags, or category filters."
     },
     {
       icon: GitBranch,
       title: "Multi-Source Indexing",
-      desc: "Aggregates open-source metadata from GitHub repositories, Hugging Face model cards, PyPI packages, and npm libraries.",
-      color: "from-teal-500 to-cyan-500"
+      desc: "Aggregates open-source metadata from GitHub repositories, Hugging Face model cards, PyPI packages, and npm libraries."
     },
     {
       icon: Cpu,
       title: "Local Execution & Ollama Support",
-      desc: "Instant terminal identifiers and Ollama run commands (e.g. ollama run) on model detail pages for local deployment.",
-      color: "from-cyan-500 to-blue-500"
+      desc: "Instant terminal identifiers and Ollama run commands on model detail pages for quick local deployment."
     },
     {
       icon: Layers,
       title: "Model Matrix Comparison",
-      desc: "Compare parameter sizes, context lengths, VRAM requirements, and license types side-by-side in interactive visual matrices.",
-      color: "from-emerald-400 to-emerald-600"
+      desc: "Compare parameter sizes, context lengths, benchmarks, and license types side-by-side in interactive visual matrices."
     },
     {
       icon: BarChart3,
       title: "Open Metrics & Ranking",
-      desc: "Discover projects ranked by star counts, activity freshness, and community forks without bias or paid placement.",
-      color: "from-teal-400 to-emerald-500"
+      desc: "Discover projects ranked by star counts, activity freshness, and community forks without bias or paid placement."
     },
     {
       icon: Zap,
       title: "Fast Response Times",
-      desc: "Optimized server responses and in-memory edge caching for low-latency search query results worldwide.",
-      color: "from-cyan-400 to-teal-500"
+      desc: "Optimized server responses and fast client-side filtering for low-latency search query results."
     }
   ];
 
@@ -80,202 +74,190 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onSelectTab }) => {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans pb-24">
-      {/* Background Glows */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-96 bg-emerald-500/10 blur-[120px] pointer-events-none rounded-full" />
-
+    <div className="min-h-screen text-slate-800 pb-20">
       {/* Hero Section */}
-      <div className="relative pt-12 pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <div className="text-center max-w-3xl mx-auto space-y-6">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-semibold tracking-wide uppercase">
-            <Sparkles className="w-3.5 h-3.5" />
+      <div className="bg-white border-b border-slate-200/90 py-12 px-4 sm:px-6 lg:px-8">
+        <div className="text-center max-w-3xl mx-auto space-y-4">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-teal-50 border border-teal-200 text-teal-800 text-xs font-semibold uppercase tracking-wider">
+            <Sparkles className="w-3.5 h-3.5 text-teal-600" />
             Open Source AI Discovery Platform
           </div>
 
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.15]">
-            About <br />
-            <span className="bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">
-              OpenSourceHub
-            </span>
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">
+            About OpenSourceHub
           </h1>
 
-          <p className="text-base sm:text-lg text-slate-300 leading-relaxed font-normal">
+          <p className="text-sm sm:text-base text-slate-600 leading-relaxed font-normal">
             OpenSourceHub is a search and discovery engine for open-source AI models, autonomous agent frameworks, Model Context Protocol (MCP) servers, datasets, and developer tools.
           </p>
 
-          <div className="pt-2 flex flex-wrap items-center justify-center gap-4">
+          <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
             <button
               onClick={() => onSelectTab('search')}
-              className="px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-slate-950 font-bold text-sm hover:from-emerald-400 hover:to-teal-500 transition-all shadow-lg shadow-emerald-500/20 flex items-center gap-2 cursor-pointer"
+              className="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs shadow-2xs flex items-center gap-1.5 cursor-pointer transition-colors"
             >
-              <Search className="w-4 h-4" />
+              <Search className="w-3.5 h-3.5" />
               Start Searching Now
             </button>
             <button
               onClick={() => onSelectTab('docs')}
-              className="px-6 py-3 rounded-xl bg-slate-900 border border-slate-800 text-slate-200 hover:text-white hover:border-slate-700 font-semibold text-sm transition-all flex items-center gap-2 cursor-pointer"
+              className="px-4 py-2 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-medium text-xs transition-colors flex items-center gap-1.5 cursor-pointer"
             >
-              <BookOpen className="w-4 h-4 text-emerald-400" />
+              <BookOpen className="w-3.5 h-3.5 text-teal-600" />
               Explore Documentation
             </button>
           </div>
         </div>
       </div>
 
-      {/* Mission & Purpose */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-t border-slate-800/80">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <div className="bg-gradient-to-br from-slate-900 via-slate-900/80 to-slate-950 border border-slate-800 rounded-3xl p-8 space-y-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
-              <Compass className="w-5 h-5" />
+      <div className="max-w-[1350px] mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-12">
+        {/* Mission & Purpose */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="bg-white border border-slate-200/90 rounded-xl p-6 sm:p-7 space-y-2.5 shadow-2xs">
+            <div className="w-9 h-9 rounded-lg bg-teal-50 border border-teal-200 flex items-center justify-center text-teal-700">
+              <Compass className="w-4 h-4" />
             </div>
-            <h2 className="text-xl font-bold text-white">Why OpenSourceHub Exists</h2>
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            <h2 className="text-lg font-bold text-slate-900">Why OpenSourceHub Exists</h2>
+            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
               Open-source artificial intelligence is growing rapidly across different hubs—code on GitHub, model weights on Hugging Face, libraries on PyPI and npm. OpenSourceHub simplifies discovery by aggregating public metadata into a single, structured interface where developers can evaluate tools quickly.
             </p>
           </div>
 
-          <div className="bg-gradient-to-br from-slate-900 via-slate-900/80 to-slate-950 border border-slate-800 rounded-3xl p-8 space-y-3">
-            <div className="w-10 h-10 rounded-xl bg-teal-500/10 border border-teal-500/30 flex items-center justify-center text-teal-400">
-              <Globe className="w-5 h-5" />
+          <div className="bg-white border border-slate-200/90 rounded-xl p-6 sm:p-7 space-y-2.5 shadow-2xs">
+            <div className="w-9 h-9 rounded-lg bg-teal-50 border border-teal-200 flex items-center justify-center text-teal-700">
+              <Globe className="w-4 h-4" />
             </div>
-            <h2 className="text-xl font-bold text-white">Public Data Indexing</h2>
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            <h2 className="text-lg font-bold text-slate-900">Public Data Indexing</h2>
+            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
               We respect third-party copyrights and open-source licenses. OpenSourceHub indexes only publicly available repository details, licensing info, and model weight specifications, giving full attribution back to original authors and maintainers.
             </p>
           </div>
         </div>
-      </div>
 
-      {/* Categories We Index */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="text-center max-w-2xl mx-auto mb-10 space-y-2">
-          <h2 className="text-2xl font-extrabold text-white">Search Categories</h2>
-          <p className="text-xs text-slate-400">
-            OpenSourceHub indexes six primary categories across the artificial intelligence ecosystem.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {indexedCategories.map((cat, idx) => {
-            const IconComp = cat.icon;
-            return (
-              <div 
-                key={idx}
-                className="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 hover:border-slate-700 transition-all"
-              >
-                <div className="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700/80 flex items-center justify-center text-emerald-400 mb-4">
-                  <IconComp className="w-5 h-5" />
-                </div>
-                <h3 className="text-base font-bold text-white mb-1">{cat.name}</h3>
-                <p className="text-xs text-slate-400 leading-relaxed">{cat.desc}</p>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Key Features Grid */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-t border-slate-800/80">
-        <div className="text-center max-w-2xl mx-auto mb-10 space-y-2">
-          <h2 className="text-2xl font-extrabold text-white">Platform Features</h2>
-          <p className="text-xs text-slate-400">
-            Engineered to provide a clear, neutral discovery experience for developers.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {keyFeatures.map((feat, idx) => {
-            const Icon = feat.icon;
-            return (
-              <div key={idx} className="bg-slate-900/50 border border-slate-800/80 rounded-2xl p-6 hover:border-slate-700 transition-all">
-                <div className={`w-10 h-10 rounded-xl bg-gradient-to-tr ${feat.color} p-0.5 mb-4 inline-block`}>
-                  <div className="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center text-white">
-                    <Icon className="w-5 h-5" />
-                  </div>
-                </div>
-                <h3 className="text-base font-bold text-white mb-2">{feat.title}</h3>
-                <p className="text-xs text-slate-400 leading-relaxed">{feat.desc}</p>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Technology Stack */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="bg-slate-900/80 border border-slate-800 rounded-3xl p-8 sm:p-10">
-          <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold text-teal-400 uppercase tracking-wider mb-3">
-              <Cpu className="w-4 h-4" />
-              Technical Foundation
-            </div>
-            <h2 className="text-2xl font-extrabold text-white mb-3">Technology Stack</h2>
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed mb-6">
-              Built using standard, open web technologies for fast rendering and high responsiveness across desktop and mobile browsers.
+        {/* Categories We Index */}
+        <div className="space-y-4">
+          <div className="text-left space-y-1">
+            <h2 className="text-xl font-bold text-slate-900">Search Categories</h2>
+            <p className="text-xs text-slate-500">
+              OpenSourceHub indexes six primary categories across the artificial intelligence ecosystem.
             </p>
+          </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              {[
-                { title: "React 18 + TS", role: "Frontend UI" },
-                { title: "Tailwind CSS", role: "Styling" },
-                { title: "Node & Express", role: "API Proxy" },
-                { title: "GitHub REST API", role: "Repository Sync" },
-                { title: "Hugging Face API", role: "Model Registry" },
-                { title: "Ollama Integration", role: "Local CLI" },
-                { title: "Lucide Icons", role: "Interface Icons" },
-                { title: "Local Storage", role: "User Bookmarks" }
-              ].map((item, i) => (
-                <div key={i} className="bg-slate-950 border border-slate-800 rounded-xl p-3.5">
-                  <div className="text-xs font-bold text-white">{item.title}</div>
-                  <div className="text-[11px] text-slate-400 mt-0.5">{item.role}</div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {indexedCategories.map((cat, idx) => {
+              const IconComp = cat.icon;
+              return (
+                <div 
+                  key={idx}
+                  className="bg-white border border-slate-200/90 rounded-xl p-5 shadow-2xs space-y-2"
+                >
+                  <div className="w-8 h-8 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-center text-teal-700">
+                    <IconComp className="w-4 h-4" />
+                  </div>
+                  <h3 className="text-sm font-bold text-slate-900">{cat.name}</h3>
+                  <p className="text-xs text-slate-500 leading-relaxed">{cat.desc}</p>
                 </div>
-              ))}
-            </div>
+              );
+            })}
           </div>
         </div>
-      </div>
 
-      {/* FAQ Accordion */}
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-t border-slate-800/80">
-        <div className="text-center mb-8 space-y-2">
-          <h2 className="text-2xl font-extrabold text-white">Frequently Asked Questions</h2>
-          <p className="text-xs text-slate-400">Common questions about OpenSourceHub indexing.</p>
-        </div>
+        {/* Key Features Grid */}
+        <div className="space-y-4">
+          <div className="text-left space-y-1">
+            <h2 className="text-xl font-bold text-slate-900">Platform Features</h2>
+            <p className="text-xs text-slate-500">
+              Engineered to provide a clear, neutral discovery experience for developers.
+            </p>
+          </div>
 
-        <div className="space-y-3">
-          {faqs.map((faq, idx) => (
-            <div key={idx} className="bg-slate-900/60 border border-slate-800 rounded-xl overflow-hidden">
-              <button
-                onClick={() => setActiveFaq(activeFaq === idx ? null : idx)}
-                className="w-full text-left p-4 sm:p-5 flex items-center justify-between font-bold text-sm text-white hover:text-emerald-400 transition-colors cursor-pointer"
-              >
-                <span>{faq.q}</span>
-                <ChevronRight className={`w-4 h-4 transition-transform ${activeFaq === idx ? 'rotate-90 text-emerald-400' : 'text-slate-500'}`} />
-              </button>
-              {activeFaq === idx && (
-                <div className="px-4 pb-5 pt-0 text-xs text-slate-300 leading-relaxed border-t border-slate-800/60 pt-3">
-                  {faq.a}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {keyFeatures.map((feat, idx) => {
+              const Icon = feat.icon;
+              return (
+                <div key={idx} className="bg-white border border-slate-200/90 rounded-xl p-5 shadow-2xs space-y-2">
+                  <div className="w-8 h-8 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-center text-teal-700">
+                    <Icon className="w-4 h-4" />
+                  </div>
+                  <h3 className="text-sm font-bold text-slate-900">{feat.title}</h3>
+                  <p className="text-xs text-slate-500 leading-relaxed">{feat.desc}</p>
                 </div>
-              )}
-            </div>
-          ))}
+              );
+            })}
+          </div>
         </div>
-      </div>
 
-      {/* Contact Section */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
-        <div className="bg-slate-900/80 border border-slate-800 rounded-3xl p-8 text-center max-w-3xl mx-auto space-y-4">
-          <h2 className="text-2xl font-bold text-white">Need to Contact Us?</h2>
-          <p className="text-xs sm:text-sm text-slate-300">
+        {/* Technology Stack */}
+        <div className="bg-white border border-slate-200/90 rounded-xl p-6 sm:p-7 shadow-2xs space-y-4">
+          <div className="space-y-1">
+            <div className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 uppercase tracking-wider">
+              <Cpu className="w-3.5 h-3.5" />
+              Technical Foundation
+            </div>
+            <h2 className="text-lg font-bold text-slate-900">Technology Stack</h2>
+            <p className="text-xs text-slate-500">
+              Built using standard, open web technologies for fast rendering and high responsiveness across desktop and mobile browsers.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+            {[
+              { title: "React 18 + TS", role: "Frontend UI" },
+              { title: "Tailwind CSS", role: "Styling" },
+              { title: "Node & Express", role: "API Proxy" },
+              { title: "GitHub REST API", role: "Repository Sync" },
+              { title: "Hugging Face API", role: "Model Registry" },
+              { title: "Ollama Integration", role: "Local CLI" },
+              { title: "Lucide Icons", role: "Interface Icons" },
+              { title: "Local Storage", role: "User Bookmarks" }
+            ].map((item, i) => (
+              <div key={i} className="bg-slate-50 border border-slate-200 rounded-lg p-3">
+                <div className="text-xs font-bold text-slate-900">{item.title}</div>
+                <div className="text-[11px] text-slate-500 mt-0.5">{item.role}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* FAQ Accordion */}
+        <div className="space-y-4">
+          <div className="text-left space-y-1">
+            <h2 className="text-xl font-bold text-slate-900">Frequently Asked Questions</h2>
+            <p className="text-xs text-slate-500">Common questions about OpenSourceHub indexing.</p>
+          </div>
+
+          <div className="space-y-2">
+            {faqs.map((faq, idx) => (
+              <div key={idx} className="bg-white border border-slate-200/90 rounded-xl overflow-hidden shadow-2xs">
+                <button
+                  onClick={() => setActiveFaq(activeFaq === idx ? null : idx)}
+                  className="w-full text-left p-4 flex items-center justify-between font-bold text-xs sm:text-sm text-slate-900 hover:text-teal-700 transition-colors cursor-pointer"
+                >
+                  <span>{faq.q}</span>
+                  <ChevronRight className={`w-4 h-4 transition-transform text-slate-400 ${activeFaq === idx ? 'rotate-90 text-teal-600' : ''}`} />
+                </button>
+                {activeFaq === idx && (
+                  <div className="px-4 pb-4 pt-1 text-xs text-slate-600 leading-relaxed border-t border-slate-100">
+                    {faq.a}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Contact Section */}
+        <div className="bg-white border border-slate-200/90 rounded-xl p-6 sm:p-7 text-center max-w-2xl mx-auto space-y-3 shadow-2xs">
+          <h2 className="text-lg font-bold text-slate-900">Need to Contact Us?</h2>
+          <p className="text-xs text-slate-600">
             For questions, suggestions, or technical support, send an email to our official contact addresses:
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-mono pt-2">
-            <a href="mailto:contact@opensourcehub.in" className="px-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-teal-400 hover:underline flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center justify-center gap-3 text-xs pt-1">
+            <a href="mailto:contact@opensourcehub.in" className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-teal-700 hover:bg-slate-100 flex items-center gap-1.5 transition-colors">
               <Mail className="w-3.5 h-3.5" />
               contact@opensourcehub.in
             </a>
-            <a href="mailto:support@opensourcehub.in" className="px-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-teal-400 hover:underline flex items-center gap-1.5">
+            <a href="mailto:support@opensourcehub.in" className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-teal-700 hover:bg-slate-100 flex items-center gap-1.5 transition-colors">
               <Mail className="w-3.5 h-3.5" />
               support@opensourcehub.in
             </a>
