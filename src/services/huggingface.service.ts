@@ -38,15 +38,21 @@ export class HuggingFaceService {
     
     try {
       const res = await fetch(url, { headers });
-      console.log(`[HuggingFace API Request] URL: ${url} | Status: ${res.status} ${res.statusText} | TokenAttached: ${hasToken}`);
       
       if (!res.ok) {
-        const errorText = await res.text().catch(() => '');
-        console.error(`[HuggingFace API Error] Status: ${res.status} ${res.statusText} | URL: ${url} | TokenAttached: ${hasToken} | Details: ${errorText}`);
+        // Gated, restricted, or not found are normal Hugging Face API conditions
+        if (res.status === 401 || res.status === 403) {
+          console.warn(`[HuggingFace Gated Model] Access restricted for ${url} (Status: ${res.status}). TokenAttached: ${hasToken}`);
+        } else if (res.status === 404) {
+          console.log(`[HuggingFace Not Found] URL: ${url} (Status: 404)`);
+        } else {
+          const errorText = await res.text().catch(() => '');
+          console.warn(`[HuggingFace API Response] Status: ${res.status} ${res.statusText} | URL: ${url} | Details: ${errorText.slice(0, 150)}`);
+        }
       }
       return res;
     } catch (err: any) {
-      console.error(`[HuggingFace API Exception] URL: ${url} | TokenAttached: ${hasToken} | Error: ${err?.message || err}`);
+      console.warn(`[HuggingFace Network Warning] URL: ${url} | Error: ${err?.message || err}`);
       throw err;
     }
   }
@@ -146,10 +152,13 @@ export class HuggingFaceService {
   async getModelCard(modelId: string): Promise<string | null> {
     try {
       const res = await this.fetchHF(`https://huggingface.co/${modelId}/raw/main/README.md`);
+      if (res.status === 401 || res.status === 403) {
+        return `## Gated / Restricted Hugging Face Model\n\n> **Notice:** Access to \`${modelId}\` is restricted on Hugging Face and requires signing an author agreement.\n\nTo review the full model card, licensing terms, and request access, please visit the official Hugging Face repository:\n\n[👉 View **${modelId}** on Hugging Face](https://huggingface.co/${modelId})`;
+      }
       if (!res.ok) return null;
       return await res.text();
     } catch (err) {
-      console.error(`[HuggingFace Service Error] getModelCard (${modelId}):`, err);
+      console.warn(`[HuggingFace Service Notice] getModelCard (${modelId}):`, err);
       return null;
     }
   }
@@ -164,7 +173,7 @@ export class HuggingFaceService {
       const data = await res.json();
       return Array.isArray(data) ? data : [];
     } catch (err) {
-      console.error(`[HuggingFace Service Error] getModelTree (${modelId}):`, err);
+      console.warn(`[HuggingFace Service Notice] getModelTree (${modelId}):`, err);
       return [];
     }
   }
@@ -175,10 +184,19 @@ export class HuggingFaceService {
   async getModelDetails(modelId: string): Promise<HFModelInfo | null> {
     try {
       const res = await this.fetchHF(`https://huggingface.co/api/models/${modelId}`);
+      if (res.status === 401 || res.status === 403) {
+        return {
+          id: modelId,
+          downloads: 0,
+          likes: 0,
+          tags: ['gated', 'restricted-access'],
+          gated: true
+        };
+      }
       if (!res.ok) return null;
       return await res.json();
     } catch (err) {
-      console.error(`[HuggingFace Service Error] getModelDetails (${modelId}):`, err);
+      console.warn(`[HuggingFace Service Notice] getModelDetails (${modelId}):`, err);
       return null;
     }
   }

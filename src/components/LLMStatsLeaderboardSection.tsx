@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Trophy, Award, ExternalLink, ArrowRight, Sparkles, RefreshCw, Cpu, Brain, Code2, Calculator, Zap, DollarSign, CheckCircle2, Layers, Globe } from 'lucide-react';
+import { Trophy, Award, ExternalLink, ArrowRight, Sparkles, Cpu, Brain, Code2, Calculator, Zap, DollarSign, CheckCircle2, Layers, Globe } from 'lucide-react';
 import { LLMStatsModel, LLMStatsLeaderboardResponse } from '../types';
 import { llmStatsService } from '../services/llmStats.service';
 import { apiClient } from '../services/apiClient';
@@ -86,7 +86,6 @@ export const LLMStatsLeaderboardSection: React.FC<LLMStatsLeaderboardSectionProp
   const [activeCategory, setActiveCategory] = useState<LeaderboardCategory>('overall');
   const [leaderboardData, setLeaderboardData] = useState<LLMStatsLeaderboardResponse | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
 
   useEffect(() => {
     let isMounted = true;
@@ -110,20 +109,6 @@ export const LLMStatsLeaderboardSection: React.FC<LLMStatsLeaderboardSectionProp
       isMounted = false;
     };
   }, []);
-
-  const handleRefresh = async () => {
-    setIsRefreshing(true);
-    try {
-      const freshData = await apiClient.getLeaderboard(true);
-      if (freshData && freshData.models) {
-        setLeaderboardData(freshData);
-      }
-    } catch (err) {
-      console.error('[LLMStatsLeaderboardSection] Failed to refresh:', err);
-    } finally {
-      setIsRefreshing(false);
-    }
-  };
 
   const currentCategoryConfig = CATEGORIES.find((c) => c.id === activeCategory) || CATEGORIES[0];
   const allModels = leaderboardData?.models || [];
@@ -190,17 +175,6 @@ export const LLMStatsLeaderboardSection: React.FC<LLMStatsLeaderboardSectionProp
 
         <div className="flex items-center gap-2.5 self-start md:self-auto">
           <button
-            id="llm-stats-refresh-button"
-            onClick={handleRefresh}
-            disabled={isRefreshing || isLoading}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 transition shadow-2xs disabled:opacity-50 cursor-pointer"
-            title="Sync latest live data from LLM Stats"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 text-slate-500 ${isRefreshing ? 'animate-spin' : ''}`} />
-            <span>{isRefreshing ? 'Syncing...' : 'Sync Data'}</span>
-          </button>
-
-          <button
             id="view-all-benchmarks-button"
             onClick={() => onSelectTab('benchmarks')}
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-teal-600 text-white hover:bg-teal-700 transition shadow-2xs cursor-pointer"
@@ -263,10 +237,11 @@ export const LLMStatsLeaderboardSection: React.FC<LLMStatsLeaderboardSectionProp
         <div className="text-center py-12 border border-dashed border-slate-300 rounded-xl bg-white">
           <p className="text-sm text-slate-500">No benchmark records available for this category right now.</p>
           <button
-            onClick={handleRefresh}
+            onClick={() => onSelectTab('benchmarks')}
             className="mt-3 text-xs font-semibold text-teal-600 hover:underline inline-flex items-center gap-1 cursor-pointer"
           >
-            <RefreshCw className="w-3 h-3" /> Fetch live LLM Stats
+            <span>View Full Leaderboard</span>
+            <ArrowRight className="w-3 h-3" />
           </button>
         </div>
       ) : (

@@ -20,8 +20,6 @@ import {
   ShieldCheck,
   Globe,
   AlertTriangle,
-  Bug,
-  Database,
   CheckCircle2
 } from 'lucide-react';
 import { LLMStatsModel, LLMStatsLeaderboardResponse } from '../types';
@@ -60,22 +58,10 @@ export const BenchmarksPage: React.FC<BenchmarksPageProps> = ({
 }) => {
   const [leaderboardData, setLeaderboardData] = useState<LLMStatsLeaderboardResponse | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedFilter, setSelectedFilter] = useState<BenchmarkFilter>('all');
   const [sortField, setSortField] = useState<SortField>('score');
   const [sortAsc, setSortAsc] = useState<boolean>(false);
-  const [showDebug, setShowDebug] = useState<boolean>(false);
-
-  // Check URL query for ?debug=leaderboard
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const urlParams = new URLSearchParams(window.location.search);
-      if (urlParams.get('debug') === 'leaderboard' || urlParams.get('debug') === 'true') {
-        setShowDebug(true);
-      }
-    }
-  }, []);
 
   useEffect(() => {
     let isMounted = true;
@@ -98,17 +84,17 @@ export const BenchmarksPage: React.FC<BenchmarksPageProps> = ({
     };
   }, []);
 
-  const handleRefresh = async () => {
-    setIsRefreshing(true);
+  const handleRetry = async () => {
+    setIsLoading(true);
     try {
       const res = await apiClient.getLeaderboard(true);
       if (res) {
         setLeaderboardData(res);
       }
     } catch (e) {
-      console.warn('Refresh leaderboard error:', e);
+      console.warn('Retry leaderboard error:', e);
     } finally {
-      setIsRefreshing(false);
+      setIsLoading(false);
     }
   };
 
@@ -248,24 +234,6 @@ export const BenchmarksPage: React.FC<BenchmarksPageProps> = ({
     }
   };
 
-  // Format Sync Timestamp
-  const formatSyncTime = (isoString?: string) => {
-    if (!isoString) return 'Not available';
-    try {
-      const date = new Date(isoString);
-      return date.toLocaleString('en-US', {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-        timeZoneName: 'short'
-      });
-    } catch {
-      return isoString;
-    }
-  };
-
   // Get specific error message from error type
   const getErrorMessage = () => {
     if (leaderboardData?.errorType === 'auth') return 'LLM Stats API authentication failed';
@@ -287,84 +255,7 @@ export const BenchmarksPage: React.FC<BenchmarksPageProps> = ({
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Home</span>
         </button>
-
-        {/* Developer Debug View Toggle */}
-        <button
-          id="btn-toggle-debug"
-          onClick={() => setShowDebug(!showDebug)}
-          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-medium border transition-colors cursor-pointer ${
-            showDebug
-              ? 'bg-amber-50 text-amber-800 border-amber-300'
-              : 'bg-white text-slate-500 border-slate-200 hover:text-slate-700'
-          }`}
-          title="Toggle developer debug details for LLM Stats API"
-        >
-          <Bug className="w-3 h-3 text-amber-600" />
-          <span>{showDebug ? 'Hide Debug' : 'Debug (?debug=leaderboard)'}</span>
-        </button>
       </div>
-
-      {/* Developer Debug Section (?debug=leaderboard) */}
-      {showDebug && (
-        <div id="leaderboard-debug-panel" className="bg-slate-900 text-slate-100 rounded-xl p-5 border border-slate-800 text-xs shadow-lg space-y-3 font-mono">
-          <div className="flex items-center justify-between border-b border-slate-800 pb-2">
-            <div className="flex items-center gap-2">
-              <Database className="w-4 h-4 text-teal-400" />
-              <span className="font-bold text-white text-sm">LLM Stats API Developer Diagnostics</span>
-            </div>
-            <span className="px-2 py-0.5 rounded bg-teal-900/80 text-teal-300 font-semibold text-[10px]">
-              SECRET SECURE (SERVER-SIDE)
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
-            <div className="p-2.5 rounded bg-slate-800/80 border border-slate-700">
-              <span className="text-slate-400 block text-[10px] uppercase">API Status</span>
-              <span className={`font-bold text-xs ${leaderboardData?.status === 'fresh' ? 'text-emerald-400' : leaderboardData?.status === 'stale' ? 'text-amber-400' : 'text-rose-400'}`}>
-                {leaderboardData?.debug?.apiStatus?.toUpperCase() || (leaderboardData?.status === 'error' ? 'ERROR' : 'READY')}
-              </span>
-            </div>
-            <div className="p-2.5 rounded bg-slate-800/80 border border-slate-700">
-              <span className="text-slate-400 block text-[10px] uppercase">HTTP Status</span>
-              <span className="font-bold text-xs text-white">
-                {leaderboardData?.debug?.httpStatus || 200}
-              </span>
-            </div>
-            <div className="p-2.5 rounded bg-slate-800/80 border border-slate-700">
-              <span className="text-slate-400 block text-[10px] uppercase">Models Received</span>
-              <span className="font-bold text-xs text-white">
-                {leaderboardData?.debug?.totalModelsReceived ?? modelsList.length} total ({processedModels.length} shown)
-              </span>
-            </div>
-            <div className="p-2.5 rounded bg-slate-800/80 border border-slate-700">
-              <span className="text-slate-400 block text-[10px] uppercase">Cache Status</span>
-              <span className="font-bold text-xs text-teal-300">
-                {leaderboardData?.debug?.cacheStatus ? `${leaderboardData.debug.cacheStatus.toUpperCase()} (24h KV)` : 'DIRECT'}
-              </span>
-            </div>
-          </div>
-
-          <div className="space-y-1 pt-1 text-[11px] text-slate-300">
-            <div>
-              <strong className="text-slate-400">Endpoint:</strong> {leaderboardData?.debug?.endpointUsed || 'https://api.llm-stats.com/stats/v1/models'}
-            </div>
-            <div>
-              <strong className="text-slate-400">Last Successful Sync:</strong> {formatSyncTime(leaderboardData?.retrievedAt)}
-            </div>
-            {leaderboardData?.debug?.responseFields && leaderboardData.debug.responseFields.length > 0 && (
-              <div>
-                <strong className="text-slate-400">API Response Fields:</strong>{' '}
-                <span className="text-slate-300 break-all">{leaderboardData.debug.responseFields.join(', ')}</span>
-              </div>
-            )}
-            {leaderboardData?.error && (
-              <div className="text-rose-400">
-                <strong className="text-rose-300">API Error:</strong> {leaderboardData.error}
-              </div>
-            )}
-          </div>
-        </div>
-      )}
 
       {/* Hero Header Card */}
       <div className="bg-white border border-slate-200/90 rounded-xl p-6 sm:p-8 shadow-xs">
@@ -388,23 +279,10 @@ export const BenchmarksPage: React.FC<BenchmarksPageProps> = ({
             <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight">
               Model Benchmark & Performance Leaderboard
             </h1>
-            <p className="text-sm text-slate-600 max-w-3xl leading-relaxed">
-              Standardized benchmark evaluations, live inference speeds, and API token pricing retrieved directly from <strong>LLM Stats</strong> across open-weight and frontier models.
-            </p>
           </div>
 
           {/* Actions */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 shrink-0">
-            <button
-              id="btn-refresh-benchmarks-page"
-              onClick={handleRefresh}
-              disabled={isRefreshing}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium shadow-xs transition-colors cursor-pointer disabled:opacity-50"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 text-slate-500 ${isRefreshing ? 'animate-spin' : ''}`} />
-              <span>{isRefreshing ? 'Syncing...' : 'Sync Latest'}</span>
-            </button>
-
+          <div className="flex items-center gap-3 shrink-0">
             <a
               href="https://llm-stats.com"
               target="_blank"
@@ -418,7 +296,7 @@ export const BenchmarksPage: React.FC<BenchmarksPageProps> = ({
         </div>
 
         {/* Dynamic Model Counts & Source Attribution */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-6 border-t border-slate-100 text-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-6 pt-6 border-t border-slate-100 text-xs">
           <div className="p-3 rounded-lg bg-slate-50 border border-slate-200/80">
             <p className="text-slate-500 text-[11px] font-semibold uppercase">Evaluated Models</p>
             <p className="text-lg font-bold text-slate-900 mt-0.5">
@@ -429,16 +307,6 @@ export const BenchmarksPage: React.FC<BenchmarksPageProps> = ({
             <p className="text-slate-500 text-[11px] font-semibold uppercase">Open Weights</p>
             <p className="text-lg font-bold text-emerald-600 mt-0.5">
               {isLoading ? '...' : `${modelsList.filter((m) => m.isOpenWeight).length} Open`}
-            </p>
-          </div>
-          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200/80">
-            <p className="text-slate-500 text-[11px] font-semibold uppercase">Data Freshness</p>
-            <p className="text-xs font-bold text-slate-900 mt-1 truncate" title={formatSyncTime(leaderboardData?.retrievedAt)}>
-              {leaderboardData?.status === 'stale'
-                ? `Cached (${formatSyncTime(leaderboardData?.retrievedAt)})`
-                : leaderboardData?.status === 'error'
-                ? 'Unavailable'
-                : `Synced ${formatSyncTime(leaderboardData?.retrievedAt)}`}
             </p>
           </div>
           <div className="p-3 rounded-lg bg-slate-50 border border-slate-200/80">
@@ -522,7 +390,7 @@ export const BenchmarksPage: React.FC<BenchmarksPageProps> = ({
             </div>
             <div className="pt-2">
               <button
-                onClick={handleRefresh}
+                onClick={handleRetry}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
               >
                 <RefreshCw className="w-3.5 h-3.5" />

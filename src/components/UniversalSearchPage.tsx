@@ -705,8 +705,8 @@ export const UniversalSearchPage: React.FC<UniversalSearchProps> = ({
               onChange={(e) => setSortBy(e.target.value as any)}
               className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 text-slate-800 focus:outline-none focus:border-teal-600 text-xs"
             >
-              <option value="relevance">Relevance</option>
               <option value="stars">Highest Stars</option>
+              <option value="relevance">Relevance</option>
               <option value="downloads">Highest Downloads</option>
               <option value="updated">Recently Updated</option>
               <option value="trending">Trending Rank</option>

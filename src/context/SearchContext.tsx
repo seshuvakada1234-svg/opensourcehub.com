@@ -47,7 +47,7 @@ export function getSearchParamsFromUrl() {
       license: 'All Licenses',
       company: '',
       os: false,
-      sort: 'relevance' as const
+      sort: 'stars' as const
     };
   }
   const params = new URLSearchParams(window.location.search);
@@ -59,7 +59,7 @@ export function getSearchParamsFromUrl() {
     license: params.get('license') || params.get('lic') || 'All Licenses',
     company: params.get('company') || '',
     os: params.get('os') === 'true',
-    sort: ((params.get('sort') as any) || 'relevance') as 'relevance' | 'trending' | 'stars' | 'downloads' | 'updated'
+    sort: ((params.get('sort') as any) || 'stars') as 'relevance' | 'trending' | 'stars' | 'downloads' | 'updated'
   };
 }
 
@@ -269,7 +269,7 @@ export const SearchProvider: React.FC<{ children: ReactNode; initialItems?: AnyI
     if (licenseFilter !== 'All Licenses') params.set('license', licenseFilter);
     if (companyFilter) params.set('company', companyFilter);
     if (isOpenSourceOnly) params.set('os', 'true');
-    if (sortBy !== 'relevance') params.set('sort', sortBy);
+    if (sortBy !== 'stars') params.set('sort', sortBy);
 
     const searchStr = params.toString();
     const path = window.location.pathname;
@@ -326,7 +326,7 @@ export const SearchProvider: React.FC<{ children: ReactNode; initialItems?: AnyI
     setLicenseFilter('All Licenses');
     setCompanyFilter('');
     setIsOpenSourceOnly(false);
-    setSortBy('relevance');
+    setSortBy('stars');
     if (typeof window !== 'undefined') {
       window.history.pushState(null, '', '/search');
     }
