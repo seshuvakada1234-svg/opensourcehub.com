@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
-import { MobileBottomNav } from './components/MobileBottomNav';
 import { HeroSection } from './components/HeroSection';
 import { CategoriesSection } from './components/CategoriesSection';
 import { HomepageTrendingSection } from './components/HomepageTrendingSection';
@@ -855,15 +854,6 @@ function AppContent() {
           </div>
         )}
       </main>
-
-      {/* Mobile Bottom Navigation Bar */}
-      <MobileBottomNav
-        currentTab={currentTab}
-        searchTypeParam={searchCtx.typeFilter}
-        onSelectTab={handleSelectTab}
-        onOpenAuthModal={() => setIsAuthModalOpen(true)}
-        user={user}
-      />
 
       {/* Footer */}
       <Footer 

@@ -7,7 +7,6 @@ import {
   ExternalLink,
   Globe,
   ArrowLeft,
-  Bookmark,
   Sparkles,
   Terminal,
   Copy,
@@ -344,19 +343,6 @@ export const RepoIntelligenceDetail: React.FC<RepoIntelligenceDetailProps> = ({
                   <span>{item.websiteUrl.includes('huggingface.co') ? 'Hugging Face' : 'Website'}</span>
                 </a>
               )}
-
-              <button
-                onClick={() => onBookmark(item.id)}
-                className={`flex items-center gap-1.5 px-3 py-2 border rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-                  isBookmarked
-                    ? 'bg-amber-50 text-amber-800 border-amber-300'
-                    : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
-                }`}
-                title="Bookmark repository"
-              >
-                <Bookmark className={`w-3.5 h-3.5 ${isBookmarked ? 'fill-amber-600 text-amber-600' : ''}`} />
-                <span>{isBookmarked ? 'Saved' : 'Save'}</span>
-              </button>
             </div>
           </div>
 
