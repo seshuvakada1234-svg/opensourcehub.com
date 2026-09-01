@@ -103,12 +103,20 @@ export const TrendingPage: React.FC<TrendingPageProps> = ({ onSelectTab, onSelec
         forceRefresh
       });
 
-      if (response.success && Array.isArray(response.items)) {
+      if (Array.isArray(response.items) && response.items.length > 0) {
         setRepos(response.items);
         setStats(response.stats);
         setRankingMode(response.rankingMode);
         setLastSyncedAt(response.lastSyncedAt);
         setIsLiveData(response.isLiveData ?? true);
+        setError(null);
+      } else if (response.success && Array.isArray(response.items)) {
+        setRepos(response.items);
+        setStats(response.stats);
+        setRankingMode(response.rankingMode);
+        setLastSyncedAt(response.lastSyncedAt);
+        setIsLiveData(response.isLiveData ?? true);
+        setError(null);
       } else {
         setRepos([]);
         setError(response.error || 'GitHub Trending data is temporarily unavailable.');

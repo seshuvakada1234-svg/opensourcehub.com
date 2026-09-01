@@ -63,9 +63,18 @@ export const apiClient = {
         const contentType = res.headers.get('content-type');
         if (contentType && contentType.includes('application/json')) {
           const json = await res.json();
-          if (json.items && Array.isArray(json.items) && json.items.length > 0) {
+          if (json && Array.isArray(json.items)) {
             console.log(`[apiClient.search] Local Express API returned ${json.items.length} items`);
-            return json;
+            return {
+              total: json.total ?? json.items.length,
+              items: json.items,
+              isLiveData: json.isLiveData ?? true,
+              fromCache: json.fromCache ?? false,
+              isRateLimited: json.isRateLimited ?? false,
+              lastSyncedAt: json.lastSyncedAt || new Date().toISOString(),
+              apiError: null,
+              errorType: null
+            };
           }
         }
       } else if (res.status >= 500) {
@@ -82,7 +91,7 @@ export const apiClient = {
           errorType: null
         };
       }
-      console.warn('[apiClient.search] Backend server /api/search not available. Querying Cloudflare Worker API directly:', e?.message || e);
+      console.info('[apiClient.search] Backend server /api/search unavailable or using client search.');
     }
 
     // 2. Direct Client-Side Fallback via Cloudflare Worker API / KV Search
@@ -99,9 +108,10 @@ export const apiClient = {
         };
       }
 
-      let items = kvResult.items;
+      let items = kvResult.items || [];
 
-      if (kvResult.error && kvResult.error !== 'Aborted') {
+      // Only treat kvResult.error as an API error if zero items were returned and it's a real failure
+      if (items.length === 0 && kvResult.error && kvResult.error !== 'Aborted') {
         capturedError = kvResult.error;
         errorType = kvResult.error.includes('HTTP Status') ? 'server' : 'network';
       }
@@ -399,15 +409,56 @@ export const apiClient = {
   },
 
   async getGitHubDetails(owner: string, repo: string) {
-    const res = await fetch(`/api/details/github?owner=${encodeURIComponent(owner)}&repo=${encodeURIComponent(repo)}`);
-    if (!res.ok) throw new Error('Failed to load GitHub details');
-    return await res.json();
+    try {
+      const res = await fetch(`/api/details/github?owner=${encodeURIComponent(owner)}&repo=${encodeURIComponent(repo)}`);
+      if (res.ok) {
+        const contentType = res.headers.get('content-type') || '';
+        if (contentType.includes('application/json')) {
+          return await res.json();
+        }
+      }
+    } catch (e) {
+      console.warn('[apiClient] Backend /api/details/github offline, using direct GitHub service:', e);
+    }
+    const { githubService } = await import('./github.service');
+    const [repository, releases, commits, languages] = await Promise.all([
+      githubService.getRepository(owner, repo),
+      githubService.getReleases(owner, repo),
+      githubService.getLatestCommits(owner, repo),
+      githubService.getLanguages(owner, repo)
+    ]);
+    return {
+      repository,
+      releases,
+      commits,
+      languages,
+      rateLimited: false
+    };
   },
 
   async getHuggingFaceDetails(modelId: string) {
-    const res = await fetch(`/api/details/huggingface?modelId=${encodeURIComponent(modelId)}`);
-    if (!res.ok) throw new Error('Failed to load Hugging Face details');
-    return await res.json();
+    try {
+      const res = await fetch(`/api/details/huggingface?modelId=${encodeURIComponent(modelId)}`);
+      if (res.ok) {
+        const contentType = res.headers.get('content-type') || '';
+        if (contentType.includes('application/json')) {
+          return await res.json();
+        }
+      }
+    } catch (e) {
+      console.warn('[apiClient] Backend /api/details/huggingface offline, using direct Hugging Face service:', e);
+    }
+    const { huggingFaceService } = await import('./huggingface.service');
+    const [details, card, tree] = await Promise.all([
+      huggingFaceService.getModelDetails(modelId),
+      huggingFaceService.getModelCard(modelId),
+      huggingFaceService.getModelTree(modelId)
+    ]);
+    return {
+      details,
+      card: card || 'No official data available.',
+      tree
+    };
   },
 
   async askAiEnrich(prompt: string): Promise<string> {

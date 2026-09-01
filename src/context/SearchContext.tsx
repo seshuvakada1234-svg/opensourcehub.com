@@ -182,7 +182,7 @@ export const SearchProvider: React.FC<{ children: ReactNode; initialItems?: AnyI
           return;
         }
 
-        if (res.apiError) {
+        if (res.apiError && (!res.items || res.items.length === 0)) {
           failureReason = res.apiError;
           isSuccess = false;
         } else {
@@ -191,11 +191,11 @@ export const SearchProvider: React.FC<{ children: ReactNode; initialItems?: AnyI
 
         // Only update the UI if the response belongs to the latest request
         if (requestId === latestRequestId.current) {
-          if (isSuccess && res.items) {
+          if (isSuccess && Array.isArray(res.items)) {
             latestSuccessfulRequestId.current = requestId;
             lastExecutedSearchKey.current = searchKey;
 
-            // Update items ONLY when new successful response arrives (keep previous results visible until now)
+            // Update items when response arrives
             setItems(res.items);
             setAllBaseItems(res.items);
             setApiError(null);
@@ -203,21 +203,21 @@ export const SearchProvider: React.FC<{ children: ReactNode; initialItems?: AnyI
             if (res.lastSyncedAt) setLastSyncedAt(res.lastSyncedAt);
 
             console.log(
-              `[Search Log] Request ID: ${requestId} | Initiated by: [${sourceComponent}] | Query: "${normalizedQ}" | Start: ${startTime} | Finish: ${finishTime} (${duration}ms) | Cancelled: false | Ignored (stale): false | Success: true | Failure: false`
+              `[Search Log] Request ID: ${requestId} | Initiated by: [${sourceComponent}] | Query: "${normalizedQ}" | Start: ${startTime} | Finish: ${finishTime} (${duration}ms) | Results: ${res.items.length} items | Success: true`
             );
           } else if (!isSuccess) {
-            // Never overwrite successful results with failed requests!
+            // Log the error
             console.log(
               `[Search Log] Request ID: ${requestId} | Initiated by: [${sourceComponent}] | Query: "${normalizedQ}" | Start: ${startTime} | Finish: ${finishTime} (${duration}ms) | Cancelled: false | Ignored (stale): false | Success: false | Failure: ${failureReason}`
             );
 
-            // Only display the network error if every retry fails or there are zero items
+            // Only display error state if there are zero items
             if (itemsRef.current.length === 0) {
               setApiError(res.apiError || 'Search request failed');
               setErrorType(res.errorType || 'network');
             } else {
-              console.warn(
-                `[Search] Retaining ${itemsRef.current.length} previous items on UI despite search error: ${failureReason}`
+              console.info(
+                `[Search] Kept current items on UI during temporary search network failure: ${failureReason}`
               );
             }
           }

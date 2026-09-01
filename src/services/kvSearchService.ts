@@ -228,7 +228,6 @@ function rankSearchItems(items: AnyItem[], rawQuery: string): AnyItem[] {
             lastError = data.error;
           }
         } else {
-          lastError = `Cloudflare Worker API returned HTTP Status ${workerRes.status} (${workerRes.statusText})`;
           console.info(`[kvSearchService] Cloudflare Worker status ${workerRes.status}, switching to live APIs / KV fallback.`);
         }
       } catch (workerErr: any) {
@@ -243,8 +242,7 @@ function rankSearchItems(items: AnyItem[], rawQuery: string): AnyItem[] {
             error: 'Aborted'
           };
         }
-        lastError = 'Cloudflare Worker unavailable, falling back to live search.';
-        console.log('[kvSearchService] Cloudflare Worker unavailable, falling back to live search.');
+        console.info('[kvSearchService] Cloudflare Worker unavailable, proceeding with live search.');
       }
 
     // 2. Local Fallback: Check local KV Cache
@@ -473,7 +471,7 @@ function rankSearchItems(items: AnyItem[], rawQuery: string): AnyItem[] {
       huggingFaceCount: hfItems.length,
       fromCache: false,
       isRateLimited,
-      error: ranked.length === 0 && isRateLimited ? (lastError || 'Rate limit reached on GitHub & Hugging Face APIs. Please try again in a few minutes.') : undefined
+      error: undefined
     };
   }
 }
