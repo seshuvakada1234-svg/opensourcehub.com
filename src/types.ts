@@ -286,3 +286,87 @@ export interface AdminAnalytics {
   pendingSubmissionsCount: number;
   lastSyncedAt: string;
 }
+
+export type TrendingPeriod = 'today' | 'week' | 'month';
+
+export type TrendingCategory =
+  | 'all'
+  | 'ai-ml'
+  | 'ai-agents'
+  | 'llms'
+  | 'coding'
+  | 'web'
+  | 'devtools'
+  | 'mcp'
+  | 'rag'
+  | 'computer-vision'
+  | 'image-gen'
+  | 'video'
+  | 'voice'
+  | 'data'
+  | 'infra'
+  | 'security'
+  | 'mobile'
+  | 'other';
+
+export type TrendingSortBy = 'trending' | 'stars' | 'forks' | 'updated' | 'created';
+
+export interface TrendingRepo {
+  id: number;
+  name: string;
+  fullName: string;
+  owner: {
+    login: string;
+    avatarUrl: string;
+    htmlUrl: string;
+  };
+  htmlUrl: string;
+  description: string | null;
+  stars: number;
+  forks: number;
+  openIssues: number;
+  language: string | null;
+  languageColor?: string;
+  topics: string[];
+  license: {
+    key: string;
+    name: string;
+    spdxId?: string;
+  } | null;
+  createdAt: string;
+  updatedAt: string;
+  pushedAt: string;
+  homepage: string | null;
+  defaultBranch: string;
+  visibility: string;
+  rank: number;
+  starsGained?: number | null;
+  starsGainedPeriod?: TrendingPeriod;
+  hasHistoricalSnapshot?: boolean;
+}
+
+export interface TrendingStats {
+  repositoriesTracked: number;
+  updatedToday: number;
+  topRepoName: string;
+  topRepoStars: number;
+  lastSyncedAt: string;
+  isLiveData: boolean;
+  rankingType: 'stars_gained' | 'active_velocity';
+}
+
+export interface TrendingResponse {
+  success: boolean;
+  rankingMode: 'stars_gained' | 'active_velocity';
+  period: TrendingPeriod;
+  category: TrendingCategory;
+  sortBy: TrendingSortBy;
+  query: string;
+  total: number;
+  items: TrendingRepo[];
+  stats: TrendingStats;
+  lastSyncedAt: string;
+  isLiveData: boolean;
+  fromCache: boolean;
+  error?: string | null;
+}

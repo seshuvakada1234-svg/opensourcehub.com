@@ -71,7 +71,7 @@ export const TrendingProjectsSection: React.FC<TrendingProjectsProps> = ({
 
           <button
             id="btn-view-all-projects"
-            onClick={() => onSelectTab('search', 'type=project')}
+            onClick={() => onSelectTab('trending')}
             className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:text-teal-900 transition-colors cursor-pointer"
           >
             <span>View All</span>

@@ -1,7 +1,8 @@
-import { AnyItem, ModelItem, AgentItem, ProjectItem, CompanyItem, SubmissionItem, ReviewItem, CommentItem, LLMStatsModel, LLMStatsLeaderboardResponse } from '../types';
+import { AnyItem, ModelItem, AgentItem, ProjectItem, CompanyItem, SubmissionItem, ReviewItem, CommentItem, LLMStatsModel, LLMStatsLeaderboardResponse, TrendingPeriod, TrendingCategory, TrendingSortBy } from '../types';
 import { kvSearchService } from './kvSearchService';
 import { agentCategoryService } from './agentCategoryService';
 import { llmStatsService } from './llmStats.service';
+import { TrendingResponse } from './trendingService';
 
 export const apiClient = {
   async search(
@@ -28,10 +29,8 @@ export const apiClient = {
     const startTime = Date.now();
     const requestIdStr = options?.requestId ? ` (Req ID: ${options.requestId})` : '';
     const sourceStr = options?.source ? ` | Initiated by: [${options.source}]` : '';
-    const callStack = new Error().stack || 'No stack trace available';
 
     console.log(`[apiClient.search] Initiating search request${requestIdStr}${sourceStr}:`, JSON.stringify(params));
-    console.log(`[apiClient.search Call Stack${requestIdStr}]:\n${callStack}`);
 
     let capturedError: string | null = null;
     let errorType: 'network' | 'server' | 'api' | null = null;
@@ -458,5 +457,39 @@ export const apiClient = {
 
   async getBenchmarkForModel(modelNameOrSlug: string): Promise<LLMStatsModel | undefined> {
     return this.getModelStats(modelNameOrSlug);
+  },
+
+  async getTrending(params: {
+    period?: TrendingPeriod;
+    category?: TrendingCategory;
+    query?: string;
+    sortBy?: TrendingSortBy;
+    forceRefresh?: boolean;
+  }): Promise<TrendingResponse> {
+    try {
+      const searchParams = new URLSearchParams();
+      if (params.period) searchParams.set('period', params.period);
+      if (params.category) searchParams.set('category', params.category);
+      if (params.query) searchParams.set('q', params.query);
+      if (params.sortBy) searchParams.set('sortBy', params.sortBy);
+      if (params.forceRefresh) searchParams.set('refresh', 'true');
+
+      const res = await fetch(`/api/trending?${searchParams.toString()}`);
+      if (res.ok) {
+        const contentType = res.headers.get('content-type') || '';
+        if (contentType.includes('application/json')) {
+          const json = await res.json();
+          if (json && Array.isArray(json.items)) {
+            return json;
+          }
+        }
+      }
+    } catch (e) {
+      console.warn('[apiClient] Backend /api/trending offline, attempting direct trending fetch:', e);
+    }
+
+    // Direct fallback via trendingService
+    const { trendingService } = await import('./trendingService');
+    return await trendingService.getTrendingRepositories(params);
   }
 };

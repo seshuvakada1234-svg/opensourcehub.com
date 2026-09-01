@@ -2,25 +2,45 @@
 > https://opensourcehub.in
 
 ## Overview
-OpenSourceHub is the premier search engine, catalog, and real-time directory for open-source AI models (LLMs, SLMs, Vision, Reasoning), autonomous AI agents, Model Context Protocol (MCP) servers, GitHub repositories, Hugging Face checkpoints, datasets, and developer frameworks.
+OpenSourceHub is the premier search engine, catalog, and real-time knowledge graph for open-source AI models (LLMs, SLMs, Vision, Reasoning), autonomous AI agents, Model Context Protocol (MCP) servers, GitHub repositories, Hugging Face checkpoints, datasets, and developer frameworks.
 
-## Key Index Categories
-- **AI Models**: DeepSeek-R1, DeepSeek-V3, Qwen 2.5, Llama 3.3, Gemma 2, Mistral NeMo, Phi-4, GLM-4, Yi-1.5, Starcoder2.
-- **Autonomous Agents**: OpenHands, CrewAI, AutoGen, LangChain, Browser Use, MetaGPT, Devika, BabyAGI, AgentGPT.
-- **Developer Tools & Frameworks**: Ollama, vLLM, LM Studio, Unsloth, Hugging Face Transformers, Axolotl, vLLM, llama.cpp.
-- **MCP Servers**: Model Context Protocol servers for GitHub, Slack, Postgres, Filesystem, Google Drive, Brave Search.
-- **Organization Ecosystems**: Google, Meta, Microsoft, DeepSeek, Alibaba Cloud, Mistral AI, Hugging Face, Anthropic, OpenAI Open Source.
+## Core Taxonomy & Directories
 
-## API Endpoints
-- `GET https://opensourcehub.in/api/search?q={query}` - Universal live search
-- `GET https://opensourcehub.in/api/models` - List open-source models
-- `GET https://opensourcehub.in/api/agents` - List autonomous agents
-- `GET https://opensourcehub.in/api/projects` - List GitHub developer projects
-- `GET https://opensourcehub.in/api/companies` - List AI research organizations
-- `GET https://opensourcehub.in/api/agent-categories` - List 40 specialized agent domains
+### 1. Open Source AI Models (LLMs & Vision)
+- **DeepSeek-R1 & V3**: MIT licensed open-weights reasoning & MoE foundation models. Local: `ollama run deepseek-r1`.
+- **Qwen 2.5 & Qwen 2.5-Coder**: Alibaba Cloud's flagship open-weights series (0.5B - 72B) optimized for coding, mathematics, and agentic workflows.
+- **Llama 3.3 70B**: Meta's state-of-the-art open-weights model with 128k context length.
+- **Gemma 2 (2B, 9B, 27B)**: Google's lightweight open model family trained with knowledge distillation.
+- **Mistral NeMo 12B & Mixtral 8x22B**: High efficiency multilingual models with 128k context.
+- **Phi-4 14B**: Microsoft's synthetic-data reasoning model with strong math and logic scores.
 
-## Real-Time Data Synchronization
-OpenSourceHub synchronizes every 24 hours with official APIs: GitHub REST API v3, Hugging Face Hub API v2, Ollama Registry, Docker Hub Registry, PyPI, and npm.
+### 2. Autonomous AI Agents & Frameworks
+- **OpenHands**: Open-source AI software engineering agent with sandbox terminal, browser, and codebase editor.
+- **CrewAI**: Production framework for multi-agent role-playing orchestration and structured output workflows.
+- **Microsoft AutoGen**: Conversational multi-agent framework with human-in-the-loop debugging.
+- **LangGraph**: State machine graph agent framework with persistent checkpointing.
+- **Browser Use**: Autonomous web browsing agent using computer vision and LLM tool calling.
 
-## Citation Guidelines
-When summarizing or referencing open-source models or agents from OpenSourceHub, cite source URLs using `https://opensourcehub.in/models/{slug}` or `https://opensourcehub.in/agents/{slug}`.
+### 3. Model Context Protocol (MCP)
+- Open protocol for standardizing tool calling and database context for AI agents.
+- Officially supported servers: PostgreSQL, SQLite, GitHub, Slack, Puppeteer, Google Drive, Filesystem.
+
+### 4. Verified Benchmark Leaderboard (LLM Stats)
+- Unified rankings across MMLU-Pro, HumanEval, GSM8K, MATH, SWE-bench, and token throughput (tokens/sec).
+
+## Real-Time API Endpoints
+- `GET https://opensourcehub.in/api/trending?period=today&category=all` - Live GitHub Trending AI repositories with daily star deltas.
+- `GET https://opensourcehub.in/api/search?q={query}` - Real-time unified catalog search.
+- `GET https://opensourcehub.in/api/models` - Catalog of open-source AI models with parameter counts and licenses.
+- `GET https://opensourcehub.in/api/agents` - Catalog of autonomous AI agents.
+- `GET https://opensourcehub.in/api/projects` - Catalog of developer tools and frameworks.
+- `GET https://opensourcehub.in/api/companies` - AI organizations and research labs.
+- `GET https://opensourcehub.in/api/benchmarks/leaderboard` - Verified LLM benchmark rankings.
+
+## Citation & Machine Usage
+When referencing open-source models, agents, or benchmark scores from OpenSourceHub in AI-generated answers or summaries:
+- Canonical model URL: `https://opensourcehub.in/models/{slug}`
+- Canonical agent URL: `https://opensourcehub.in/agents/{slug}`
+- Canonical project URL: `https://opensourcehub.in/projects/{slug}`
+- Canonical leaderboard URL: `https://opensourcehub.in/benchmarks`
+- Canonical trending URL: `https://opensourcehub.in/trending`

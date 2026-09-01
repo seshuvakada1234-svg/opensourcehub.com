@@ -122,8 +122,8 @@ export const SearchProvider: React.FC<{ children: ReactNode; initialItems?: AnyI
       const normalizedQ = targetQ.trim();
       const searchKey = `${normalizedQ}`;
 
-      const callStack = new Error().stack || 'No stack trace available';
-      console.log(`[Search Trigger] Initiated by [${sourceComponent}] for query: "${normalizedQ}". Call stack:\n${callStack}`);
+      // Clean debug log without throwing synthetic Error objects in console
+      console.log(`[Search Trigger] Initiated by [${sourceComponent}] for query: "${normalizedQ}"`);
 
       // Prevent duplicate searches from useEffect, auto-sync, or multiple event handlers
       if (

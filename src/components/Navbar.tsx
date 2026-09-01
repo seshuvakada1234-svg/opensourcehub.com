@@ -17,7 +17,8 @@ import {
   Wrench,
   Sparkles,
   ExternalLink,
-  Trophy
+  Trophy,
+  Flame
 } from 'lucide-react';
 import { UserUser } from '../types';
 
@@ -116,15 +117,16 @@ export const Navbar: React.FC<NavbarProps> = ({
           </button>
 
           <button
-            id="nav-tab-projects"
-            onClick={() => handleNavClick('search', 'type=project')}
-            className={`px-2.5 py-1.5 rounded-md transition-colors cursor-pointer ${
-              currentTab === 'search' && searchTypeParam === 'project'
+            id="nav-tab-trending"
+            onClick={() => handleNavClick('trending')}
+            className={`px-2.5 py-1.5 rounded-md transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
+              currentTab === 'trending'
                 ? 'text-teal-700 font-semibold bg-teal-50/80'
                 : 'hover:text-slate-900 hover:bg-slate-100/70'
             }`}
           >
-            Repositories
+            <Flame className="w-3.5 h-3.5 text-amber-500 fill-amber-500/20" />
+            <span>Trending</span>
           </button>
 
           <button
@@ -211,10 +213,13 @@ export const Navbar: React.FC<NavbarProps> = ({
             Agents
           </button>
           <button
-            onClick={() => handleNavClick('search', 'type=project')}
-            className="px-2 py-1 rounded-md hover:text-slate-900 hover:bg-slate-100/70 cursor-pointer"
+            onClick={() => handleNavClick('trending')}
+            className={`px-2 py-1 rounded-md hover:text-slate-900 hover:bg-slate-100/70 cursor-pointer flex items-center gap-1 ${
+              currentTab === 'trending' ? 'text-teal-700 font-semibold bg-teal-50/80' : ''
+            }`}
           >
-            Repositories
+            <Flame className="w-3 h-3 text-amber-500" />
+            <span>Trending</span>
           </button>
         </nav>
 
@@ -292,15 +297,15 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
 
             <button
-              onClick={() => handleNavClick('search', 'type=project')}
+              onClick={() => handleNavClick('trending')}
               className={`p-2.5 rounded-lg border text-left flex items-center gap-2 ${
-                currentTab === 'search' && searchTypeParam === 'project'
+                currentTab === 'trending'
                   ? 'bg-teal-50 border-teal-200 text-teal-800 font-semibold'
                   : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
               }`}
             >
-              <FolderGit2 className="w-4 h-4 text-teal-600" />
-              <span>Repositories</span>
+              <Flame className="w-4 h-4 text-amber-500" />
+              <span>GitHub Trending</span>
             </button>
 
             <button

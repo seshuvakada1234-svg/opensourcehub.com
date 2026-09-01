@@ -1,5 +1,5 @@
 import React from 'react';
-import { Home, Search, Cpu, FolderGit2, User } from 'lucide-react';
+import { Home, Search, Cpu, Flame, User } from 'lucide-react';
 import { UserUser } from '../types';
 
 interface MobileBottomNavProps {
@@ -20,7 +20,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
   const isHome = currentTab === 'home';
   const isSearchAll = currentTab === 'search' && searchTypeParam === 'all';
   const isModels = currentTab === 'search' && searchTypeParam === 'model';
-  const isProjects = currentTab === 'search' && searchTypeParam === 'project';
+  const isTrending = currentTab === 'trending';
   const isFavorites = currentTab === 'favorites';
 
   return (
@@ -61,16 +61,16 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
         <span className="text-[10px]">Models</span>
       </button>
 
-      {/* 📁 Projects */}
+      {/* 🔥 GitHub Trending */}
       <button
-        id="mobile-nav-projects"
-        onClick={() => onSelectTab('search', 'type=project')}
+        id="mobile-nav-trending"
+        onClick={() => onSelectTab('trending')}
         className={`flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-lg transition-colors min-h-[44px] justify-center cursor-pointer ${
-          isProjects ? 'text-teal-700 bg-teal-50 font-bold' : 'text-slate-500 hover:text-slate-900'
+          isTrending ? 'text-teal-700 bg-teal-50 font-bold' : 'text-slate-500 hover:text-slate-900'
         }`}
       >
-        <FolderGit2 className="w-4 h-4" />
-        <span className="text-[10px]">Projects</span>
+        <Flame className="w-4 h-4 text-amber-500" />
+        <span className="text-[10px]">Trending</span>
       </button>
 
       {/* 👤 Profile / Saved */}

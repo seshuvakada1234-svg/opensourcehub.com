@@ -11,8 +11,9 @@ import { huggingFaceService } from './src/services/huggingface.service';
 import { agentCategoryService } from './src/services/agentCategoryService';
 import { kvSearchService } from './src/services/kvSearchService';
 import { llmStatsService } from './src/services/llmStats.service';
+import { trendingService } from './src/services/trendingService';
 import { BLOG_POSTS } from './src/data/blogPosts';
-import { ModelItem, AgentItem, ProjectItem, CompanyItem, SubmissionItem, AnyItem } from './src/types';
+import { ModelItem, AgentItem, ProjectItem, CompanyItem, SubmissionItem, AnyItem, TrendingPeriod, TrendingCategory, TrendingSortBy } from './src/types';
 
 dotenv.config();
 
@@ -69,7 +70,143 @@ app.get('/site.webmanifest', (req: Request, res: Response) => {
   res.sendFile(path.join(process.cwd(), 'public', 'site.webmanifest'));
 });
 
-// Dynamic XML Sitemap Generator
+app.get('/opensearch.xml', (req: Request, res: Response) => {
+  res.type('application/opensearchdescription+xml');
+  res.sendFile(path.join(process.cwd(), 'public', 'opensearch.xml'));
+});
+
+// Dynamic XML Sitemap Index Generator (/sitemap-index.xml)
+app.get('/sitemap-index.xml', (req: Request, res: Response) => {
+  const baseUrl = 'https://opensourcehub.in';
+  const lastmod = new Date().toISOString();
+
+  let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
+  xml += `<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
+  xml += `  <sitemap>\n    <loc>${baseUrl}/sitemap-core.xml</loc>\n    <lastmod>${lastmod}</lastmod>\n  </sitemap>\n`;
+  xml += `  <sitemap>\n    <loc>${baseUrl}/sitemap-models.xml</loc>\n    <lastmod>${lastmod}</lastmod>\n  </sitemap>\n`;
+  xml += `  <sitemap>\n    <loc>${baseUrl}/sitemap-agents.xml</loc>\n    <lastmod>${lastmod}</lastmod>\n  </sitemap>\n`;
+  xml += `  <sitemap>\n    <loc>${baseUrl}/sitemap-projects.xml</loc>\n    <lastmod>${lastmod}</lastmod>\n  </sitemap>\n`;
+  xml += `  <sitemap>\n    <loc>${baseUrl}/sitemap-blogs.xml</loc>\n    <lastmod>${lastmod}</lastmod>\n  </sitemap>\n`;
+  xml += `  <sitemap>\n    <loc>${baseUrl}/sitemap.xml</loc>\n    <lastmod>${lastmod}</lastmod>\n  </sitemap>\n`;
+  xml += `</sitemapindex>`;
+
+  res.header('Content-Type', 'application/xml');
+  res.header('Cache-Control', 'public, max-age=3600');
+  res.send(xml);
+});
+
+// Dynamic Core Pages Sitemap (/sitemap-core.xml)
+app.get('/sitemap-core.xml', (req: Request, res: Response) => {
+  const baseUrl = 'https://opensourcehub.in';
+  const lastmod = new Date().toISOString().split('T')[0];
+
+  const staticRoutes = [
+    { loc: '/', priority: '1.0', changefreq: 'daily' },
+    { loc: '/trending', priority: '0.95', changefreq: 'daily' },
+    { loc: '/search', priority: '0.9', changefreq: 'daily' },
+    { loc: '/agents', priority: '0.9', changefreq: 'daily' },
+    { loc: '/benchmarks', priority: '0.9', changefreq: 'daily' },
+    { loc: '/compare', priority: '0.85', changefreq: 'weekly' },
+    { loc: '/companies', priority: '0.85', changefreq: 'weekly' },
+    { loc: '/blog', priority: '0.9', changefreq: 'daily' },
+    { loc: '/authors/opensourcehub-team', priority: '0.8', changefreq: 'weekly' },
+    { loc: '/about', priority: '0.7', changefreq: 'monthly' },
+    { loc: '/docs', priority: '0.7', changefreq: 'monthly' },
+    { loc: '/privacy', priority: '0.5', changefreq: 'monthly' },
+    { loc: '/terms', priority: '0.5', changefreq: 'monthly' },
+    { loc: '/contact', priority: '0.6', changefreq: 'monthly' }
+  ];
+
+  let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
+  xml += `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
+  staticRoutes.forEach(r => {
+    xml += `  <url>\n    <loc>${baseUrl}${r.loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${r.changefreq}</changefreq>\n    <priority>${r.priority}</priority>\n  </url>\n`;
+  });
+  xml += `</urlset>`;
+
+  res.header('Content-Type', 'application/xml');
+  res.header('Cache-Control', 'public, max-age=3600');
+  res.send(xml);
+});
+
+// Dynamic Models Sitemap (/sitemap-models.xml)
+app.get('/sitemap-models.xml', (req: Request, res: Response) => {
+  const baseUrl = 'https://opensourcehub.in';
+  const models = dataSyncEngine.getItems().filter(i => i.type === 'model');
+  const lastmod = new Date().toISOString().split('T')[0];
+
+  let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
+  xml += `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
+  models.forEach(m => {
+    xml += `  <url>\n    <loc>${baseUrl}/models/${m.slug}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>0.85</priority>\n  </url>\n`;
+  });
+  xml += `</urlset>`;
+
+  res.header('Content-Type', 'application/xml');
+  res.header('Cache-Control', 'public, max-age=3600');
+  res.send(xml);
+});
+
+// Dynamic Agents & Categories Sitemap (/sitemap-agents.xml)
+app.get('/sitemap-agents.xml', (req: Request, res: Response) => {
+  const baseUrl = 'https://opensourcehub.in';
+  const agents = dataSyncEngine.getItems().filter(i => i.type === 'agent');
+  const categories = agentCategoryService.getAllCategories();
+  const lastmod = new Date().toISOString().split('T')[0];
+
+  let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
+  xml += `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
+  agents.forEach(a => {
+    xml += `  <url>\n    <loc>${baseUrl}/agents/${a.slug}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>0.85</priority>\n  </url>\n`;
+  });
+  categories.forEach(cat => {
+    xml += `  <url>\n    <loc>${baseUrl}/agents?category=${cat.slug}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.75</priority>\n  </url>\n`;
+  });
+  xml += `</urlset>`;
+
+  res.header('Content-Type', 'application/xml');
+  res.header('Cache-Control', 'public, max-age=3600');
+  res.send(xml);
+});
+
+// Dynamic Projects Sitemap (/sitemap-projects.xml)
+app.get('/sitemap-projects.xml', (req: Request, res: Response) => {
+  const baseUrl = 'https://opensourcehub.in';
+  const projects = dataSyncEngine.getItems().filter(i => i.type === 'project');
+  const companies = dataSyncEngine.getCompanies();
+  const lastmod = new Date().toISOString().split('T')[0];
+
+  let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
+  xml += `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
+  projects.forEach(p => {
+    xml += `  <url>\n    <loc>${baseUrl}/projects/${p.slug}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>0.85</priority>\n  </url>\n`;
+  });
+  companies.forEach(comp => {
+    xml += `  <url>\n    <loc>${baseUrl}/companies/${comp.slug}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.75</priority>\n  </url>\n`;
+  });
+  xml += `</urlset>`;
+
+  res.header('Content-Type', 'application/xml');
+  res.header('Cache-Control', 'public, max-age=3600');
+  res.send(xml);
+});
+
+// Dynamic Blogs Sitemap (/sitemap-blogs.xml)
+app.get('/sitemap-blogs.xml', (req: Request, res: Response) => {
+  const baseUrl = 'https://opensourcehub.in';
+  let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
+  xml += `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
+  BLOG_POSTS.forEach(post => {
+    xml += `  <url>\n    <loc>${baseUrl}/blog/${post.slug}</loc>\n    <lastmod>${post.updatedAt || post.publishedAt}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.9</priority>\n  </url>\n`;
+  });
+  xml += `</urlset>`;
+
+  res.header('Content-Type', 'application/xml');
+  res.header('Cache-Control', 'public, max-age=3600');
+  res.send(xml);
+});
+
+// Dynamic Master XML Sitemap Generator (/sitemap.xml)
 app.get('/sitemap.xml', (req: Request, res: Response) => {
   const baseUrl = 'https://opensourcehub.in';
   const items = dataSyncEngine.getItems();
@@ -83,12 +220,19 @@ app.get('/sitemap.xml', (req: Request, res: Response) => {
   // Static core landing routes
   const staticRoutes = [
     { loc: '/', priority: '1.0', changefreq: 'daily' },
+    { loc: '/trending', priority: '0.95', changefreq: 'daily' },
     { loc: '/search', priority: '0.9', changefreq: 'daily' },
     { loc: '/agents', priority: '0.9', changefreq: 'daily' },
-    { loc: '/companies', priority: '0.8', changefreq: 'weekly' },
-    { loc: '/compare', priority: '0.8', changefreq: 'weekly' },
+    { loc: '/benchmarks', priority: '0.9', changefreq: 'daily' },
+    { loc: '/compare', priority: '0.85', changefreq: 'weekly' },
+    { loc: '/companies', priority: '0.85', changefreq: 'weekly' },
     { loc: '/blog', priority: '0.9', changefreq: 'daily' },
-    { loc: '/authors/opensourcehub-team', priority: '0.8', changefreq: 'weekly' }
+    { loc: '/authors/opensourcehub-team', priority: '0.8', changefreq: 'weekly' },
+    { loc: '/about', priority: '0.7', changefreq: 'monthly' },
+    { loc: '/docs', priority: '0.7', changefreq: 'monthly' },
+    { loc: '/privacy', priority: '0.5', changefreq: 'monthly' },
+    { loc: '/terms', priority: '0.5', changefreq: 'monthly' },
+    { loc: '/contact', priority: '0.6', changefreq: 'monthly' }
   ];
 
   staticRoutes.forEach(r => {
@@ -108,18 +252,18 @@ app.get('/sitemap.xml', (req: Request, res: Response) => {
     else if (item.type === 'project') path = `/projects/${item.slug}`;
 
     if (path) {
-      xml += `  <url>\n    <loc>${baseUrl}${path}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>0.8</priority>\n  </url>\n`;
+      xml += `  <url>\n    <loc>${baseUrl}${path}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>0.85</priority>\n  </url>\n`;
     }
   });
 
   // Dynamic Companies
   companies.forEach(comp => {
-    xml += `  <url>\n    <loc>${baseUrl}/companies/${comp.slug}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>\n  </url>\n`;
+    xml += `  <url>\n    <loc>${baseUrl}/companies/${comp.slug}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.75</priority>\n  </url>\n`;
   });
 
   // Dynamic Agent Categories
   categories.forEach(cat => {
-    xml += `  <url>\n    <loc>${baseUrl}/agents?category=${cat.slug}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>\n  </url>\n`;
+    xml += `  <url>\n    <loc>${baseUrl}/agents?category=${cat.slug}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.75</priority>\n  </url>\n`;
   });
 
   xml += `</urlset>`;
@@ -333,6 +477,53 @@ app.get('/api/details/github', async (req: Request, res: Response) => {
     });
   } catch (err: any) {
     res.status(500).json({ error: 'Failed to fetch GitHub live details', details: err?.message });
+  }
+});
+
+// GitHub Trending API (Top 100 Live Open Source Repositories)
+app.get('/api/trending', async (req: Request, res: Response) => {
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  try {
+    const period = (req.query.period as TrendingPeriod) || 'today';
+    const category = (req.query.category as TrendingCategory) || 'all';
+    const sortBy = (req.query.sortBy as TrendingSortBy) || 'trending';
+    const query = (req.query.q as string) || '';
+    const forceRefresh = req.query.refresh === 'true';
+
+    const result = await trendingService.getTrendingRepositories({
+      period,
+      category,
+      sortBy,
+      query,
+      forceRefresh
+    });
+
+    res.json(result);
+  } catch (err: any) {
+    console.error('[API Trending Error]', err);
+    res.status(500).json({
+      success: false,
+      rankingMode: 'active_velocity',
+      period: (req.query.period as any) || 'today',
+      category: (req.query.category as any) || 'all',
+      sortBy: (req.query.sortBy as any) || 'trending',
+      query: '',
+      total: 0,
+      items: [],
+      stats: {
+        repositoriesTracked: 0,
+        updatedToday: 0,
+        topRepoName: 'Unavailable',
+        topRepoStars: 0,
+        lastSyncedAt: new Date().toISOString(),
+        isLiveData: false,
+        rankingType: 'active_velocity'
+      },
+      lastSyncedAt: new Date().toISOString(),
+      isLiveData: false,
+      fromCache: false,
+      error: 'GitHub data temporarily unavailable.'
+    });
   }
 });
 

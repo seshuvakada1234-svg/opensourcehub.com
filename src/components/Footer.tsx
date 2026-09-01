@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { 
   Code2, X, Shield, FileText, Mail, 
-  Sparkles, BookOpen, Layers, HelpCircle, Trophy
+  Sparkles, BookOpen, Layers, HelpCircle, Trophy, Flame
 } from 'lucide-react';
 
 interface FooterProps {
@@ -43,6 +43,15 @@ export const Footer: React.FC<FooterProps> = ({
         <nav aria-label="Platform Navigation">
           <h4 className="font-semibold text-slate-900 mb-3 text-xs uppercase tracking-wider">Navigation</h4>
           <ul className="space-y-2 text-xs">
+            <li>
+              <button 
+                onClick={() => onSelectTab('trending')} 
+                className="hover:text-teal-700 text-slate-600 transition-colors cursor-pointer text-left flex items-center gap-1.5 font-medium"
+              >
+                <Flame className="w-3.5 h-3.5 text-amber-500" />
+                GitHub Trending
+              </button>
+            </li>
             <li>
               <button 
                 onClick={() => onSelectTab('benchmarks')} 

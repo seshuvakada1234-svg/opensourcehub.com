@@ -1,7 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap>
+    <loc>https://opensourcehub.in/sitemap-core.xml</loc>
+    <lastmod>2026-08-31T00:00:00+00:00</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://opensourcehub.in/sitemap-models.xml</loc>
+    <lastmod>2026-08-31T00:00:00+00:00</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://opensourcehub.in/sitemap-agents.xml</loc>
+    <lastmod>2026-08-31T00:00:00+00:00</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://opensourcehub.in/sitemap-projects.xml</loc>
+    <lastmod>2026-08-31T00:00:00+00:00</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://opensourcehub.in/sitemap-blogs.xml</loc>
+    <lastmod>2026-08-31T00:00:00+00:00</lastmod>
+  </sitemap>
+  <sitemap>
     <loc>https://opensourcehub.in/sitemap.xml</loc>
-    <lastmod>2026-08-01T00:00:00+00:00</lastmod>
+    <lastmod>2026-08-31T00:00:00+00:00</lastmod>
   </sitemap>
 </sitemapindex>

@@ -24,6 +24,7 @@ export interface GitHubRepoInfo {
     spdx_id: string;
   } | null;
   topics: string[];
+  created_at?: string;
   updated_at: string;
   pushed_at: string;
   homepage: string | null;

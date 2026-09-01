@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/">
+  <ShortName>OpenSourceHub</ShortName>
+  <Description>Search open source AI models, autonomous agents, GitHub projects, and developer tools on OpenSourceHub</Description>
+  <InputEncoding>UTF-8</InputEncoding>
+  <OutputEncoding>UTF-8</OutputEncoding>
+  <Image width="16" height="16" type="image/svg+xml">https://api.iconify.design/carbon:code.svg</Image>
+  <Url type="text/html" template="https://opensourcehub.in/search?q={searchTerms}"/>
+  <Url type="application/json" template="https://opensourcehub.in/api/search?q={searchTerms}"/>
+  <Contact>contact@opensourcehub.in</Contact>
+  <Tags>ai open-source llm agents models developer github</Tags>
+</OpenSearchDescription>

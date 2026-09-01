@@ -30,6 +30,7 @@ import { DocsPage } from './components/DocsPage';
 import { PrivacyPage } from './components/PrivacyPage';
 import { TermsPage } from './components/TermsPage';
 import { ContactPage } from './components/ContactPage';
+import { TrendingPage } from './components/TrendingPage';
 import { BLOG_POSTS, BlogPost } from './data/blogPosts';
 import { SEOHead } from './components/SEOHead';
 import { SearchProvider, useSearch } from './context/SearchContext';
@@ -47,6 +48,7 @@ function AppContent() {
     if (path === '/search' || search.includes('q=') || search.includes('type=') || search.includes('company=')) {
       return 'search';
     }
+    if (path === '/trending') return 'trending';
     if (path === '/agents') return 'agents';
     if (path === '/companies') return 'companies';
     if (path === '/compare') return 'compare';
@@ -128,24 +130,44 @@ function AppContent() {
       setSelectedBlogSlug(null);
     }
 
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     if (param) {
       if (param.startsWith('type=')) {
         const typeVal = param.replace('type=', '') as any;
         searchCtx.setTypeFilter(typeVal);
         setCurrentTab('search');
+        if (typeof window !== 'undefined') {
+          window.history.pushState(null, '', `/search?type=${typeVal}`);
+        }
         searchCtx.executeSearch(searchCtx.query, true, 'App:NavParamType');
       } else if (param.startsWith('company=')) {
         const compVal = param.replace('company=', '');
         searchCtx.setCompanyFilter(compVal);
         setCurrentTab('search');
+        if (typeof window !== 'undefined') {
+          window.history.pushState(null, '', `/search?company=${encodeURIComponent(compVal)}`);
+        }
         searchCtx.executeSearch(searchCtx.query, true, 'App:NavParamCompany');
       } else {
         searchCtx.setQuery(param);
         setCurrentTab('search');
+        if (typeof window !== 'undefined') {
+          window.history.pushState(null, '', `/search?q=${encodeURIComponent(param)}`);
+        }
         searchCtx.executeSearch(param, true, 'App:NavParamQuery');
       }
     } else if (tab === 'search') {
+      if (typeof window !== 'undefined') {
+        const searchPath = searchCtx.query ? `/search?q=${encodeURIComponent(searchCtx.query)}` : '/search';
+        window.history.pushState(null, '', searchPath);
+      }
       searchCtx.executeSearch(searchCtx.query, true, 'App:SelectSearchTab');
+    } else if (typeof window !== 'undefined') {
+      const tabPath = tab === 'home' ? '/' : `/${tab}`;
+      window.history.pushState(null, '', tabPath);
     }
   };
 
@@ -286,13 +308,33 @@ function AppContent() {
     }
   ];
 
+  let author = 'OpenSourceHub Community';
+  let publishedTime: string | undefined = undefined;
+  let modifiedTime: string | undefined = undefined;
+
   if (currentTab === 'detail' && selectedItem) {
     pageTitle = `${selectedItem.name} — Open Source AI Model & Repo Index | OpenSourceHub`;
     pageDesc = selectedItem.description;
 
     if (selectedItem.type === 'model') {
+      const model = selectedItem as ModelItem;
       canonicalPath = `/models/${selectedItem.slug}`;
       schemaType = 'SoftwareApplication';
+      schemaData = {
+        applicationCategory: 'DeveloperApplication',
+        operatingSystem: 'Cross-platform (Linux, macOS, Windows)',
+        offers: {
+          '@type': 'Offer',
+          price: '0.00',
+          priceCurrency: 'USD'
+        },
+        softwareRequirements: `Ollama, vLLM, LM Studio, Hugging Face Transformers. Context: ${model.contextLength || '128k'} tokens.`,
+        license: model.license || 'Open Source',
+        author: {
+          '@type': 'Organization',
+          name: model.company || 'Open Source Maintainers'
+        }
+      };
       breadcrumbs = [
         { name: 'Home', item: '/' },
         { name: 'Models', item: '/search?type=model' },
@@ -301,16 +343,35 @@ function AppContent() {
       faqs = [
         {
           question: `What is ${selectedItem.name}?`,
-          answer: `${selectedItem.description} Maintained by ${selectedItem.company}.`
+          answer: `${selectedItem.description} Maintained by ${model.company || 'Open Source Maintainers'} under ${model.license || 'an open-source license'}.`
         },
         {
           question: `How do I run ${selectedItem.name} locally?`,
-          answer: `Run 'ollama run ${selectedItem.slug}' in your terminal or serve via vLLM and Hugging Face Transformers.`
+          answer: `You can run ${selectedItem.name} locally using Ollama by typing 'ollama run ${selectedItem.slug}' in your terminal, or serve it via vLLM or LM Studio.`
+        },
+        {
+          question: `What is the context window of ${selectedItem.name}?`,
+          answer: `${selectedItem.name} supports up to ${model.contextLength || '128k'} tokens context window with full parameter weights available on Hugging Face and GitHub.`
         }
       ];
     } else if (selectedItem.type === 'agent') {
+      const agent = selectedItem as AgentItem;
       canonicalPath = `/agents/${selectedItem.slug}`;
       schemaType = 'SoftwareApplication';
+      schemaData = {
+        applicationCategory: 'ArtificialIntelligenceApplication',
+        operatingSystem: 'Cross-platform (Docker, Node.js, Python)',
+        offers: {
+          '@type': 'Offer',
+          price: '0.00',
+          priceCurrency: 'USD'
+        },
+        license: agent.license || 'Open Source',
+        author: {
+          '@type': 'Organization',
+          name: agent.company || 'Open Source Maintainers'
+        }
+      };
       breadcrumbs = [
         { name: 'Home', item: '/' },
         { name: 'Agents', item: '/agents' },
@@ -318,21 +379,33 @@ function AppContent() {
       ];
       faqs = [
         {
-          question: `What is the ${selectedItem.name} agent?`,
-          answer: `${selectedItem.description} Developed by ${selectedItem.company}.`
+          question: `What is the ${selectedItem.name} autonomous agent?`,
+          answer: `${selectedItem.description} Developed by ${agent.company || 'the community'}.`
         },
         {
           question: `What capabilities does ${selectedItem.name} support?`,
-          answer: `Supports multi-agent orchestration, tool usage, file system access, and autonomous task completion.`
+          answer: `Supports multi-agent orchestration, tool usage, file system access, terminal execution, and autonomous task completion.`
         }
       ];
     } else if (selectedItem.type === 'project') {
+      const proj = selectedItem as ProjectItem;
       canonicalPath = `/projects/${selectedItem.slug}`;
       schemaType = 'SoftwareSourceCode';
+      schemaData = {
+        codeRepository: proj.repoUrl || `https://github.com/${proj.slug}`,
+        programmingLanguage: proj.language || 'Python',
+        license: proj.license || 'Open Source'
+      };
       breadcrumbs = [
         { name: 'Home', item: '/' },
         { name: 'Projects', item: '/search?type=project' },
         { name: selectedItem.name, item: `/projects/${selectedItem.slug}` }
+      ];
+      faqs = [
+        {
+          question: `What is ${selectedItem.name}?`,
+          answer: `${selectedItem.description} Available on GitHub with ${proj.stars?.toLocaleString() || '1,000+'} stars.`
+        }
       ];
     }
   } else if (currentTab === 'companyDetail' && selectedCompanyData) {
@@ -340,10 +413,40 @@ function AppContent() {
     pageTitle = `${selectedCompanyData.company.name} Open Source AI Repositories & Models | OpenSourceHub`;
     pageDesc = selectedCompanyData.company.description;
     schemaType = 'Organization';
+    schemaData = {
+      name: selectedCompanyData.company.name,
+      url: selectedCompanyData.company.website,
+      logo: selectedCompanyData.company.logo
+    };
     breadcrumbs = [
       { name: 'Home', item: '/' },
       { name: 'Companies', item: '/companies' },
       { name: selectedCompanyData.company.name, item: `/companies/${selectedCompanyData.company.slug}` }
+    ];
+    faqs = [
+      {
+        question: `What open source AI models are released by ${selectedCompanyData.company.name}?`,
+        answer: `${selectedCompanyData.company.name} has released ${selectedCompanyData.models.length} open-source AI models and ${selectedCompanyData.projects.length} developer tools tracked on OpenSourceHub.`
+      }
+    ];
+  } else if (currentTab === 'trending') {
+    canonicalPath = '/trending';
+    pageTitle = 'GitHub Trending AI Projects & Repositories — OpenSourceHub';
+    pageDesc = 'Discover trending open-source AI repositories gaining stars, forks, and momentum today across GitHub in real time.';
+    schemaType = 'CollectionPage';
+    breadcrumbs = [
+      { name: 'Home', item: '/' },
+      { name: 'GitHub Trending', item: '/trending' }
+    ];
+    faqs = [
+      {
+        question: 'How are GitHub Trending AI projects calculated on OpenSourceHub?',
+        answer: 'OpenSourceHub tracks star velocity and daily net star gains comparing current GitHub metrics against 24-hour persistent snapshots, highlighting authentic developer momentum.'
+      },
+      {
+        question: 'How often is the trending feed synced?',
+        answer: 'The trending data refreshes automatically every 30 minutes from the GitHub API with full caching and request deduplication.'
+      }
     ];
   } else if (currentTab === 'search') {
     canonicalPath = searchCtx.query ? `/search?q=${encodeURIComponent(searchCtx.query)}` : '/search';
@@ -358,14 +461,26 @@ function AppContent() {
     canonicalPath = '/agents';
     pageTitle = 'Explore 40+ Autonomous AI Agent Domains & Frameworks — OpenSourceHub';
     pageDesc = 'Discover autonomous coding agents, multi-agent frameworks, web automation tools, and research agents across 40 specialized categories.';
+    schemaType = 'CollectionPage';
     breadcrumbs = [
       { name: 'Home', item: '/' },
       { name: 'Autonomous Agents Explorer', item: '/agents' }
+    ];
+    faqs = [
+      {
+        question: 'What are autonomous AI agents?',
+        answer: 'Autonomous AI agents are software programs powered by LLMs that plan, reason, and execute sequential steps using tools, code execution environments, and web browsers to achieve high-level goals without human intervention.'
+      },
+      {
+        question: 'What are the most popular open-source agent frameworks in 2026?',
+        answer: 'Top frameworks include OpenHands for automated software engineering, CrewAI for hierarchical role-playing teams, Microsoft AutoGen for conversational multi-agent systems, and LangGraph for cyclic graph workflows.'
+      }
     ];
   } else if (currentTab === 'companies') {
     canonicalPath = '/companies';
     pageTitle = 'Top Open Source AI Companies & Organizations Index — OpenSourceHub';
     pageDesc = 'Explore official open-source model repositories and developer projects from Google, Meta, Microsoft, DeepSeek, Alibaba Cloud, and Mistral AI.';
+    schemaType = 'CollectionPage';
     breadcrumbs = [
       { name: 'Home', item: '/' },
       { name: 'Companies & Organizations', item: '/companies' }
@@ -374,17 +489,31 @@ function AppContent() {
     canonicalPath = '/compare';
     pageTitle = 'Side-by-Side AI Model Comparison Matrix — OpenSourceHub';
     pageDesc = 'Compare context length, MMLU benchmarks, parameter counts, licenses, and local inference capabilities across open-source models.';
+    schemaType = 'WebPage';
     breadcrumbs = [
       { name: 'Home', item: '/' },
       { name: 'Model Comparison Matrix', item: '/compare' }
+    ];
+    faqs = [
+      {
+        question: 'How do open source models compare to proprietary models?',
+        answer: 'Open-source models like DeepSeek-R1, Qwen 2.5 72B, and Llama 3.3 70B match or exceed proprietary models across reasoning, coding, and mathematical benchmarks while allowing full local deployment with zero API costs and total privacy.'
+      }
     ];
   } else if (currentTab === 'benchmarks') {
     canonicalPath = '/benchmarks';
     pageTitle = 'Open Source AI Leaderboard & Benchmarks — LLM Stats Verified Scores';
     pageDesc = 'Official open-source AI leaderboard powered by LLM Stats benchmark evaluations across reasoning, coding, math, agent execution, and throughput.';
+    schemaType = 'DataCatalog';
     breadcrumbs = [
       { name: 'Home', item: '/' },
       { name: 'AI Leaderboard', item: '/benchmarks' }
+    ];
+    faqs = [
+      {
+        question: 'What benchmarks are tracked on OpenSourceHub LLM Leaderboard?',
+        answer: 'The leaderboard benchmarks open-source models across MMLU-Pro (general knowledge), HumanEval (coding), GSM8K and MATH (mathematical reasoning), SWE-bench (software engineering), and inference throughput (tokens/sec).'
+      }
     ];
   } else if (currentTab === 'blog') {
     if (selectedBlogSlug) {
@@ -394,6 +523,19 @@ function AppContent() {
         pageTitle = `${post.title} | OpenSourceHub`;
         pageDesc = post.excerpt;
         schemaType = 'TechArticle';
+        author = post.author?.name || 'OpenSourceHub Team';
+        publishedTime = post.publishedAt;
+        modifiedTime = post.updatedAt || post.publishedAt;
+        schemaData = {
+          headline: post.title,
+          datePublished: post.publishedAt,
+          dateModified: post.updatedAt || post.publishedAt,
+          author: {
+            '@type': 'Person',
+            name: post.author?.name || 'OpenSourceHub Team',
+            url: 'https://opensourcehub.in/authors/opensourcehub-team'
+          }
+        };
         breadcrumbs = [
           { name: 'Home', item: '/' },
           { name: 'Blog', item: '/blog' },
@@ -404,6 +546,7 @@ function AppContent() {
       canonicalPath = '/blog';
       pageTitle = 'OpenSourceHub Blog & Insights | AI Models, Comparisons & Local Deployments';
       pageDesc = 'Technical benchmarks, local LLM deployment tutorials, open-source AI legal guides, and architecture deep dives.';
+      schemaType = 'CollectionPage';
       breadcrumbs = [
         { name: 'Home', item: '/' },
         { name: 'Blog', item: '/blog' }
@@ -461,6 +604,9 @@ function AppContent() {
         schemaData={schemaData}
         breadcrumbs={breadcrumbs}
         faqs={faqs}
+        author={author}
+        publishedTime={publishedTime}
+        modifiedTime={modifiedTime}
       />
 
       {/* Top Notification Toast */}
@@ -527,6 +673,13 @@ function AppContent() {
           </>
         )}
 
+        {currentTab === 'trending' && (
+          <TrendingPage
+            onSelectTab={handleSelectTab}
+            onSelectItem={handleSelectItem}
+          />
+        )}
+
         {currentTab === 'search' && (
           <UniversalSearchPage
             items={allItems}
@@ -555,6 +708,8 @@ function AppContent() {
                 onBookmark={handleToggleBookmark}
                 isBookmarked={(user?.favorites || []).includes(selectedItem.id)}
                 onSelectTab={handleSelectTab}
+                allModels={models}
+                onSelectModel={handleSelectItem}
               />
             )}
             {selectedItem.type === 'agent' && (
@@ -564,6 +719,8 @@ function AppContent() {
                 onBookmark={handleToggleBookmark}
                 isBookmarked={(user?.favorites || []).includes(selectedItem.id)}
                 onSelectTab={handleSelectTab}
+                allProjects={projects}
+                onSelectItem={handleSelectItem}
               />
             )}
             {selectedItem.type === 'project' && (

@@ -1,0 +1,3468 @@
+{
+  "snapshots": {
+    "freecodecamp/freecodecamp": {
+      "2026-08-25": 454572,
+      "2026-08-26": 454500,
+      "2026-08-27": 454644
+    },
+    "openclaw/openclaw": {
+      "2026-08-25": 387555,
+      "2026-08-26": 387635,
+      "2026-08-27": 387741
+    },
+    "vinta/awesome-python": {
+      "2026-08-25": 315967,
+      "2026-08-26": 316094
+    },
+    "practical-tutorials/project-based-learning": {
+      "2026-08-25": 280760,
+      "2026-08-26": 280854
+    },
+    "react/react": {
+      "2026-08-25": 247886,
+      "2026-08-26": 247904,
+      "2026-08-27": 247910
+    },
+    "torvalds/linux": {
+      "2026-08-25": 244334,
+      "2026-08-26": 244415,
+      "2026-08-27": 244521
+    },
+    "affaan-m/ecc": {
+      "2026-08-25": 243047,
+      "2026-08-26": 243246
+    },
+    "nousresearch/hermes-agent": {
+      "2026-08-25": 236197,
+      "2026-08-26": 236510,
+      "2026-08-27": 236988
+    },
+    "mattpocock/skills": {
+      "2026-08-25": 236151,
+      "2026-08-26": 236935
+    },
+    "n8n-io/n8n": {
+      "2026-08-25": 202368,
+      "2026-08-26": 202438,
+      "2026-08-27": 202544
+    },
+    "anomalyco/opencode": {
+      "2026-08-25": 201220,
+      "2026-08-26": 201425,
+      "2026-08-27": 201768
+    },
+    "tensorflow/tensorflow": {
+      "2026-08-25": 197619,
+      "2026-08-26": 197637,
+      "2026-08-27": 197643
+    },
+    "microsoft/vscode": {
+      "2026-08-25": 189582,
+      "2026-08-26": 189615,
+      "2026-08-27": 189639
+    },
+    "ohmyzsh/ohmyzsh": {
+      "2026-08-25": 189361,
+      "2026-08-26": 189375
+    },
+    "significant-gravitas/autogpt": {
+      "2026-08-25": 186854,
+      "2026-08-26": 186873,
+      "2026-08-27": 186911
+    },
+    "yt-dlp/yt-dlp": {
+      "2026-08-25": 186817,
+      "2026-08-26": 186961,
+      "2026-08-27": 187219
+    },
+    "avelino/awesome-go": {
+      "2026-08-25": 182193,
+      "2026-08-26": 182262,
+      "2026-08-27": 182381
+    },
+    "ollama/ollama": {
+      "2026-08-25": 179399,
+      "2026-08-26": 125400,
+      "2026-08-27": 179529
+    },
+    "flutter/flutter": {
+      "2026-08-25": 178642,
+      "2026-08-26": 178660,
+      "2026-08-27": 178665
+    },
+    "twbs/bootstrap": {
+      "2026-08-25": 174649,
+      "2026-08-26": 174655
+    },
+    "firecrawl/firecrawl": {
+      "2026-08-25": 172117,
+      "2026-08-26": 172444,
+      "2026-08-27": 172900
+    },
+    "f/prompts.chat": {
+      "2026-08-25": 167887,
+      "2026-08-26": 167907,
+      "2026-08-27": 168016
+    },
+    "huggingface/transformers": {
+      "2026-08-25": 164424,
+      "2026-08-26": 141200,
+      "2026-08-27": 164480
+    },
+    "snailclimb/javaguide": {
+      "2026-08-25": 158015,
+      "2026-08-26": 158039,
+      "2026-08-27": 158053
+    },
+    "langflow-ai/langflow": {
+      "2026-08-25": 153655,
+      "2026-08-26": 153686,
+      "2026-08-27": 153722
+    },
+    "langgenius/dify": {
+      "2026-08-25": 153465,
+      "2026-08-26": 153526,
+      "2026-08-27": 153617
+    },
+    "open-webui/open-webui": {
+      "2026-08-25": 149847,
+      "2026-08-26": 149933,
+      "2026-08-27": 150053
+    },
+    "langchain-ai/langchain": {
+      "2026-08-25": 144956,
+      "2026-08-26": 104500,
+      "2026-08-27": 145090
+    },
+    "anthropics/claude-code": {
+      "2026-08-25": 142945,
+      "2026-08-26": 143025,
+      "2026-08-27": 143114
+    },
+    "vercel/next.js": {
+      "2026-08-25": 141924,
+      "2026-08-26": 129800,
+      "2026-08-27": 141952
+    },
+    "clash-verge-rev/clash-verge-rev": {
+      "2026-08-25": 140045,
+      "2026-08-26": 140155,
+      "2026-08-27": 140381
+    },
+    "microsoft/powertoys": {
+      "2026-08-25": 138084,
+      "2026-08-26": 138111,
+      "2026-08-27": 138142
+    },
+    "iptv-org/iptv": {
+      "2026-08-25": 136661,
+      "2026-08-26": 136718,
+      "2026-08-27": 136805
+    },
+    "golang/go": {
+      "2026-08-25": 136450,
+      "2026-08-26": 136464,
+      "2026-08-27": 136473
+    },
+    "ripienaar/free-for-dev": {
+      "2026-08-25": 135176,
+      "2026-08-26": 135293,
+      "2026-08-27": 135439
+    },
+    "github/spec-kit": {
+      "2026-08-25": 131286,
+      "2026-08-26": 131488,
+      "2026-08-27": 131729
+    },
+    "comfy-org/comfyui": {
+      "2026-08-25": 129879,
+      "2026-08-26": 129999,
+      "2026-08-27": 130185
+    },
+    "garrytan/gstack": {
+      "2026-08-25": 129563,
+      "2026-08-26": 129691,
+      "2026-08-27": 129910
+    },
+    "farion1231/cc-switch": {
+      "2026-08-25": 129312,
+      "2026-08-26": 129418,
+      "2026-08-27": 129608
+    },
+    "react/react-native": {
+      "2026-08-25": 126408,
+      "2026-08-26": 126411,
+      "2026-08-27": 126423
+    },
+    "ggml-org/llama.cpp": {
+      "2026-08-25": 125553,
+      "2026-08-26": 125664,
+      "2026-08-27": 125835
+    },
+    "electron/electron": {
+      "2026-08-25": 122701,
+      "2026-08-26": 122718,
+      "2026-08-27": 122736
+    },
+    "shadcn-ui/ui": {
+      "2026-08-25": 122067,
+      "2026-08-26": 122135,
+      "2026-08-27": 122228
+    },
+    "rustdesk/rustdesk": {
+      "2026-08-25": 121768,
+      "2026-08-26": 121834,
+      "2026-08-27": 121920
+    },
+    "nextlevelbuilder/ui-ux-pro-max-skill": {
+      "2026-08-25": 120756,
+      "2026-08-26": 120989,
+      "2026-08-27": 121472
+    },
+    "nodejs/node": {
+      "2026-08-25": 119552,
+      "2026-08-26": 119567,
+      "2026-08-27": 119570
+    },
+    "openai/codex": {
+      "2026-08-25": 117812,
+      "2026-08-26": 58200,
+      "2026-08-27": 118904
+    },
+    "harry0703/moneyprinterturbo": {
+      "2026-08-25": 116239,
+      "2026-08-26": 116557,
+      "2026-08-27": 116982
+    },
+    "rust-lang/rust": {
+      "2026-08-25": 116195,
+      "2026-08-26": 116221,
+      "2026-08-27": 116190
+    },
+    "godotengine/godot": {
+      "2026-08-25": 116111,
+      "2026-08-26": 116151,
+      "2026-08-27": 116193
+    },
+    "mrdoob/three.js": {
+      "2026-08-25": 114772,
+      "2026-08-26": 114787,
+      "2026-08-27": 114832
+    },
+    "2dust/v2rayn": {
+      "2026-08-25": 114632,
+      "2026-08-26": 114676,
+      "2026-08-27": 114755
+    },
+    "immich-app/immich": {
+      "2026-08-25": 112625,
+      "2026-08-26": 112673,
+      "2026-08-27": 112747
+    },
+    "jaywcjlove/awesome-mac": {
+      "2026-08-25": 111756,
+      "2026-08-26": 111800,
+      "2026-08-27": 111865
+    },
+    "microsoft/typescript": {
+      "2026-08-25": 110670,
+      "2026-08-26": 110688,
+      "2026-08-27": 110715
+    },
+    "tauri-apps/tauri": {
+      "2026-08-25": 110547,
+      "2026-08-26": 84200,
+      "2026-08-27": 110591
+    },
+    "browser-use/browser-use": {
+      "2026-08-25": 110461,
+      "2026-08-26": 110537,
+      "2026-08-27": 111153
+    },
+    "graphify-labs/graphify": {
+      "2026-08-25": 110300,
+      "2026-08-26": 110567
+    },
+    "axios/axios": {
+      "2026-08-25": 109203,
+      "2026-08-26": 109198,
+      "2026-08-27": 109191
+    },
+    "papers-we-love/papers-we-love": {
+      "2026-08-25": 108988,
+      "2026-08-26": 109001
+    },
+    "supabase/supabase": {
+      "2026-08-25": 108384,
+      "2026-08-26": 78500,
+      "2026-08-27": 108446
+    },
+    "denoland/deno": {
+      "2026-08-25": 108306,
+      "2026-08-26": 108311,
+      "2026-08-27": 108313
+    },
+    "google-gemini/gemini-cli": {
+      "2026-08-25": 106676,
+      "2026-08-26": 106689,
+      "2026-08-27": 106704
+    },
+    "microsoft/terminal": {
+      "2026-08-25": 104692,
+      "2026-08-26": 104694,
+      "2026-08-27": 104697
+    },
+    "rasbt/llms-from-scratch": {
+      "2026-08-25": 103740,
+      "2026-08-26": 103797,
+      "2026-08-27": 103867
+    },
+    "pytorch/pytorch": {
+      "2026-08-25": 102586,
+      "2026-08-26": 102603,
+      "2026-08-27": 102611
+    },
+    "anduin2017/howtocook": {
+      "2026-08-25": 101962,
+      "2026-08-26": 101967
+    },
+    "neovim/neovim": {
+      "2026-08-25": 101955,
+      "2026-08-26": 101964,
+      "2026-08-27": 101989
+    },
+    "fastapi/fastapi": {
+      "2026-08-25": 101835,
+      "2026-08-26": 81200,
+      "2026-08-27": 101869
+    },
+    "angular/angular": {
+      "2026-08-25": 101004,
+      "2026-08-26": 101005,
+      "2026-08-27": 101000
+    },
+    "juliusbrussee/caveman": {
+      "2026-08-25": 100808,
+      "2026-08-26": 100976
+    },
+    "ant-design/ant-design": {
+      "2026-08-25": 99182,
+      "2026-08-26": 99193,
+      "2026-08-27": 99214
+    },
+    "mui/material-ui": {
+      "2026-08-25": 98920,
+      "2026-08-26": 98924,
+      "2026-08-27": 98942
+    },
+    "earendil-works/pi": {
+      "2026-08-25": 97022,
+      "2026-08-26": 97360,
+      "2026-08-27": 97944
+    },
+    "oven-sh/bun": {
+      "2026-08-25": 95673,
+      "2026-08-26": 76800,
+      "2026-08-27": 95725
+    },
+    "puppeteer/puppeteer": {
+      "2026-08-25": 95497,
+      "2026-08-26": 95499,
+      "2026-08-27": 95499
+    },
+    "microsoft/playwright": {
+      "2026-08-25": 95100,
+      "2026-08-26": 95137,
+      "2026-08-27": 95202
+    },
+    "iluwatar/java-design-patterns": {
+      "2026-08-25": 94614,
+      "2026-08-26": 94622
+    },
+    "ruvnet/ruview": {
+      "2026-08-25": 91585,
+      "2026-08-26": 91656,
+      "2026-08-27": 91773
+    },
+    "nexu-io/open-design": {
+      "2026-08-25": 91321,
+      "2026-08-26": 91534,
+      "2026-08-27": 91842
+    },
+    "storybookjs/storybook": {
+      "2026-08-25": 90932,
+      "2026-08-26": 90935,
+      "2026-08-27": 90944
+    },
+    "louislam/uptime-kuma": {
+      "2026-08-25": 90595,
+      "2026-08-26": 90614,
+      "2026-08-27": 90652
+    },
+    "opencv/opencv": {
+      "2026-08-25": 90593,
+      "2026-08-26": 90601,
+      "2026-08-27": 90613
+    },
+    "stirling-tools/stirling-pdf": {
+      "2026-08-25": 90381,
+      "2026-08-26": 90428,
+      "2026-08-27": 90562
+    },
+    "sherlock-project/sherlock": {
+      "2026-08-25": 90244,
+      "2026-08-26": 90323,
+      "2026-08-27": 90373
+    },
+    "home-assistant/core": {
+      "2026-08-25": 90101,
+      "2026-08-26": 90111,
+      "2026-08-27": 90124
+    },
+    "bitcoin/bitcoin": {
+      "2026-08-25": 90004,
+      "2026-08-26": 90011,
+      "2026-08-27": 90017
+    },
+    "vllm-project/vllm": {
+      "2026-08-25": 89983,
+      "2026-08-26": 47800,
+      "2026-08-27": 90176
+    },
+    "mermaid-js/mermaid": {
+      "2026-08-25": 89937,
+      "2026-08-26": 89940,
+      "2026-08-27": 89959
+    },
+    "gohugoio/hugo": {
+      "2026-08-25": 89542,
+      "2026-08-27": 89557
+    },
+    "localsend/localsend": {
+      "2026-08-25": 89322
+    },
+    "infiniflow/ragflow": {
+      "2026-08-25": 89219,
+      "2026-08-26": 89253,
+      "2026-08-27": 89344
+    },
+    "zed-industries/zed": {
+      "2026-08-25": 89184,
+      "2026-08-26": 89216,
+      "2026-08-27": 89285
+    },
+    "astral-sh/uv": {
+      "2026-08-25": 89062,
+      "2026-08-26": 89083,
+      "2026-08-27": 89133
+    },
+    "sveltejs/svelte": {
+      "2026-08-25": 87984,
+      "2026-08-26": 87995,
+      "2026-08-27": 87991
+    },
+    "syncthing/syncthing": {
+      "2026-08-25": 87976,
+      "2026-08-26": 87991
+    },
+    "odysseus-dev/odysseus": {
+      "2026-08-25": 86169,
+      "2026-08-26": 86216
+    },
+    "openhands/openhands": {
+      "2026-08-25": 85056,
+      "2026-08-26": 85115,
+      "2026-08-27": 85224
+    },
+    "koala73/worldmonitor": {
+      "2026-08-25": 84101,
+      "2026-08-26": 84157,
+      "2026-08-27": 84424
+    },
+    "junegunn/fzf": {
+      "2026-08-25": 82646,
+      "2026-08-26": 82649,
+      "2026-08-27": 82667
+    },
+    "thealgorithms/python": {
+      "2026-08-26": 224031
+    },
+    "github/gitignore": {
+      "2026-08-26": 175461
+    },
+    "excalidraw/excalidraw": {
+      "2026-08-26": 130521,
+      "2026-08-27": 130601
+    },
+    "kubernetes/kubernetes": {
+      "2026-08-26": 125196,
+      "2026-08-27": 125212
+    },
+    "ruanyf/weekly": {
+      "2026-08-26": 101289,
+      "2026-08-27": 101363
+    },
+    "hacksider/deep-live-cam": {
+      "2026-08-26": 96119,
+      "2026-08-27": 96146
+    },
+    "thedotmack/claude-mem": {
+      "2026-08-26": 91850,
+      "2026-08-27": 91969
+    },
+    "laravel/laravel": {
+      "2026-08-26": 84868
+    },
+    "developer-y/cs-video-courses": {
+      "2026-08-26": 83174,
+      "2026-08-27": 83187
+    },
+    "justjavac/weibo-trending-hot-search": {
+      "2026-08-26": 785
+    },
+    "jm33-m0/emp3r0r": {
+      "2026-08-26": 1741
+    },
+    "unhappychoice/gitlogue": {
+      "2026-08-26": 4937
+    },
+    "rustfs/rustfs": {
+      "2026-08-26": 31410
+    },
+    "arcreel/arcreel": {
+      "2026-08-26": 4184
+    },
+    "ministackorg/ministack": {
+      "2026-08-26": 4128
+    },
+    "rust-lang/crates.io-index": {
+      "2026-08-26": 737
+    },
+    "jay3-yy/bilipai": {
+      "2026-08-26": 4339
+    },
+    "unhappychoice/gittype": {
+      "2026-08-26": 1575
+    },
+    "fareedkhan-dev/kimi-k3-in-c": {
+      "2026-08-26": 6490
+    },
+    "milind-soni/openmausbot": {
+      "2026-08-26": 1662
+    },
+    "vuetifyjs/0": {
+      "2026-08-26": 750
+    },
+    "mighty-alien/ai-trader-bot": {
+      "2026-08-26": 2688
+    },
+    "floci-io/floci": {
+      "2026-08-26": 22256
+    },
+    "judy-gotv/iptv": {
+      "2026-08-26": 723
+    },
+    "vlang/v": {
+      "2026-08-26": 37803
+    },
+    "posthog/posthog": {
+      "2026-08-26": 39176
+    },
+    "timburgan/timburgan": {
+      "2026-08-26": 1173
+    },
+    "jjang-ai/vmlx": {
+      "2026-08-26": 828
+    },
+    "onestardao/wfgy": {
+      "2026-08-26": 1785
+    },
+    "metamask/eth-phishing-detect": {
+      "2026-08-26": 1320
+    },
+    "letta-ai/letta-code": {
+      "2026-08-26": 3122
+    },
+    "homebrew/homebrew-cask": {
+      "2026-08-26": 22174
+    },
+    "mxsm/rocketmq-rust": {
+      "2026-08-26": 1505
+    },
+    "nix-community/nur": {
+      "2026-08-26": 1935
+    },
+    "lingdojo/kana-dojo": {
+      "2026-08-26": 3254
+    },
+    "wang2122/sprix-sage-router": {
+      "2026-08-26": 2132
+    },
+    "spartanj/eepp": {
+      "2026-08-26": 622
+    },
+    "pascal-lab/tai-e": {
+      "2026-08-26": 1804
+    },
+    "anywhere-labs/dsh-desktop": {
+      "2026-08-26": 20323
+    },
+    "matinghanbari/v2ray-configs": {
+      "2026-08-26": 649
+    },
+    "joomla/joomla-cms": {
+      "2026-08-26": 5125
+    },
+    "gitkraken/vscode-gitlens": {
+      "2026-08-26": 9902
+    },
+    "zshah101/automated-list-of-summer-2027-and-fall-2026-tech-internships": {
+      "2026-08-26": 672
+    },
+    "reagentx/imessage-exporter": {
+      "2026-08-26": 5534
+    },
+    "norvig/pytudes": {
+      "2026-08-26": 24402
+    },
+    "valkey-io/valkey-go": {
+      "2026-08-26": 673
+    },
+    "zhangzhengeric/sage": {
+      "2026-08-26": 1206
+    },
+    "openclaw/gogcli": {
+      "2026-08-26": 8325
+    },
+    "dsh-tauri-desk/deepseek-harness-desktop": {
+      "2026-08-26": 1193
+    },
+    "laraveldaily/large-laravel-php-project-examples": {
+      "2026-08-26": 588
+    },
+    "project-copacetic/copacetic": {
+      "2026-08-26": 1700
+    },
+    "harbor-framework/harbor": {
+      "2026-08-26": 4631
+    },
+    "lmcache/lmcache": {
+      "2026-08-26": 11399
+    },
+    "smol-machines/smolvm": {
+      "2026-08-26": 5719
+    },
+    "brookfacehe2421/flashloan-scalper-bot": {
+      "2026-08-26": 655
+    },
+    "jaseci-labs/jac": {
+      "2026-08-26": 696
+    },
+    "gslege/cloudflareip": {
+      "2026-08-26": 595
+    },
+    "matz/spinel": {
+      "2026-08-26": 1771
+    },
+    "fanju6/netproxy-magisk": {
+      "2026-08-26": 1127
+    },
+    "bq2015/freeproxies": {
+      "2026-08-26": 773
+    },
+    "gptme/gptme": {
+      "2026-08-26": 4398
+    },
+    "awesome-dsh-plugin/awesome-dsh-plugin": {
+      "2026-08-26": 12722
+    },
+    "vllm-project/recipes": {
+      "2026-08-26": 987
+    },
+    "dsphper/lanhu-mcp": {
+      "2026-08-26": 2245
+    },
+    "unslothai/unsloth": {
+      "2026-08-26": 74767
+    },
+    "dream-num/univer": {
+      "2026-08-26": 14201
+    },
+    "ineo6/hosts": {
+      "2026-08-26": 5362
+    },
+    "projectskyfire/skyfire_548": {
+      "2026-08-26": 580
+    },
+    "kail-fu/interviewos": {
+      "2026-08-26": 1907
+    },
+    "chirpz-ai/pandaprobe": {
+      "2026-08-26": 781
+    },
+    "artokun/comfyui-mcp": {
+      "2026-08-26": 677
+    },
+    "ycdxsb/pocorexp_in_github": {
+      "2026-08-26": 1193
+    },
+    "aipoch/open-science": {
+      "2026-08-26": 3127
+    },
+    "openrundev/openrun": {
+      "2026-08-26": 942
+    },
+    "cveproject/cvelistv5": {
+      "2026-08-26": 2932
+    },
+    "akkadotnet/akka.net": {
+      "2026-08-26": 5079
+    },
+    "webprofusion/certify": {
+      "2026-08-26": 1700
+    },
+    "birchill/10ten-ja-reader": {
+      "2026-08-26": 754
+    },
+    "barabama/freenodes": {
+      "2026-08-26": 3093
+    },
+    "mynaparrot/plugnmeet-server": {
+      "2026-08-26": 524
+    },
+    "netdata/netdata": {
+      "2026-08-26": 80301
+    },
+    "logto-io/logto": {
+      "2026-08-26": 14464
+    },
+    "elizaos/eliza": {
+      "2026-08-26": 19166
+    },
+    "nobiyou/wx_channel": {
+      "2026-08-26": 2528
+    },
+    "jj-vcs/jj": {
+      "2026-08-26": 31192
+    },
+    "mikependon/repodb": {
+      "2026-08-26": 1893
+    },
+    "majkiit/polish-ads-filter": {
+      "2026-08-26": 737
+    },
+    "tencentcloud/cubesandbox": {
+      "2026-08-26": 11337
+    },
+    "youmind-openlab/awesome-gemini-3-prompts": {
+      "2026-08-26": 514
+    },
+    "vm0-ai/vm0": {
+      "2026-08-26": 1151
+    },
+    "objectionary/eo": {
+      "2026-08-26": 1415
+    },
+    "itzlevvie/microsoftteams-msinternal": {
+      "2026-08-26": 540
+    },
+    "lingtai-ai/lingtai": {
+      "2026-08-26": 660
+    },
+    "elastic/kibana": {
+      "2026-08-26": 21258
+    },
+    "stacksjs/stacks": {
+      "2026-08-26": 624
+    },
+    "traccar/traccar": {
+      "2026-08-26": 7656
+    },
+    "elie222/rakazo": {
+      "2026-08-26": 1295
+    },
+    "internlm/lmdeploy": {
+      "2026-08-26": 8021
+    },
+    "ippclub/dora-ssr": {
+      "2026-08-26": 512
+    },
+    "fastled/fastled": {
+      "2026-08-26": 7475
+    },
+    "superiorlu/aitreasurebox": {
+      "2026-08-26": 857
+    },
+    "bitwire-it/ipblocklist": {
+      "2026-08-26": 731
+    },
+    "sou350121/vla-handbook": {
+      "2026-08-26": 545
+    },
+    "qwenlm/qwen-code": {
+      "2026-08-26": 27379
+    },
+    "karatelabs/karate": {
+      "2026-08-26": 8929
+    },
+    "warpdotdev/warp": {
+      "2026-08-26": 64528
+    },
+    "sindresorhus/awesome": {
+      "2026-08-26": 499978
+    },
+    "nilbuild/developer-roadmap": {
+      "2026-08-26": 365407
+    },
+    "awesome-selfhosted/awesome-selfhosted": {
+      "2026-08-26": 315114
+    },
+    "deepseek-ai/deepseek-harness": {
+      "2026-08-26": 195868
+    },
+    "anthropics/skills": {
+      "2026-08-26": 171615
+    },
+    "shubhamsaboo/awesome-llm-apps": {
+      "2026-08-26": 134327
+    },
+    "microsoft/generative-ai-for-beginners": {
+      "2026-08-26": 118558,
+      "2026-08-27": 118620
+    },
+    "public-apis/public-apis": {
+      "2026-08-26": 470547,
+      "2026-08-27": 471187
+    },
+    "ebookfoundation/free-programming-books": {
+      "2026-08-26": 395230
+    },
+    "obra/superpowers": {
+      "2026-08-26": 277642
+    },
+    "digitalplatdev/freedomain": {
+      "2026-08-26": 195707
+    },
+    "ultraworkers/claw-code": {
+      "2026-08-26": 195115
+    },
+    "jackfrued/python-100-days": {
+      "2026-08-26": 185618
+    },
+    "microsoft/markitdown": {
+      "2026-08-26": 176289
+    },
+    "521xueweihan/hellogithub": {
+      "2026-08-26": 172969
+    },
+    "genymobile/scrcpy": {
+      "2026-08-26": 148271
+    },
+    "msitarzewski/agency-agents": {
+      "2026-08-26": 148045,
+      "2026-08-27": 148280
+    },
+    "x1xhlol/system-prompts-and-models-of-ai-tools": {
+      "2026-08-26": 143132
+    },
+    "yangshun/tech-interview-handbook": {
+      "2026-08-26": 142167
+    },
+    "krahets/hello-algo": {
+      "2026-08-26": 129603
+    },
+    "chalarangelo/30-seconds-of-code": {
+      "2026-08-26": 128820
+    },
+    "justjavac/free-programming-books-zh_cn": {
+      "2026-08-26": 118521
+    },
+    "dietrichgebert/ponytail": {
+      "2026-08-26": 111297
+    },
+    "voltagent/awesome-design-md": {
+      "2026-08-26": 110443
+    },
+    "fatedier/frp": {
+      "2026-08-26": 109017,
+      "2026-08-27": 109043
+    },
+    "openai/whisper": {
+      "2026-08-26": 78900
+    },
+    "lobehub/lobehub": {
+      "2026-08-26": 81995,
+      "2026-08-27": 82026
+    },
+    "bytedance/deer-flow": {
+      "2026-08-26": 80898
+    },
+    "unclecode/crawl4ai": {
+      "2026-08-26": 79428
+    },
+    "d4vinci/scrapling": {
+      "2026-08-26": 76537
+    },
+    "tesseract-ocr/tesseract": {
+      "2026-08-26": 76185
+    },
+    "panniantong/agent-reach": {
+      "2026-08-26": 75340
+    },
+    "hiyouga/llamafactory": {
+      "2026-08-26": 74358
+    },
+    "ruvnet/ruflo": {
+      "2026-08-26": 69419
+    },
+    "santifer/career-ops": {
+      "2026-08-26": 68464
+    },
+    "code-yeongyu/oh-my-openagent": {
+      "2026-08-26": 68376
+    },
+    "headroomlabs-ai/headroom": {
+      "2026-08-26": 67607
+    },
+    "scikit-learn/scikit-learn": {
+      "2026-08-26": 67062
+    },
+    "docling-project/docling": {
+      "2026-08-26": 65568
+    },
+    "shanraisshan/claude-code-best-practice": {
+      "2026-08-26": 65093
+    },
+    "keras-team/keras": {
+      "2026-08-26": 64250
+    },
+    "mem0ai/mem0": {
+      "2026-08-26": 64046
+    },
+    "asgeirtj/system_prompts_leaks": {
+      "2026-08-26": 63578
+    },
+    "pbakaus/impeccable": {
+      "2026-08-26": 62635
+    },
+    "upstash/context7": {
+      "2026-08-26": 61224
+    },
+    "ultralytics/ultralytics": {
+      "2026-08-26": 60967
+    },
+    "meilisearch/meilisearch": {
+      "2026-08-26": 59093
+    },
+    "mempalace/mempalace": {
+      "2026-08-26": 58643
+    },
+    "usestrix/strix": {
+      "2026-08-26": 58260
+    },
+    "crewaiinc/crewai": {
+      "2026-08-26": 31200
+    },
+    "zylon-ai/private-gpt": {
+      "2026-08-26": 57466
+    },
+    "berriai/litellm": {
+      "2026-08-26": 57279
+    },
+    "appwrite/appwrite": {
+      "2026-08-26": 57120
+    },
+    "twentyhq/twenty": {
+      "2026-08-26": 55543
+    },
+    "diegosouzapw/omniroute": {
+      "2026-08-26": 55362
+    },
+    "aaif-goose/goose": {
+      "2026-08-26": 53473
+    },
+    "bmad-code-org/bmad-method": {
+      "2026-08-26": 52295
+    },
+    "dbeaver/dbeaver": {
+      "2026-08-26": 51540
+    },
+    "cherryhq/cherry-studio": {
+      "2026-08-26": 51074
+    },
+    "roboflow/supervision": {
+      "2026-08-26": 49733
+    },
+    "clickhouse/clickhouse": {
+      "2026-08-26": 49450
+    },
+    "hugohe3/ppt-master": {
+      "2026-08-26": 49402
+    },
+    "julialang/julia": {
+      "2026-08-26": 49036
+    },
+    "mudler/localai": {
+      "2026-08-26": 48681
+    },
+    "moeru-ai/airi": {
+      "2026-08-26": 48418
+    },
+    "multica-ai/multica": {
+      "2026-08-26": 47706
+    },
+    "jeecgboot/jeecgboot": {
+      "2026-08-26": 47478
+    },
+    "hkuds/nanobot": {
+      "2026-08-26": 47402
+    },
+    "exo-explore/exo": {
+      "2026-08-26": 47051
+    },
+    "simplifyjobs/summer2027-internships": {
+      "2026-08-26": 46807
+    },
+    "zhayujie/cowagent": {
+      "2026-08-26": 46677
+    },
+    "apache/airflow": {
+      "2026-08-26": 46607
+    },
+    "siyuan-note/siyuan": {
+      "2026-08-26": 45983
+    },
+    "streamlit/streamlit": {
+      "2026-08-26": 45614
+    },
+    "paperless-ngx/paperless-ngx": {
+      "2026-08-26": 44599
+    },
+    "ray-project/ray": {
+      "2026-08-26": 43611
+    },
+    "gradio-app/gradio": {
+      "2026-08-26": 43422
+    },
+    "deepspeedai/deepspeed": {
+      "2026-08-26": 42999
+    },
+    "heygen-com/hyperframes": {
+      "2026-08-26": 42615
+    },
+    "danny-avila/librechat": {
+      "2026-08-26": 42458
+    },
+    "bojieli/ai-agent-book": {
+      "2026-08-26": 42272
+    },
+    "agno-agi/agno": {
+      "2026-08-26": 41925
+    },
+    "amruthpillai/reactive-resume": {
+      "2026-08-26": 41737
+    },
+    "vercel-labs/agent-browser": {
+      "2026-08-26": 41338
+    },
+    "tooljet/tooljet": {
+      "2026-08-26": 40766
+    },
+    "pingcap/tidb": {
+      "2026-08-26": 40472
+    },
+    "langchain-ai/langgraph": {
+      "2026-08-26": 40462
+    },
+    "photoprism/photoprism": {
+      "2026-08-26": 40108
+    },
+    "astrbotdevs/astrbot": {
+      "2026-08-26": 39613
+    },
+    "rssnext/folo": {
+      "2026-08-26": 38858
+    },
+    "google-research/google-research": {
+      "2026-08-26": 38621
+    },
+    "github/awesome-copilot": {
+      "2026-08-26": 38254
+    },
+    "tinyhumansai/openhuman": {
+      "2026-08-26": 37867
+    },
+    "copilotkit/copilotkit": {
+      "2026-08-26": 37044
+    },
+    "musistudio/claude-code-router": {
+      "2026-08-26": 36874
+    },
+    "langfuse/langfuse": {
+      "2026-08-26": 33715
+    },
+    "volcengine/openviking": {
+      "2026-08-26": 33352
+    },
+    "conductor-oss/conductor": {
+      "2026-08-26": 32128
+    },
+    "signoz/signoz": {
+      "2026-08-26": 31935
+    },
+    "googleworkspace/cli": {
+      "2026-08-26": 30565
+    },
+    "topoteretes/cognee": {
+      "2026-08-26": 30266
+    },
+    "composiohq/composio": {
+      "2026-08-26": 29880
+    },
+    "simstudioai/sim": {
+      "2026-08-26": 29473
+    },
+    "nrwl/nx": {
+      "2026-08-26": 29268
+    },
+    "iofficeai/officecli": {
+      "2026-08-26": 29267
+    },
+    "jackwener/opencli": {
+      "2026-08-26": 28592
+    },
+    "langchain-ai/deepagents": {
+      "2026-08-26": 28487
+    },
+    "budibase/budibase": {
+      "2026-08-26": 28242
+    },
+    "mlflow/mlflow": {
+      "2026-08-26": 27682
+    },
+    "enescingoz/awesome-n8n-templates": {
+      "2026-08-26": 24943
+    },
+    "tencentcloud/tencentdb-agent-memory": {
+      "2026-08-26": 24489
+    },
+    "activepieces/activepieces": {
+      "2026-08-26": 24038
+    },
+    "1panel-dev/maxkb": {
+      "2026-08-26": 22604
+    },
+    "nvidia/nemoclaw": {
+      "2026-08-26": 22275
+    },
+    "airbytehq/airbyte": {
+      "2026-08-26": 21953
+    },
+    "comet-ml/opik": {
+      "2026-08-26": 21605
+    },
+    "google/adk-python": {
+      "2026-08-26": 21289
+    },
+    "pydantic/pydantic-ai": {
+      "2026-08-26": 19502
+    },
+    "teng-lin/notebooklm-py": {
+      "2026-08-26": 18936
+    },
+    "langchain-ai/langchainjs": {
+      "2026-08-26": 18135
+    },
+    "microsoft/agent-lightning": {
+      "2026-08-26": 17831
+    },
+    "googlecloudplatform/generative-ai": {
+      "2026-08-26": 17626
+    },
+    "canner/wrenai": {
+      "2026-08-26": 17393
+    },
+    "larksuite/cli": {
+      "2026-08-26": 16756
+    },
+    "triggerdotdev/trigger.dev": {
+      "2026-08-26": 16128
+    },
+    "modsetter/surfsense": {
+      "2026-08-26": 16012
+    },
+    "apache/doris": {
+      "2026-08-26": 15816
+    },
+    "nvidia/skillspector": {
+      "2026-08-26": 14973
+    },
+    "opensandbox-group/opensandbox": {
+      "2026-08-26": 14705
+    },
+    "citrolabs/ego-lite": {
+      "2026-08-26": 13558
+    },
+    "livekit/agents": {
+      "2026-08-26": 13165
+    },
+    "microsoft/agent-framework": {
+      "2026-08-26": 13116
+    },
+    "langchain4j/langchain4j": {
+      "2026-08-26": 12952
+    },
+    "startrail-org/leann": {
+      "2026-08-26": 12834
+    },
+    "cloudwego/eino": {
+      "2026-08-26": 12818
+    },
+    "evermind-ai/everos": {
+      "2026-08-26": 12429
+    },
+    "chainlit/chainlit": {
+      "2026-08-26": 12407
+    },
+    "kubeshark/kubeshark": {
+      "2026-08-26": 12058
+    },
+    "pestphp/pest": {
+      "2026-08-26": 11681
+    },
+    "embraceagi/awesome-chatgpt-zh": {
+      "2026-08-26": 11659
+    },
+    "wangrongding/wechat-bot": {
+      "2026-08-26": 11290
+    },
+    "arize-ai/phoenix": {
+      "2026-08-26": 11198
+    },
+    "ifixai-ai/ifixai": {
+      "2026-08-26": 11178
+    },
+    "memtensor/memos": {
+      "2026-08-26": 10988
+    },
+    "yizhiyanhua-ai/fireworks-tech-graph": {
+      "2026-08-26": 10891
+    },
+    "mcp-use/mcp-use": {
+      "2026-08-26": 10526
+    },
+    "dmtrkovalenko/fff": {
+      "2026-08-26": 10143
+    },
+    "omnigent-ai/omnigent": {
+      "2026-08-26": 9281
+    },
+    "narcooo/inkos": {
+      "2026-08-26": 9277
+    },
+    "openchamber/openchamber": {
+      "2026-08-26": 9227
+    },
+    "evomap/evolver": {
+      "2026-08-26": 9005
+    },
+    "jo-inc/camofox-browser": {
+      "2026-08-26": 8866
+    },
+    "adongwanai/agentguide": {
+      "2026-08-26": 8795
+    },
+    "google/adk-go": {
+      "2026-08-26": 8704
+    },
+    "nvidia/openshell": {
+      "2026-08-26": 8367
+    },
+    "hatchet-dev/hatchet": {
+      "2026-08-26": 7791
+    },
+    "osaurus-ai/osaurus": {
+      "2026-08-26": 7690
+    },
+    "valuecell-ai/clawx": {
+      "2026-08-26": 7595
+    },
+    "steel-dev/steel-browser": {
+      "2026-08-26": 7541
+    },
+    "aaswordman/operit": {
+      "2026-08-26": 7272
+    },
+    "kyegomez/swarms": {
+      "2026-08-26": 7086
+    },
+    "strands-agents/harness-sdk": {
+      "2026-08-26": 7007
+    },
+    "plastic-labs/honcho": {
+      "2026-08-26": 6840
+    },
+    "open-multi-agent/open-multi-agent": {
+      "2026-08-26": 6828
+    },
+    "opensquilla/opensquilla": {
+      "2026-08-26": 6670
+    },
+    "max-sixty/worktrunk": {
+      "2026-08-26": 6637
+    },
+    "blockrunai/clawrouter": {
+      "2026-08-26": 6567
+    },
+    "mrlesk/backlog.md": {
+      "2026-08-26": 6542
+    },
+    "langchain-ai/chat-langchain": {
+      "2026-08-26": 6441
+    },
+    "op7418/codepilot": {
+      "2026-08-26": 6420
+    },
+    "materializeinc/materialize": {
+      "2026-08-26": 6361
+    },
+    "kunagent/kun": {
+      "2026-08-26": 6249
+    },
+    "deepseek-ai/deepseek-r1": {
+      "2026-08-26": 94100
+    },
+    "facebook/react": {
+      "2026-08-26": 232100
+    },
+    "vuejs/core": {
+      "2026-08-26": 48900
+    },
+    "vitejs/vite": {
+      "2026-08-26": 82535,
+      "2026-08-27": 82543
+    },
+    "jesseduffield/lazygit": {
+      "2026-08-26": 81638
+    },
+    "hoppscotch/hoppscotch": {
+      "2026-08-26": 80101
+    },
+    "rtk-ai/rtk": {
+      "2026-08-26": 77436
+    },
+    "colbymchenry/codegraph": {
+      "2026-08-26": 68137
+    },
+    "cline/cline": {
+      "2026-08-26": 66853
+    },
+    "tw93/mole": {
+      "2026-08-26": 64960
+    },
+    "tldr-pages/tldr": {
+      "2026-08-26": 63483
+    },
+    "usememos/memos": {
+      "2026-08-26": 62536
+    },
+    "stablyai/orca": {
+      "2026-08-26": 53751
+    },
+    "hesreallyhim/awesome-claude-code": {
+      "2026-08-26": 52990
+    },
+    "chromedevtools/chrome-devtools-mcp": {
+      "2026-08-26": 49720
+    },
+    "hashicorp/terraform": {
+      "2026-08-26": 49547
+    },
+    "bigskysoftware/htmx": {
+      "2026-08-26": 49020
+    },
+    "metabase/metabase": {
+      "2026-08-26": 48932
+    },
+    "router-for-me/cliproxyapi": {
+      "2026-08-26": 48785
+    },
+    "cli/cli": {
+      "2026-08-26": 45995
+    },
+    "sickn33/agentic-awesome-skills": {
+      "2026-08-26": 45395
+    },
+    "mitmproxy/mitmproxy": {
+      "2026-08-26": 44811
+    },
+    "parcel-bundler/parcel": {
+      "2026-08-26": 44020
+    },
+    "curl/curl": {
+      "2026-08-26": 42685
+    },
+    "sxyazi/yazi": {
+      "2026-08-26": 41685
+    },
+    "hmbown/codewhale": {
+      "2026-08-26": 40856
+    },
+    "appsmithorg/appsmith": {
+      "2026-08-26": 40748
+    },
+    "vadimdemedes/ink": {
+      "2026-08-26": 39736
+    },
+    "aseprite/aseprite": {
+      "2026-08-26": 38991
+    },
+    "soxoj/maigret": {
+      "2026-08-26": 37057
+    },
+    "pdfmathtranslate/pdfmathtranslate": {
+      "2026-08-26": 36357
+    },
+    "hashicorp/vault": {
+      "2026-08-26": 36168
+    },
+    "continuedev/continue": {
+      "2026-08-26": 35636
+    },
+    "esengine/deepseek-reasonix": {
+      "2026-08-26": 35170
+    },
+    "gitroomhq/postiz-app": {
+      "2026-08-26": 35132
+    },
+    "lissy93/web-check": {
+      "2026-08-26": 34600
+    },
+    "derailed/k9s": {
+      "2026-08-26": 34435
+    },
+    "carbon-language/carbon-lang": {
+      "2026-08-26": 33869
+    },
+    "dgtlmoon/changedetection.io": {
+      "2026-08-26": 33345
+    },
+    "certbot/certbot": {
+      "2026-08-26": 33214
+    },
+    "jdx/mise": {
+      "2026-08-26": 33032
+    },
+    "podman-container-tools/podman": {
+      "2026-08-26": 32694
+    },
+    "valvesoftware/proton": {
+      "2026-08-26": 32648
+    },
+    "herdrdev/herdr": {
+      "2026-08-26": 32391
+    },
+    "voltagent/awesome-agent-skills": {
+      "2026-08-26": 32313
+    },
+    "iofficeai/aionui": {
+      "2026-08-26": 32290
+    },
+    "grafana/k6": {
+      "2026-08-26": 31322
+    },
+    "gitlawb/openclaude": {
+      "2026-08-26": 30832
+    },
+    "lbjlaq/antigravity-manager": {
+      "2026-08-26": 30713
+    },
+    "davila7/claude-code-templates": {
+      "2026-08-26": 30397
+    },
+    "bigpizzav3/codexplusplus": {
+      "2026-08-26": 29636
+    },
+    "infisical/infisical": {
+      "2026-08-26": 28963
+    },
+    "humansignal/label-studio": {
+      "2026-08-26": 28143
+    },
+    "yamadashy/repomix": {
+      "2026-08-26": 28063
+    },
+    "ottermind/chat2db": {
+      "2026-08-26": 28038
+    },
+    "can1357/oh-my-pi": {
+      "2026-08-26": 27485
+    },
+    "angular/angular-cli": {
+      "2026-08-26": 27023
+    },
+    "kilo-org/kilocode": {
+      "2026-08-26": 27019
+    },
+    "tree-sitter/tree-sitter": {
+      "2026-08-26": 26754
+    },
+    "onlook-dev/onlook": {
+      "2026-08-26": 26559
+    },
+    "manaflow-ai/cmux": {
+      "2026-08-26": 26476
+    },
+    "grapesjs/grapesjs": {
+      "2026-08-26": 26162
+    },
+    "agentscope-ai/qwenpaw": {
+      "2026-08-26": 34475
+    },
+    "anthropics/claude-plugins-official": {
+      "2026-08-26": 34144
+    },
+    "alibaba/nacos": {
+      "2026-08-26": 33301
+    },
+    "github/github-mcp-server": {
+      "2026-08-26": 32504
+    },
+    "hkuds/vibe-trading": {
+      "2026-08-26": 31717
+    },
+    "agentscope-ai/agentscope": {
+      "2026-08-26": 29621
+    },
+    "labring/fastgpt": {
+      "2026-08-26": 29459
+    },
+    "mastra-ai/mastra": {
+      "2026-08-26": 27475
+    },
+    "prefecthq/fastmcp": {
+      "2026-08-26": 27382
+    },
+    "deepset-ai/haystack": {
+      "2026-08-26": 26317
+    },
+    "modelcontextprotocol/python-sdk": {
+      "2026-08-26": 24125
+    },
+    "micro/go-micro": {
+      "2026-08-26": 23040
+    },
+    "screenpipe/screenpipe": {
+      "2026-08-26": 21231
+    },
+    "mksglu/context-mode": {
+      "2026-08-26": 20144
+    },
+    "datawhalechina/easy-vibe": {
+      "2026-08-26": 19111
+    },
+    "1jehuang/jcode": {
+      "2026-08-26": 18580
+    },
+    "t8y2/dbx": {
+      "2026-08-26": 16611
+    },
+    "googleapis/mcp-toolbox": {
+      "2026-08-26": 16259
+    },
+    "xbtlin/ai-berkshire": {
+      "2026-08-26": 15882
+    },
+    "wanshuiyin/auto-claude-code-research-in-sleep": {
+      "2026-08-26": 15246
+    },
+    "open-metadata/openmetadata": {
+      "2026-08-26": 14967
+    },
+    "electerm/electerm": {
+      "2026-08-26": 14924
+    },
+    "yusufkaraaslan/skill_seekers": {
+      "2026-08-26": 14831
+    },
+    "nevamind-ai/memu": {
+      "2026-08-26": 14347
+    },
+    "casdoor/casdoor": {
+      "2026-08-26": 14270
+    },
+    "palmier-io/palmier-pro": {
+      "2026-08-26": 13893
+    },
+    "modelcontextprotocol/typescript-sdk": {
+      "2026-08-26": 13248
+    },
+    "seleniumbase/seleniumbase": {
+      "2026-08-26": 12954
+    },
+    "codexu/note-gen": {
+      "2026-08-26": 12685
+    },
+    "0xjacky/nginx-ui": {
+      "2026-08-26": 11448
+    },
+    "modelcontextprotocol/inspector": {
+      "2026-08-26": 10754
+    },
+    "cobusgreyling/loop-engineering": {
+      "2026-08-26": 10666
+    },
+    "astrid-runtime/astrid": {
+      "2026-08-26": 10272
+    },
+    "unoplatform/uno": {
+      "2026-08-26": 10019
+    },
+    "awslabs/mcp": {
+      "2026-08-26": 9637
+    },
+    "wonderwhy-er/desktopcommandermcp": {
+      "2026-08-26": 9402
+    },
+    "xberg-io/xberg": {
+      "2026-08-26": 9216
+    },
+    "modelcontextprotocol/modelcontextprotocol": {
+      "2026-08-26": 9055
+    },
+    "thysrael/horizon": {
+      "2026-08-26": 9027
+    },
+    "openstatushq/openstatus": {
+      "2026-08-26": 9018
+    },
+    "iflytek/astron-agent": {
+      "2026-08-26": 8911
+    },
+    "wangrongsheng/awesome-llm-resources": {
+      "2026-08-26": 8873
+    },
+    "usekaneo/kaneo": {
+      "2026-08-26": 8526
+    },
+    "webiny/webiny-js": {
+      "2026-08-26": 8031
+    },
+    "yzfly/awesome-mcp-zh": {
+      "2026-08-26": 7599
+    },
+    "maximhq/bifrost": {
+      "2026-08-26": 7574
+    },
+    "mintplex-labs/anything-llm": {
+      "2026-08-26": 65204
+    },
+    "pathwaycom/pathway": {
+      "2026-08-26": 62387
+    },
+    "run-llama/llama_index": {
+      "2026-08-26": 51875
+    },
+    "milvus-io/milvus": {
+      "2026-08-26": 45789
+    },
+    "abhigyanpatwari/gitnexus": {
+      "2026-08-26": 45768
+    },
+    "hkuds/lightrag": {
+      "2026-08-26": 39181
+    },
+    "hkuds/deeptutor": {
+      "2026-08-26": 37505
+    },
+    "vectifyai/pageindex": {
+      "2026-08-26": 35326
+    },
+    "qdrant/qdrant": {
+      "2026-08-26": 34195
+    },
+    "onyx-dot-app/onyx": {
+      "2026-08-26": 31762
+    },
+    "opendataloader-project/opendataloader-pdf": {
+      "2026-08-26": 28800
+    },
+    "virgiliojr94/book-to-skill": {
+      "2026-08-26": 25590
+    },
+    "apify/crawlee": {
+      "2026-08-26": 25504
+    },
+    "promptfoo/promptfoo": {
+      "2026-08-26": 24574
+    },
+    "simdjson/simdjson": {
+      "2026-08-26": 24194
+    },
+    "tencent/weknora": {
+      "2026-08-26": 20638
+    },
+    "arc53/docsgpt": {
+      "2026-08-26": 18226
+    },
+    "langbot-app/langbot": {
+      "2026-08-26": 17554
+    },
+    "nashsu/llm_wiki": {
+      "2026-08-26": 16802
+    },
+    "weaviate/weaviate": {
+      "2026-08-26": 16754
+    },
+    "alibaba/zvec": {
+      "2026-08-26": 15514
+    },
+    "neuml/txtai": {
+      "2026-08-26": 12907
+    },
+    "dataelement/bisheng": {
+      "2026-08-26": 11914
+    },
+    "apify/crawlee-python": {
+      "2026-08-26": 9465
+    },
+    "mervinpraison/praisonai": {
+      "2026-08-26": 8958
+    },
+    "vespa-engine/vespa": {
+      "2026-08-26": 7067
+    },
+    "rocketride-org/rocketride-server": {
+      "2026-08-26": 6983
+    },
+    "dataease/sqlbot": {
+      "2026-08-26": 6687
+    },
+    "xerrors/yuxi": {
+      "2026-08-26": 6557
+    },
+    "genkit-ai/genkit": {
+      "2026-08-26": 6376
+    },
+    "helixdb/helix-db": {
+      "2026-08-26": 5857
+    },
+    "modelengine-group/nexent": {
+      "2026-08-26": 5835
+    },
+    "potpie-ai/potpie": {
+      "2026-08-26": 5698
+    },
+    "marker-inc-korea/autorag": {
+      "2026-08-26": 5054
+    },
+    "vitali87/code-graph-rag": {
+      "2026-08-26": 4823
+    },
+    "feyninc/chonkie": {
+      "2026-08-26": 4704
+    },
+    "knockoutez/wigolo": {
+      "2026-08-26": 4654
+    },
+    "alvinreal/awesome-opensource-ai": {
+      "2026-08-26": 4631
+    },
+    "caviraoss/openmemory": {
+      "2026-08-26": 4465
+    },
+    "langflow-ai/openrag": {
+      "2026-08-26": 4464
+    },
+    "cortexreach/memory-lancedb-pro": {
+      "2026-08-26": 4463
+    },
+    "crmne/ruby_llm": {
+      "2026-08-26": 4322
+    },
+    "lazyagi/lazyllm": {
+      "2026-08-26": 3875
+    },
+    "atmosphere/atmosphere": {
+      "2026-08-26": 3796
+    },
+    "nageoffer/ragent": {
+      "2026-08-26": 3774
+    },
+    "pipeshub-ai/pipeshub-ai": {
+      "2026-08-26": 3685
+    },
+    "modelscope/evalscope": {
+      "2026-08-26": 3302
+    },
+    "neomjs/neo": {
+      "2026-08-26": 3260
+    },
+    "nvidia/skills": {
+      "2026-08-26": 3106
+    },
+    "swirlai/swirl-search": {
+      "2026-08-26": 3043
+    },
+    "sumanth077/hands-on-ai-engineering": {
+      "2026-08-26": 2942
+    },
+    "ax-llm/ax": {
+      "2026-08-26": 2884
+    },
+    "oceanbase/seekdb": {
+      "2026-08-26": 2878
+    },
+    "yilewang/llm-for-zotero": {
+      "2026-08-26": 2753
+    },
+    "ontos-ai/knowhere": {
+      "2026-08-26": 2654
+    },
+    "explosivecoderflome/ai-novel-writing-assistant": {
+      "2026-08-26": 2627
+    },
+    "fb208/openbidkit_yibiao": {
+      "2026-08-26": 2539
+    },
+    "agent-field/agentfield": {
+      "2026-08-26": 2525
+    },
+    "natively-ai-assistant/natively-cluely-ai-assistant": {
+      "2026-08-26": 2346
+    },
+    "0xmassi/webclaw": {
+      "2026-08-26": 2303
+    },
+    "vexdb-thu/vexdb-lite": {
+      "2026-08-26": 2269
+    },
+    "lioensky/vcptoolbox": {
+      "2026-08-26": 2264
+    },
+    "codedogqby/readany": {
+      "2026-08-26": 2263
+    },
+    "samchon/nestia": {
+      "2026-08-26": 2172
+    },
+    "raphaelmansuy/edgequake": {
+      "2026-08-26": 2078
+    },
+    "doobidoo/mcp-memory-service": {
+      "2026-08-26": 1906
+    },
+    "opendatalab/mineru": {
+      "2026-08-26": 78490
+    },
+    "sharex/sharex": {
+      "2026-08-26": 39303
+    },
+    "blakeblackshear/frigate": {
+      "2026-08-26": 35387
+    },
+    "lovell/sharp": {
+      "2026-08-26": 32607
+    },
+    "pytorch/vision": {
+      "2026-08-26": 17884
+    },
+    "cvat-ai/cvat": {
+      "2026-08-26": 16595
+    },
+    "intervention/image": {
+      "2026-08-26": 14365
+    },
+    "t8rin/imagetoolbox": {
+      "2026-08-26": 14357
+    },
+    "tisfeng/easydict": {
+      "2026-08-26": 14357
+    },
+    "run-llama/liteparse": {
+      "2026-08-26": 12175
+    },
+    "libvips/libvips": {
+      "2026-08-26": 11599
+    },
+    "kornia/kornia": {
+      "2026-08-26": 11324
+    },
+    "openvinotoolkit/openvino": {
+      "2026-08-26": 10729
+    },
+    "pymupdf/pymupdf": {
+      "2026-08-26": 10568
+    },
+    "roboflow/rf-detr": {
+      "2026-08-26": 9059
+    },
+    "mikel-brostrom/boxmot": {
+      "2026-08-26": 8279
+    },
+    "rapidai/rapidocr": {
+      "2026-08-26": 7595
+    },
+    "zipstack/unstract": {
+      "2026-08-26": 7167
+    },
+    "scikit-image/scikit-image": {
+      "2026-08-26": 6576
+    },
+    "oomol-lab/pdf-craft": {
+      "2026-08-26": 6220
+    },
+    "microsoft/synapseml": {
+      "2026-08-26": 5239
+    },
+    "dmmaze/ballonstranslator": {
+      "2026-08-26": 5060
+    },
+    "thejoefin/text-grab": {
+      "2026-08-26": 4978
+    },
+    "andrewekhalel/mlquestions": {
+      "2026-08-26": 4791
+    },
+    "jabref/jabref": {
+      "2026-08-26": 4646
+    },
+    "laofeng-mouse/flyingmouse-format": {
+      "2026-08-26": 4557
+    },
+    "ruvnet/ruvector": {
+      "2026-08-26": 4455
+    },
+    "cshum/imagor": {
+      "2026-08-26": 4012
+    },
+    "mapillary/opensfm": {
+      "2026-08-26": 3795
+    },
+    "liustack/modlens": {
+      "2026-08-26": 3669
+    },
+    "stevethekiller/killerpdf": {
+      "2026-08-26": 3641
+    },
+    "alicevision/alicevision": {
+      "2026-08-26": 3486
+    },
+    "roflcoopter/viseron": {
+      "2026-08-26": 3429
+    },
+    "nomacs/nomacs": {
+      "2026-08-26": 3131
+    },
+    "icereed/paperless-gpt": {
+      "2026-08-26": 2650
+    },
+    "hgmzhn/manga-translator-ui": {
+      "2026-08-26": 2645
+    },
+    "roboflow/inference": {
+      "2026-08-26": 2427
+    },
+    "ossappscollective/oss-documentscanner": {
+      "2026-08-26": 2384
+    },
+    "fate-grand-automata/fga": {
+      "2026-08-26": 2349
+    },
+    "emgucv/emgucv": {
+      "2026-08-26": 2294
+    },
+    "unrealcv/unrealcv": {
+      "2026-08-26": 2209
+    },
+    "scambier/obsidian-omnisearch": {
+      "2026-08-26": 2126
+    },
+    "software-mansion/react-native-executorch": {
+      "2026-08-26": 1700
+    },
+    "zelon88/hrconvert2": {
+      "2026-08-26": 1364
+    },
+    "lapis0x0/obsidian-yolo": {
+      "2026-08-26": 1330
+    },
+    "open-edge-platform/geti": {
+      "2026-08-26": 1317
+    },
+    "yuliang-liu/monkeyocrv2": {
+      "2026-08-26": 1181
+    },
+    "roryclear/clearcam": {
+      "2026-08-26": 1144
+    },
+    "anionex/agent-vision-toolkit": {
+      "2026-08-26": 1107
+    },
+    "eszdman/photoncamera": {
+      "2026-08-26": 1092
+    },
+    "ysr666/dsh-vision-router": {
+      "2026-08-26": 978
+    },
+    "opencv/opencv_extra": {
+      "2026-08-26": 975
+    },
+    "sylphxai/pdf-reader-mcp": {
+      "2026-08-26": 903
+    },
+    "xberg-io/html-to-markdown": {
+      "2026-08-26": 855
+    },
+    "realskyrin/capcap": {
+      "2026-08-26": 833
+    },
+    "anionex/dsh-vision-toolkit": {
+      "2026-08-26": 826
+    },
+    "dengxibo/sumatrapdf-plus": {
+      "2026-08-26": 812
+    },
+    "readur/readur": {
+      "2026-08-26": 789
+    },
+    "818000/bus": {
+      "2026-08-26": 756
+    },
+    "ndpvt-web/latex-document-skill": {
+      "2026-08-26": 723
+    },
+    "ok-oldking/ok-script": {
+      "2026-08-26": 711
+    },
+    "yuliang-liu/awesome-ocr-llm": {
+      "2026-08-26": 706
+    },
+    "tencent/yolo-master": {
+      "2026-08-26": 694
+    },
+    "lc044/trailsnap": {
+      "2026-08-26": 690
+    },
+    "ciddwd/overlay-translator": {
+      "2026-08-26": 666
+    },
+    "finbarr/yolobox": {
+      "2026-08-26": 635
+    },
+    "supervisely/supervisely": {
+      "2026-08-26": 540
+    },
+    "fast-imaging/fast": {
+      "2026-08-26": 516
+    },
+    "stillwater-sc/universal": {
+      "2026-08-26": 499
+    },
+    "dromara/omega-ai": {
+      "2026-08-26": 496
+    },
+    "rapidsai/cucim": {
+      "2026-08-26": 468
+    },
+    "arrufat/zignal": {
+      "2026-08-26": 460
+    },
+    "google-deepmind/dm_pix": {
+      "2026-08-26": 445
+    },
+    "zuminghuang/awesome-ocr-resources": {
+      "2026-08-26": 437
+    },
+    "jiayuanwang-jw/yolov8-multi-task": {
+      "2026-08-26": 401
+    },
+    "amrdab/clawdcursor": {
+      "2026-08-26": 397
+    },
+    "john-rocky/coreai-model-zoo": {
+      "2026-08-26": 395
+    },
+    "itmisx/deepx-code": {
+      "2026-08-26": 382
+    },
+    "kevrojo/dulus": {
+      "2026-08-26": 358
+    },
+    "scribeocr/scribe.js": {
+      "2026-08-26": 318
+    },
+    "opendronemap/nodeodm": {
+      "2026-08-26": 301
+    },
+    "danpla/dpscreenocr": {
+      "2026-08-26": 296
+    },
+    "aws-solutions-library-samples/accelerated-intelligent-document-processing-on-aws": {
+      "2026-08-26": 295
+    },
+    "jasperdevs/odd-snap": {
+      "2026-08-26": 273
+    },
+    "doi-usgs/isis3": {
+      "2026-08-26": 246
+    },
+    "thiagotigaz/ocr-it": {
+      "2026-08-26": 240
+    },
+    "dl-cv/openivs": {
+      "2026-08-26": 238
+    },
+    "rffrasca/pdfkeeper": {
+      "2026-08-26": 237
+    },
+    "ikeda042/phenopixel": {
+      "2026-08-26": 219
+    },
+    "microsoft/agent-governance-toolkit": {
+      "2026-08-26": 6118
+    },
+    "helicone/helicone": {
+      "2026-08-26": 6101
+    },
+    "shareai-lab/learn-claude-code": {
+      "2026-08-26": 75313
+    },
+    "xtekky/gpt4free": {
+      "2026-08-26": 66607
+    },
+    "zhulinsen/daily_stock_analysis": {
+      "2026-08-26": 63867
+    },
+    "janhq/jan": {
+      "2026-08-26": 44179
+    },
+    "huggingface/pytorch-image-models": {
+      "2026-08-26": 37095
+    },
+    "1panel-dev/1panel": {
+      "2026-08-26": 36637
+    },
+    "alexsjones/llmfit": {
+      "2026-08-26": 34063
+    },
+    "lyogavin/airllm": {
+      "2026-08-26": 32524
+    },
+    "sgl-project/sglang": {
+      "2026-08-26": 32452
+    },
+    "zackriya-solutions/meetily": {
+      "2026-08-26": 29905
+    },
+    "openai/openai-agents-python": {
+      "2026-08-26": 28969
+    },
+    "microsoft/semantic-kernel": {
+      "2026-08-26": 28500
+    },
+    "vercel/ai": {
+      "2026-08-26": 26415
+    },
+    "skyvern-ai/skyvern": {
+      "2026-08-26": 22849
+    },
+    "huggingface/peft": {
+      "2026-08-26": 21597
+    },
+    "openobserve/openobserve": {
+      "2026-08-26": 21475
+    },
+    "alibaba/open-code-review": {
+      "2026-08-26": 21421
+    },
+    "dyad-sh/dyad": {
+      "2026-08-26": 21319
+    },
+    "jundot/omlx": {
+      "2026-08-26": 20676
+    },
+    "tashfeenahmed/freellmapi": {
+      "2026-08-26": 20345
+    },
+    "kortix-ai/suna": {
+      "2026-08-26": 20142
+    },
+    "nagi-ovo/voyager": {
+      "2026-08-26": 19838
+    },
+    "ansible/ansible": {
+      "2026-08-26": 70464
+    },
+    "webpack/webpack": {
+      "2026-08-26": 65971
+    },
+    "git/git": {
+      "2026-08-26": 62798
+    },
+    "fuellabs/sway": {
+      "2026-08-26": 61484
+    },
+    "go-gitea/gitea": {
+      "2026-08-26": 57605
+    },
+    "typst/typst": {
+      "2026-08-26": 55676
+    },
+    "jetbrains/kotlin": {
+      "2026-08-26": 53353
+    },
+    "prettier/prettier": {
+      "2026-08-26": 52217
+    },
+    "alishahryar1/free-claude-code": {
+      "2026-08-26": 49893
+    },
+    "astral-sh/ruff": {
+      "2026-08-26": 49321
+    },
+    "tmux/tmux": {
+      "2026-08-26": 48826
+    },
+    "microsoft/monaco-editor": {
+      "2026-08-26": 46590
+    },
+    "usebruno/bruno": {
+      "2026-08-26": 46547
+    },
+    "babel/babel": {
+      "2026-08-26": 43985
+    },
+    "luongnv89/claude-howto": {
+      "2026-08-26": 41195
+    },
+    "llvm/llvm-project": {
+      "2026-08-26": 39936
+    },
+    "yeachan-heo/oh-my-claudecode": {
+      "2026-08-26": 38798
+    },
+    "madslorentzen/ai-job-search": {
+      "2026-08-26": 35528
+    },
+    "swc-project/swc": {
+      "2026-08-26": 34190
+    },
+    "freecad/freecad": {
+      "2026-08-26": 33069
+    },
+    "lightning-ai/pytorch-lightning": {
+      "2026-08-26": 31307
+    },
+    "huggingface/smolagents": {
+      "2026-08-26": 28995
+    },
+    "charmbracelet/crush": {
+      "2026-08-26": 27686
+    },
+    "emscripten-core/emscripten": {
+      "2026-08-26": 27574
+    },
+    "eslint/eslint": {
+      "2026-08-26": 27487
+    },
+    "cathrynlavery/diagram-design": {
+      "2026-08-26": 26925
+    },
+    "gastownhall/beads": {
+      "2026-08-26": 26593
+    },
+    "xai-org/grok-build": {
+      "2026-08-26": 26063
+    },
+    "kovidgoyal/calibre": {
+      "2026-08-26": 25725
+    },
+    "pulumi/pulumi": {
+      "2026-08-26": 25604
+    },
+    "v8/v8": {
+      "2026-08-26": 25209
+    },
+    "alirezarezvani/claude-skills": {
+      "2026-08-26": 24975
+    },
+    "everyinc/compound-engineering-plugin": {
+      "2026-08-26": 24546
+    },
+    "agentsmd/agents.md": {
+      "2026-08-26": 23895
+    },
+    "nocobase/nocobase": {
+      "2026-08-26": 23850
+    },
+    "alchaincyf/huashu-design": {
+      "2026-08-26": 23545
+    },
+    "slopus/happy": {
+      "2026-08-26": 23508
+    },
+    "apache/superset": {
+      "2026-08-26": 74462
+    },
+    "coollabsio/coolify": {
+      "2026-08-26": 61046
+    },
+    "nuxt/nuxt": {
+      "2026-08-26": 60803
+    },
+    "makeplane/plane": {
+      "2026-08-26": 58286
+    },
+    "remotion-dev/remotion": {
+      "2026-08-26": 57349
+    },
+    "remix-run/react-router": {
+      "2026-08-26": 56571
+    },
+    "lyswhut/lx-music-desktop": {
+      "2026-08-26": 53077
+    },
+    "ionic-team/ionic-framework": {
+      "2026-08-26": 52631
+    },
+    "expo/expo": {
+      "2026-08-26": 51829
+    },
+    "tanstack/query": {
+      "2026-08-26": 50209
+    },
+    "tldraw/tldraw": {
+      "2026-08-26": 49960
+    },
+    "slidevjs/slidev": {
+      "2026-08-26": 48248
+    },
+    "fastapi/full-stack-fastapi-template": {
+      "2026-08-26": 45165
+    },
+    "react-hook-form/react-hook-form": {
+      "2026-08-26": 44838
+    },
+    "meteor/meteor": {
+      "2026-08-26": 44814
+    },
+    "payloadcms/payload": {
+      "2026-08-26": 44405
+    },
+    "dcloudio/uni-app": {
+      "2026-08-26": 41602
+    },
+    "vuetifyjs/vuetify": {
+      "2026-08-26": 41035
+    },
+    "outline/outline": {
+      "2026-08-26": 40325
+    },
+    "novuhq/novu": {
+      "2026-08-26": 39669
+    },
+    "mattermost/mattermost": {
+      "2026-08-26": 38901
+    },
+    "dioxuslabs/dioxus": {
+      "2026-08-26": 38882
+    },
+    "preactjs/preact": {
+      "2026-08-26": 38834
+    },
+    "ueberdosis/tiptap": {
+      "2026-08-26": 38168
+    },
+    "xyflow/xyflow": {
+      "2026-08-26": 38142
+    },
+    "directus/directus": {
+      "2026-08-26": 37466
+    },
+    "dokploy/dokploy": {
+      "2026-08-26": 36868
+    },
+    "medusajs/medusa": {
+      "2026-08-26": 36003
+    },
+    "wailsapp/wails": {
+      "2026-08-26": 35987
+    },
+    "vbenjs/vue-vben-admin": {
+      "2026-08-26": 33232
+    },
+    "gethomepage/homepage": {
+      "2026-08-26": 32240
+    },
+    "pmndrs/react-three-fiber": {
+      "2026-08-26": 31793
+    },
+    "ianstormtaylor/slate": {
+      "2026-08-26": 31747
+    },
+    "influxdata/influxdb": {
+      "2026-08-26": 31717
+    },
+    "docsifyjs/docsify": {
+      "2026-08-26": 31477
+    },
+    "heroui-inc/heroui": {
+      "2026-08-26": 30463
+    },
+    "gitbookio/gitbook": {
+      "2026-08-26": 29010
+    },
+    "karakeep-app/karakeep": {
+      "2026-08-26": 28605
+    },
+    "tanstack/table": {
+      "2026-08-26": 28379
+    },
+    "recharts/recharts": {
+      "2026-08-26": 27517
+    },
+    "quasarframework/quasar": {
+      "2026-08-26": 27203
+    },
+    "nativescript/nativescript": {
+      "2026-08-26": 25626
+    },
+    "dubinc/dub": {
+      "2026-08-26": 24570
+    },
+    "plotly/dash": {
+      "2026-08-26": 24385
+    },
+    "lucide-icons/lucide": {
+      "2026-08-26": 24171
+    },
+    "readest/readest": {
+      "2026-08-26": 23726
+    },
+    "krayin/laravel-crm": {
+      "2026-08-26": 23712
+    },
+    "react-bootstrap/react-bootstrap": {
+      "2026-08-26": 22609
+    },
+    "jhipster/generator-jhipster": {
+      "2026-08-26": 22445
+    },
+    "m1k1o/neko": {
+      "2026-08-26": 22191
+    },
+    "handsontable/handsontable": {
+      "2026-08-26": 22028
+    },
+    "palantir/blueprint": {
+      "2026-08-26": 22010
+    },
+    "capsoftware/cap": {
+      "2026-08-26": 21238
+    },
+    "jasontaylordev/cleanarchitecture": {
+      "2026-08-26": 20486
+    },
+    "microsoft/fluentui": {
+      "2026-08-26": 20226
+    },
+    "mdx-js/mdx": {
+      "2026-08-26": 19750
+    },
+    "resend/react-email": {
+      "2026-08-26": 19659
+    },
+    "decaporg/decap-cms": {
+      "2026-08-26": 19318
+    },
+    "facebook/relay": {
+      "2026-08-26": 18956
+    },
+    "devolutions/unigetui": {
+      "2026-08-26": 25798
+    },
+    "biomejs/biome": {
+      "2026-08-26": 25650
+    },
+    "firecrawl/firecrawl-mcp-server": {
+      "2026-08-26": 7318
+    },
+    "rikkahub/rikkahub": {
+      "2026-08-26": 7179
+    },
+    "servo/servo": {
+      "2026-08-26": 37794
+    },
+    "facebook/rocksdb": {
+      "2026-08-26": 32010
+    },
+    "avaloniaui/avalonia": {
+      "2026-08-26": 31379
+    },
+    "jitsi/jitsi-meet": {
+      "2026-08-26": 29810
+    },
+    "lvgl/lvgl": {
+      "2026-08-26": 24490
+    },
+    "cube-js/cube": {
+      "2026-08-26": 20704
+    },
+    "jianchang512/pyvideotrans": {
+      "2026-08-26": 18802
+    },
+    "electric-sql/pglite": {
+      "2026-08-26": 15921
+    },
+    "yishentu/claudian": {
+      "2026-08-26": 14980
+    },
+    "k2-fsa/sherpa-onnx": {
+      "2026-08-26": 14394
+    },
+    "cesanta/mongoose": {
+      "2026-08-26": 13009
+    },
+    "insforge/insforge": {
+      "2026-08-26": 12783
+    },
+    "nasa/fprime": {
+      "2026-08-26": 11692
+    },
+    "lancedb/lancedb": {
+      "2026-08-26": 11275
+    },
+    "wasmedge/wasmedge": {
+      "2026-08-26": 10783
+    },
+    "gorse-io/gorse": {
+      "2026-08-26": 9807
+    },
+    "embassy-rs/embassy": {
+      "2026-08-26": 9740
+    },
+    "etcd-io/bbolt": {
+      "2026-08-26": 9702
+    },
+    "apache/seatunnel": {
+      "2026-08-26": 9581
+    },
+    "pocoproject/poco": {
+      "2026-08-26": 9477
+    },
+    "platformio/platformio-core": {
+      "2026-08-26": 9424
+    },
+    "hathach/tinyusb": {
+      "2026-08-26": 7053
+    },
+    "lance-format/lance": {
+      "2026-08-26": 6971
+    },
+    "superagent-ai/superagent": {
+      "2026-08-26": 6718
+    },
+    "tock/tock": {
+      "2026-08-26": 6420
+    },
+    "cvxpy/cvxpy": {
+      "2026-08-26": 6309
+    },
+    "minishlab/semble": {
+      "2026-08-26": 5953
+    },
+    "rhaiscript/rhai": {
+      "2026-08-26": 5626
+    },
+    "unslothai/notebooks": {
+      "2026-08-26": 5624
+    },
+    "brianpetro/obsidian-smart-connections": {
+      "2026-08-26": 5397
+    },
+    "pytorch/executorch": {
+      "2026-08-26": 4946
+    },
+    "babitmf/bmf": {
+      "2026-08-26": 1034
+    },
+    "rocm/mivisionx": {
+      "2026-08-26": 217
+    },
+    "petercorke/machinevision-toolbox-python": {
+      "2026-08-26": 212
+    },
+    "lifecycle-innovations-limited/claude-ops": {
+      "2026-08-26": 183
+    },
+    "ultralytics/inference": {
+      "2026-08-26": 162
+    },
+    "albumentations-team/albucore": {
+      "2026-08-26": 122
+    },
+    "mediamolder/mediamolder": {
+      "2026-08-26": 108
+    },
+    "yolorouter/yolorouter": {
+      "2026-08-26": 105
+    },
+    "wongkinyiu/generalistyolo": {
+      "2026-08-26": 96
+    },
+    "ircad/sight": {
+      "2026-08-26": 86
+    },
+    "zhangedwin/aiotec": {
+      "2026-08-26": 75
+    },
+    "telekinesis-ai/telekinesis-examples": {
+      "2026-08-26": 74
+    },
+    "alireza787b/pixeagle": {
+      "2026-08-26": 61
+    },
+    "akarasman/yolo-heatmaps": {
+      "2026-08-26": 52
+    },
+    "onuralpszr/cvcamera-mobile": {
+      "2026-08-26": 51
+    },
+    "huggingface/diffusers": {
+      "2026-08-26": 34382
+    },
+    "invoke-ai/invokeai": {
+      "2026-08-26": 28005
+    },
+    "youmind-openlab/awesome-nano-banana-pro-prompts": {
+      "2026-08-26": 13277
+    },
+    "xorbitsai/inference": {
+      "2026-08-26": 9521
+    },
+    "leejet/stable-diffusion.cpp": {
+      "2026-08-26": 6841
+    },
+    "mcmonkeyprojects/swarmui": {
+      "2026-08-26": 4492
+    },
+    "hao-ai-lab/fastvideo": {
+      "2026-08-26": 4062
+    },
+    "off-grid-ai/ogam": {
+      "2026-08-26": 2999
+    },
+    "bghira/simpletuner": {
+      "2026-08-26": 2910
+    },
+    "mflux-community/mflux": {
+      "2026-08-26": 2289
+    },
+    "jakewharton/diffuse": {
+      "2026-08-26": 2184
+    },
+    "intel/auto-round": {
+      "2026-08-26": 1587
+    },
+    "lucidrains/transfusion-pytorch": {
+      "2026-08-26": 1395
+    },
+    "woolverine94/biniou": {
+      "2026-08-26": 1147
+    },
+    "sunchaokun/ppt-design-skill": {
+      "2026-08-26": 970
+    },
+    "hollowstrawberry/kohya-colab": {
+      "2026-08-26": 814
+    },
+    "embraceagi/aigc_interview": {
+      "2026-08-26": 814
+    },
+    "youmind-openlab/ai-image-prompts-skill": {
+      "2026-08-26": 693
+    },
+    "alfredxw/denova": {
+      "2026-08-26": 651
+    },
+    "huggingface/optimum-intel": {
+      "2026-08-26": 615
+    },
+    "wildminder/comfyui-dype": {
+      "2026-08-26": 609
+    },
+    "acedatacloud/nexior": {
+      "2026-08-26": 393
+    },
+    "yohasebe/openai-chat-api-workflow": {
+      "2026-08-26": 319
+    },
+    "mix1009/model-keyword": {
+      "2026-08-26": 269
+    },
+    "etkecc/baibot": {
+      "2026-08-26": 240
+    },
+    "suzumiyaakizuki/danboorusearchonline": {
+      "2026-08-26": 203
+    },
+    "socialinterest/stable-diffusion-elite": {
+      "2026-08-26": 140
+    },
+    "renoir1220/esse": {
+      "2026-08-26": 101
+    },
+    "z1rconium/gpt-image-panel": {
+      "2026-08-26": 97
+    },
+    "doanbactam/awesome-stable-diffusion": {
+      "2026-08-26": 78
+    },
+    "bradpita/win-ai-wheelhouse": {
+      "2026-08-26": 78
+    },
+    "yuji-hatakeyama/opencode-gpt-imagegen": {
+      "2026-08-26": 74
+    },
+    "linux4life1/front-porch-ai": {
+      "2026-08-26": 63
+    },
+    "obsproject/obs-studio": {
+      "2026-08-26": 75455
+    },
+    "ffmpeg/ffmpeg": {
+      "2026-08-26": 63641
+    },
+    "mpv-player/mpv": {
+      "2026-08-26": 36682
+    },
+    "fosrl/pangolin": {
+      "2026-08-26": 22479
+    },
+    "tyrrrz/youtubedownloader": {
+      "2026-08-26": 16001
+    },
+    "freerdp/freerdp": {
+      "2026-08-26": 13589
+    },
+    "microsoft/garnet": {
+      "2026-08-26": 11952
+    },
+    "btbn/ffmpeg-builds": {
+      "2026-08-26": 11549
+    },
+    "aandrew-me/ytdownloader": {
+      "2026-08-26": 10215
+    },
+    "telepresenceio/telepresence": {
+      "2026-08-26": 7288
+    },
+    "flagsmith/flagsmith": {
+      "2026-08-26": 6529
+    },
+    "vincentwei1021/video-shotcraft": {
+      "2026-08-26": 6352
+    },
+    "openshot/openshot-qt": {
+      "2026-08-26": 6198
+    },
+    "huolalatech/page-spy-web": {
+      "2026-08-26": 5622
+    },
+    "liuzhao1225/youdub-webui": {
+      "2026-08-26": 5356
+    },
+    "openclaw/peekaboo": {
+      "2026-08-26": 5051
+    },
+    "anilbeesetti/nextplayer": {
+      "2026-08-26": 4316
+    },
+    "kunkundi/crossdesk": {
+      "2026-08-26": 4259
+    },
+    "hairyhenderson/gomplate": {
+      "2026-08-26": 3200
+    },
+    "devolutions/ironrdp": {
+      "2026-08-26": 3135
+    },
+    "xpra-org/xpra": {
+      "2026-08-26": 2949
+    },
+    "langhuihui/jessibuca": {
+      "2026-08-26": 2892
+    },
+    "kaitranntt/ccs": {
+      "2026-08-26": 2831
+    },
+    "paulpacifico/shutter-encoder": {
+      "2026-08-26": 2686
+    },
+    "owntone/owntone-server": {
+      "2026-08-26": 2544
+    },
+    "chrisbenincasa/tunarr": {
+      "2026-08-26": 2540
+    },
+    "sentriz/gonic": {
+      "2026-08-26": 2516
+    },
+    "zoriya/kyoo": {
+      "2026-08-26": 2508
+    },
+    "synctv-org/synctv": {
+      "2026-08-26": 2474
+    },
+    "lupinemachines/lupine": {
+      "2026-08-26": 2381
+    },
+    "zerolu/awesome-seedance": {
+      "2026-08-26": 2334
+    },
+    "fooyin/fooyin": {
+      "2026-08-26": 2248
+    },
+    "bk138/droidvnc-ng": {
+      "2026-08-26": 2108
+    },
+    "jdx/fnox": {
+      "2026-08-26": 2096
+    },
+    "selkies-project/selkies": {
+      "2026-08-26": 2064
+    },
+    "shellhub-io/shellhub": {
+      "2026-08-26": 2062
+    },
+    "leofan90/awesome-world-models": {
+      "2026-08-26": 1985
+    },
+    "getopenscreen/openscreen": {
+      "2026-08-26": 1933
+    },
+    "youmind-openlab/awesome-seedance-2-prompts": {
+      "2026-08-26": 1893
+    },
+    "mltframework/mlt": {
+      "2026-08-26": 1831
+    },
+    "openkursar/hello-halo": {
+      "2026-08-26": 1686
+    },
+    "tracemachina/nativelink": {
+      "2026-08-26": 1577
+    },
+    "punkpeye/mcp-remote": {
+      "2026-08-26": 1559
+    },
+    "xhunmon/vablog": {
+      "2026-08-26": 1547
+    },
+    "nyakang/nyaterm": {
+      "2026-08-26": 1405
+    },
+    "0xsline/openchatcut": {
+      "2026-08-26": 1379
+    },
+    "analysedecircuit/oxideterm": {
+      "2026-08-26": 1346
+    },
+    "asdfghj1237890/webvideo2nas": {
+      "2026-08-26": 1161
+    },
+    "franklioxygen/mytube": {
+      "2026-08-26": 1142
+    },
+    "chesterra/cccc": {
+      "2026-08-26": 1086
+    },
+    "negarprh/canadian-tech-internships-2027": {
+      "2026-08-26": 1033
+    },
+    "splayer-dev/splayer-next": {
+      "2026-08-26": 967
+    },
+    "zhongfly/mpv-winbuild": {
+      "2026-08-26": 879
+    },
+    "buildbuddy-io/buildbuddy": {
+      "2026-08-26": 785
+    },
+    "buildfarm/buildfarm": {
+      "2026-08-26": 770
+    },
+    "feigecode/navop": {
+      "2026-08-26": 761
+    },
+    "jasonzhu1207/zenconverter": {
+      "2026-08-26": 750
+    },
+    "krpc/krpc": {
+      "2026-08-26": 738
+    },
+    "analogdevicesinc/libiio": {
+      "2026-08-26": 629
+    },
+    "xixihhhh/clipforge": {
+      "2026-08-26": 628
+    },
+    "cartesiancs/cartcut": {
+      "2026-08-26": 589
+    },
+    "tetherto/qvac": {
+      "2026-08-26": 544
+    },
+    "nfriedly/node-unblocker": {
+      "2026-08-26": 514
+    },
+    "usbridge-technologies/usbridge-remote": {
+      "2026-08-26": 492
+    },
+    "bennykok/omg.dev": {
+      "2026-08-26": 485
+    },
+    "chapmanjacobd/library": {
+      "2026-08-26": 480
+    },
+    "zenstory-ai/video-recap-skills": {
+      "2026-08-26": 475
+    },
+    "gudaochangsheng/refalign": {
+      "2026-08-26": 464
+    },
+    "dcouple/pane": {
+      "2026-08-26": 413
+    },
+    "wader/static-ffmpeg": {
+      "2026-08-26": 396
+    },
+    "cutwire-studios/drift": {
+      "2026-08-26": 394
+    },
+    "spupuz/vibenvr": {
+      "2026-08-26": 379
+    },
+    "unitronix/betterdesk": {
+      "2026-08-26": 378
+    },
+    "maurobonfietti/remote-jobs": {
+      "2026-08-26": 377
+    },
+    "mozilla/firefox-devtools-mcp": {
+      "2026-08-26": 376
+    },
+    "winn1y/awesome-human-motion-video-generation": {
+      "2026-08-26": 342
+    },
+    "kanglin/rabbitremotecontrol": {
+      "2026-08-26": 334
+    },
+    "primeintellect-ai/prime": {
+      "2026-08-26": 302
+    },
+    "newo-ether/agora": {
+      "2026-08-26": 287
+    },
+    "dcolinmorgan/herdr-remote": {
+      "2026-08-26": 284
+    },
+    "st0ff3l/fileterm": {
+      "2026-08-26": 275
+    },
+    "blackbelttechnology/pi-agent-dashboard": {
+      "2026-08-26": 253
+    },
+    "witty-suckerpunch492/daihuo-jianshou": {
+      "2026-08-26": 239
+    },
+    "remoc-rs/remoc": {
+      "2026-08-26": 238
+    },
+    "zibo-chen/subnetdesk": {
+      "2026-08-26": 237
+    },
+    "cliply/cliply": {
+      "2026-08-26": 234
+    },
+    "cshum/imagorvideo": {
+      "2026-08-26": 231
+    },
+    "cheshiremew/voxweave": {
+      "2026-08-26": 231
+    },
+    "seroskiid/seroc2": {
+      "2026-08-26": 225
+    },
+    "debugly/fsplayer": {
+      "2026-08-26": 220
+    },
+    "ggml-org/whisper.cpp": {
+      "2026-08-26": 53183
+    },
+    "openbmb/voxcpm": {
+      "2026-08-26": 36128
+    },
+    "drewthomasson/ebook2audiobook": {
+      "2026-08-26": 20047
+    },
+    "nvidia-nemo/speech": {
+      "2026-08-26": 18330
+    },
+    "moonshine-ai/moonshine": {
+      "2026-08-26": 10936
+    },
+    "kyutai-labs/pocket-tts": {
+      "2026-08-26": 9038
+    },
+    "thewh1teagle/vibe": {
+      "2026-08-26": 7196
+    },
+    "openwhispr/openwhispr": {
+      "2026-08-26": 5745
+    },
+    "dograh-hq/dograh": {
+      "2026-08-26": 5501
+    },
+    "dramaclaw/dramaclaw": {
+      "2026-08-26": 4341
+    },
+    "iahispano/applio": {
+      "2026-08-26": 3640
+    },
+    "microsoft/foundry-local": {
+      "2026-08-26": 2521
+    },
+    "pnnbao97/vieneu-tts": {
+      "2026-08-26": 2419
+    },
+    "0xshug0/audio.cpp": {
+      "2026-08-26": 2008
+    },
+    "tickmao/novel": {
+      "2026-08-26": 1889
+    },
+    "typewhisper/typewhisper-mac": {
+      "2026-08-26": 1731
+    },
+    "trymirai/uzu": {
+      "2026-08-26": 1676
+    },
+    "silverstein/minutes": {
+      "2026-08-26": 1453
+    },
+    "andimarafioti/faster-qwen3-tts": {
+      "2026-08-26": 1329
+    },
+    "ratwithacompiler/obs-captions-plugin": {
+      "2026-08-26": 1325
+    },
+    "peteonrails/voxtype": {
+      "2026-08-26": 1242
+    },
+    "basetenlabs/truss": {
+      "2026-08-26": 1194
+    },
+    "googlecloudplatform/vertex-ai-creative-studio": {
+      "2026-08-26": 1192
+    },
+    "goodroot/hyprwhspr": {
+      "2026-08-26": 1175
+    },
+    "kizuna-ai-lab/sokuji": {
+      "2026-08-26": 1130
+    },
+    "whisper-money/whisper-money": {
+      "2026-08-26": 1108
+    },
+    "nobodywho-ooo/nobodywho": {
+      "2026-08-26": 1078
+    },
+    "sgl-project/sglang-omni": {
+      "2026-08-26": 943
+    },
+    "audio8-ai/audio8_tts": {
+      "2026-08-26": 919
+    },
+    "hehehai/voxt": {
+      "2026-08-26": 800
+    },
+    "vocahq/vocalinux": {
+      "2026-08-26": 784
+    },
+    "ardanlabs/kronk": {
+      "2026-08-26": 762
+    },
+    "brycewg/bibi-keyboard": {
+      "2026-08-26": 749
+    },
+    "cryptodmitry/ghost-agent": {
+      "2026-08-26": 748
+    },
+    "fluxions-ai/vui": {
+      "2026-08-26": 747
+    },
+    "bolna-ai/bolna": {
+      "2026-08-26": 744
+    },
+    "rapidaai/voice-ai": {
+      "2026-08-26": 720
+    },
+    "liutaocode/tts-arxiv-daily": {
+      "2026-08-26": 666
+    },
+    "crispstrobe/crispasr": {
+      "2026-08-26": 579
+    },
+    "mx-space/core": {
+      "2026-08-26": 551
+    },
+    "sharrnah/whispering": {
+      "2026-08-26": 539
+    },
+    "wildminder/awesome-ai-voice": {
+      "2026-08-26": 478
+    },
+    "tover0314-w/opentypeless": {
+      "2026-08-26": 476
+    },
+    "dun-sin/whisper": {
+      "2026-08-26": 471
+    },
+    "floe-labs/floe-guard": {
+      "2026-08-26": 434
+    },
+    "elevenlabs/skills": {
+      "2026-08-26": 425
+    },
+    "powerbeef/vocello": {
+      "2026-08-26": 355
+    },
+    "chaitanyaeswarrajeshjakki/gemini-youtube-automation": {
+      "2026-08-26": 327
+    },
+    "sharrnah/whispering-ui": {
+      "2026-08-26": 324
+    },
+    "samchon/ttsc": {
+      "2026-08-26": 317
+    },
+    "djdevil/alertticker-card": {
+      "2026-08-26": 316
+    },
+    "openbmb/ultraeval-audio": {
+      "2026-08-26": 315
+    },
+    "chenshuo2004/cs-board": {
+      "2026-08-26": 304
+    },
+    "vocab-apps/anki-hyper-tts": {
+      "2026-08-26": 279
+    },
+    "quintinshaw/openasr": {
+      "2026-08-26": 253
+    },
+    "island-io/mila": {
+      "2026-08-26": 223
+    },
+    "team-telnyx/ai": {
+      "2026-08-26": 212
+    },
+    "typewhisper/typewhisper-win": {
+      "2026-08-26": 201
+    },
+    "ayutaz/piper-plus": {
+      "2026-08-26": 201
+    },
+    "servicenow/eva": {
+      "2026-08-26": 200
+    },
+    "zeropointnine/tts-audiobook-tool": {
+      "2026-08-26": 196
+    },
+    "sosoj92/jarvis-assistant-vocal": {
+      "2026-08-26": 188
+    },
+    "streamcoreai/streamcore-server": {
+      "2026-08-26": 187
+    },
+    "iffuno/keyboop": {
+      "2026-08-26": 186
+    },
+    "maxazure/video-editing-skill": {
+      "2026-08-26": 180
+    },
+    "bitshank-2338/clicky-windows": {
+      "2026-08-26": 161
+    },
+    "knuckles92/openwhisper": {
+      "2026-08-26": 159
+    },
+    "ahatem/qtranslate": {
+      "2026-08-26": 153
+    },
+    "sebsto/wispr": {
+      "2026-08-26": 148
+    },
+    "mag1cfall/aistudio2api": {
+      "2026-08-26": 141
+    },
+    "pasrom/meeting-transcriber": {
+      "2026-08-26": 139
+    },
+    "juspay/neurolink": {
+      "2026-08-26": 123
+    },
+    "janisbelozerovs-dev/murmur": {
+      "2026-08-26": 120
+    },
+    "eliudmakd782/vocal-craft-studio": {
+      "2026-08-26": 118
+    },
+    "pnnbao97/sea-g2p": {
+      "2026-08-26": 113
+    },
+    "eveningstudy/asmr-dubber": {
+      "2026-08-26": 113
+    },
+    "fypklanfanqie/local-llm-with-character-setting-arknights": {
+      "2026-08-26": 100
+    },
+    "y0sif/whisrs": {
+      "2026-08-26": 94
+    },
+    "reolink/reolink-cli": {
+      "2026-08-26": 89
+    },
+    "dakeqq/automatic-speech-recognition-asr-onnx": {
+      "2026-08-26": 87
+    },
+    "redis/redis": {
+      "2026-08-26": 76116
+    },
+    "prometheus/prometheus": {
+      "2026-08-26": 65828
+    },
+    "nocodb/nocodb": {
+      "2026-08-26": 64732
+    },
+    "gogs/gogs": {
+      "2026-08-26": 47771
+    },
+    "discourse/discourse": {
+      "2026-08-26": 47732
+    },
+    "prisma/prisma": {
+      "2026-08-26": 47568
+    },
+    "duckdb/duckdb": {
+      "2026-08-26": 40624
+    },
+    "drizzle-team/drizzle-orm": {
+      "2026-08-26": 35592
+    },
+    "jumpserver/jumpserver": {
+      "2026-08-26": 31450
+    },
+    "dragonflydb/dragonfly": {
+      "2026-08-26": 31038
+    },
+    "plausible/analytics": {
+      "2026-08-26": 28751
+    },
+    "mongodb/mongo": {
+      "2026-08-26": 28505
+    },
+    "postgrest/postgrest": {
+      "2026-08-26": 27628
+    },
+    "valkey-io/valkey": {
+      "2026-08-26": 26982
+    },
+    "clockworklabs/spacetimedb": {
+      "2026-08-26": 25073
+    },
+    "dolthub/dolt": {
+      "2026-08-26": 24268
+    },
+    "tursodatabase/turso": {
+      "2026-08-26": 24012
+    },
+    "beekeeper-studio/beekeeper-studio": {
+      "2026-08-26": 23509
+    },
+    "timescale/timescaledb": {
+      "2026-08-26": 23418
+    },
+    "pubkey/rxdb": {
+      "2026-08-26": 23365
+    },
+    "postgres/postgres": {
+      "2026-08-26": 21893
+    },
+    "teableio/teable": {
+      "2026-08-26": 21713
+    },
+    "vitessio/vitess": {
+      "2026-08-26": 21246
+    },
+    "gofr-dev/gofr": {
+      "2026-08-26": 20969
+    },
+    "apache/shardingsphere": {
+      "2026-08-26": 20787
+    },
+    "bitwarden/server": {
+      "2026-08-26": 19937
+    },
+    "fastapi/sqlmodel": {
+      "2026-08-26": 18283
+    },
+    "sqlc-dev/sqlc": {
+      "2026-08-26": 18202
+    },
+    "rqlite/rqlite": {
+      "2026-08-26": 17702
+    },
+    "windmill-labs/windmill": {
+      "2026-08-26": 17678
+    },
+    "apache/pouchdb": {
+      "2026-08-26": 17599
+    },
+    "victoriametrics/victoriametrics": {
+      "2026-08-26": 17595
+    },
+    "questdb/questdb": {
+      "2026-08-26": 17279
+    },
+    "tigerbeetle/tigerbeetle": {
+      "2026-08-26": 16906
+    },
+    "tikv/tikv": {
+      "2026-08-26": 16812
+    },
+    "scylladb/scylladb": {
+      "2026-08-26": 15723
+    },
+    "nodebb/nodebb": {
+      "2026-08-26": 15203
+    },
+    "dotnet/efcore": {
+      "2026-08-26": 14779
+    },
+    "documenso/documenso": {
+      "2026-08-26": 14757
+    },
+    "bytebase/bytebase": {
+      "2026-08-26": 14416
+    },
+    "arangodb/arangodb": {
+      "2026-08-26": 14264
+    },
+    "kysely-org/kysely": {
+      "2026-08-26": 14167
+    },
+    "diesel-rs/diesel": {
+      "2026-08-26": 14163
+    },
+    "apache/druid": {
+      "2026-08-26": 14045
+    },
+    "trinodb/trino": {
+      "2026-08-26": 13180
+    },
+    "mealie-recipes/mealie": {
+      "2026-08-26": 13077
+    },
+    "debezium/debezium": {
+      "2026-08-26": 13045
+    },
+    "apache/zookeeper": {
+      "2026-08-26": 12794
+    },
+    "citusdata/citus": {
+      "2026-08-26": 12729
+    },
+    "get-convex/convex-backend": {
+      "2026-08-26": 12431
+    },
+    "mysql/mysql-server": {
+      "2026-08-26": 12403
+    },
+    "encoredev/encore": {
+      "2026-08-26": 12305
+    },
+    "ubicloud/ubicloud": {
+      "2026-08-26": 12252
+    },
+    "elie222/inbox-zero": {
+      "2026-08-26": 12087
+    },
+    "starrocks/starrocks": {
+      "2026-08-26": 12039
+    },
+    "coleifer/peewee": {
+      "2026-08-26": 11986
+    },
+    "dbcli/mycli": {
+      "2026-08-26": 11967
+    },
+    "manticoresoftware/manticoresearch": {
+      "2026-08-26": 11956
+    },
+    "gristlabs/grist-core": {
+      "2026-08-26": 11618
+    },
+    "yugabyte/yugabyte-db": {
+      "2026-08-26": 10498
+    },
+    "getlago/lago": {
+      "2026-08-26": 10391
+    },
+    "oceanbase/oceanbase": {
+      "2026-08-26": 10255
+    },
+    "mongodb/node-mongodb-native": {
+      "2026-08-26": 10174
+    },
+    "apache/cassandra": {
+      "2026-08-26": 10081
+    },
+    "seaql/sea-orm": {
+      "2026-08-26": 9869
+    },
+    "hyperdxio/hyperdx": {
+      "2026-08-26": 9861
+    },
+    "dr5hn/countries-states-cities-database": {
+      "2026-08-26": 9794
+    },
+    "deepseek-ai/deepseek-v3": {
+      "2026-08-26": 89400
+    },
+    "all-hands-ai/openhands": {
+      "2026-08-26": 48900
+    },
+    "microsoft/autogen": {
+      "2026-08-26": 42100
+    },
+    "modelcontextprotocol/servers": {
+      "2026-08-26": 19800
+    },
+    "comfyanonymous/comfyui": {
+      "2026-08-26": 67400
+    },
+    "ggerganov/llama.cpp": {
+      "2026-08-26": 75400
+    },
+    "punkpeye/awesome-mcp-servers": {
+      "2026-08-27": 92858
+    },
+    "realworld-apps/realworld": {
+      "2026-08-27": 84141
+    }
+  },
+  "lastUpdated": "2026-08-27T05:25:44.755Z"
+}
