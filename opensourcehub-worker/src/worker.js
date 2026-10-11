@@ -270,7 +270,7 @@ export default {
       pathname === '/benchmarks' ||
       pathname === '/api/leaderboards/sync'
     ) {
-      const cacheKey = 'LLM_STATS_LEADERBOARD';
+      const cacheKey = 'LLM_STATS_LEADERBOARD_V4';
       const isSyncRequest = pathname === '/api/leaderboards/sync' || url.searchParams.get('refresh') === 'true';
 
       // 1. Check Cloudflare KV Cache if not forcing refresh
@@ -403,27 +403,64 @@ export default {
 
           const name = String(item.name || item.display_name || full.name || id).trim();
           const org = full.organization || item.organization || item.organization_name || 'AI Community';
-          const rawLic = (full.license || item.license || '').toLowerCase();
+          const rawLic = (full.license || item.license || '').toLowerCase().trim();
+          const lowerId = id.toLowerCase();
           const lowerOrg = org.toLowerCase();
 
-          const isOpen =
+          // Official LLM Stats & ZeroEval open-weights classification:
+          // 1. Any model explicitly licensed as 'proprietary' is strictly CLOSED.
+          // 2. Any model with a known open/community license from the official API is OPEN-WEIGHT:
+          //    MIT, Apache, Llama Community, DeepSeek, Kimi, GLM, Gemma, Qwen, Mistral Research,
+          //    NVIDIA Open, Jamba Open, Liquid (LFM), OpenMDW, CC-BY, MNPL, etc.
+          // 3. Models with 'unknown' or missing license are checked against verified open weight IDs.
+          let isOpen = false;
+          if (rawLic === 'proprietary' || rawLic.includes('proprietary')) {
+            isOpen = false;
+          } else if (rawLic && rawLic !== 'unknown') {
+            isOpen = true;
+          } else if (
             item.open_weight === true ||
-            full.is_open === true ||
-            rawLic.includes('mit') ||
-            rawLic.includes('apache') ||
-            rawLic.includes('llama') ||
-            rawLic.includes('open') ||
-            lowerOrg.includes('deepseek') ||
-            lowerOrg.includes('qwen') ||
-            lowerOrg.includes('meta') ||
-            lowerOrg.includes('mistral');
+            item.is_open_weight === true ||
+            item.open_weights === true ||
+            item.is_open === true ||
+            full.is_open === true
+          ) {
+            isOpen = true;
+          } else if (
+            lowerId.startsWith('deepseek') ||
+            lowerId.startsWith('llama') ||
+            lowerId.startsWith('qwen') ||
+            lowerId.startsWith('gemma') ||
+            lowerId.includes('distill') ||
+            lowerId.includes('euryale') ||
+            lowerId.includes('mythomax')
+          ) {
+            isOpen = true;
+          }
 
           let license = '—';
-          if (rawLic.includes('mit')) license = 'MIT';
-          else if (rawLic.includes('apache')) license = 'Apache 2.0';
-          else if (rawLic.includes('llama')) license = 'Llama Community';
-          else if (rawLic.includes('proprietary')) license = 'Proprietary';
-          else if (rawLic) license = rawLic.toUpperCase();
+          if (rawLic && rawLic !== 'unknown') {
+            if (rawLic === 'mit') license = 'MIT';
+            else if (rawLic === 'apache_2_0' || rawLic.includes('apache')) license = 'Apache 2.0';
+            else if (rawLic.includes('llama')) license = 'Llama Community';
+            else if (rawLic.includes('deepseek')) license = 'DeepSeek License';
+            else if (rawLic.includes('kimi')) license = 'Kimi Open License';
+            else if (rawLic.includes('glm')) license = 'GLM Open License';
+            else if (rawLic.includes('gemma')) license = 'Gemma Terms';
+            else if (rawLic.includes('qwen') || rawLic.includes('tongyi')) license = 'Qwen Community';
+            else if (rawLic.includes('mistral')) license = 'Mistral Research';
+            else if (rawLic.includes('nvidia')) license = 'NVIDIA Open';
+            else if (rawLic.includes('jamba')) license = 'Jamba Open';
+            else if (rawLic.includes('lfm')) license = 'Liquid Open';
+            else if (rawLic.includes('openmdw')) license = 'OpenMDW';
+            else if (rawLic.includes('modified_mit')) license = 'Modified MIT';
+            else if (rawLic.includes('creative_commons') || rawLic.includes('cc_by')) license = rawLic.includes('nc') ? 'CC-BY-NC 4.0' : 'CC-BY 4.0';
+            else if (rawLic.includes('mnpl')) license = 'MNPL 0.1';
+            else if (rawLic.includes('proprietary')) license = 'Proprietary';
+            else license = rawLic.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+          } else if (isOpen) {
+            license = 'Open Weights';
+          }
 
           let params = undefined;
           const rawP = full.params ?? item.params ?? item.param_count;
@@ -526,6 +563,7 @@ export default {
           retrievedAt,
           status: 'fresh',
           totalModels: normalizedModels.length,
+          openModelsCount: normalizedModels.filter((m) => m.isOpenWeight).length,
           models: normalizedModels,
           cached: false
         };

@@ -64,12 +64,11 @@ export class KVSearchService {
       };
     }
 
-    // 1. Single production Cloudflare Worker Backend API endpoint (reads VITE_WORKER_URL or fallback)
-    const DEFAULT_WORKER_URL = 'https://opensourcehub-api.living-spatula.workers.dev/search';
+    // 1. Production search API endpoint (reads VITE_WORKER_URL or local /api/search)
     const envWorkerUrl = typeof import.meta !== 'undefined' && (import.meta as any).env ? (import.meta as any).env.VITE_WORKER_URL : undefined;
     const WORKER_ENDPOINT = (envWorkerUrl && typeof envWorkerUrl === 'string' && envWorkerUrl.trim() !== '')
       ? (envWorkerUrl.trim().endsWith('/search') ? envWorkerUrl.trim() : `${envWorkerUrl.trim().replace(/\/+$/, '')}/search`)
-      : DEFAULT_WORKER_URL;
+      : '/api/search';
 
 // Helper function to rank search items based on priorities and keyword boosts
 function rankSearchItems(items: AnyItem[], rawQuery: string): AnyItem[] {

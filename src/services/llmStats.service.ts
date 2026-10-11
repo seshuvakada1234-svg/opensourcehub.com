@@ -3,7 +3,7 @@ import { LLMStatsModel, LLMStatsLeaderboardResponse, LLMStatsDebugInfo } from '.
 const PRIMARY_API_BASE = 'https://api.zeroeval.com';
 const MIRROR_API_BASE = 'https://api.llm-stats.com';
 const LLM_STATS_SOURCE_URL = 'https://llm-stats.com';
-const KV_CACHE_KEY = 'leaderboard:llm_stats_v3';
+const KV_CACHE_KEY = 'leaderboard:llm_stats_v4';
 const KV_CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24-hour TTL
 
 export interface LLMStatsKVCacheEntry {
