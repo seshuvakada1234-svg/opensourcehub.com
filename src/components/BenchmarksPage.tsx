@@ -52,6 +52,23 @@ function formatContextWindow(tokens?: number): string {
   return `${tokens}`;
 }
 
+function formatRelativeOrAbsoluteTime(isoString?: string): string {
+  if (!isoString) return '—';
+  try {
+    const d = new Date(isoString);
+    if (isNaN(d.getTime())) return '—';
+    return d.toLocaleString(undefined, {
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZoneName: 'short'
+    });
+  } catch (_) {
+    return '—';
+  }
+}
+
 export const BenchmarksPage: React.FC<BenchmarksPageProps> = ({
   onSelectTab,
   onSelectModel
@@ -63,62 +80,59 @@ export const BenchmarksPage: React.FC<BenchmarksPageProps> = ({
   const [sortField, setSortField] = useState<SortField>('score');
   const [sortAsc, setSortAsc] = useState<boolean>(false);
 
-  useEffect(() => {
-    let isMounted = true;
-    async function loadData() {
-      setIsLoading(true);
-      try {
-        const res = await apiClient.getLeaderboard();
-        if (isMounted && res) {
-          setLeaderboardData(res);
-        }
-      } catch (err) {
-        console.warn('[BenchmarksPage] Failed to load leaderboard:', err);
-      } finally {
-        if (isMounted) setIsLoading(false);
-      }
-    }
-    loadData();
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
-  const handleRetry = async () => {
+  const fetchData = async (forceRefresh = false) => {
     setIsLoading(true);
+
     try {
-      const res = await apiClient.getLeaderboard(true);
-      if (res) {
-        setLeaderboardData(res);
-      }
-    } catch (e) {
-      console.warn('Retry leaderboard error:', e);
+      const res = await apiClient.getLeaderboard(forceRefresh);
+      setLeaderboardData(res);
+    } catch (err: any) {
+      console.warn('[BenchmarksPage] Failed to load leaderboard:', err);
+      setLeaderboardData({
+        source: 'LLM_STATS',
+        sourceUrl: 'https://llm-stats.com',
+        retrievedAt: new Date().toISOString(),
+        status: 'error',
+        totalModels: 0,
+        openModelsCount: 0,
+        models: [],
+        cached: false,
+        error: err?.message || 'Failed to connect to LLM Stats API'
+      });
     } finally {
       setIsLoading(false);
     }
   };
 
+  useEffect(() => {
+    fetchData(false);
+  }, []);
+
+  const handleRetry = () => {
+    fetchData(true);
+  };
+
   const modelsList = leaderboardData?.models || [];
   const isErrorState = !isLoading && (leaderboardData?.status === 'error' || (modelsList.length === 0 && !isLoading));
 
-  // Category filter selection handler: updates category filter AND sets the appropriate default sort
+  // Category filter selection handler
   const handleFilterChange = (filter: BenchmarkFilter) => {
     setSelectedFilter(filter);
     if (filter === 'reasoning') {
       setSortField('reasoning');
-      setSortAsc(false); // Highest reasoning score first
+      setSortAsc(false);
     } else if (filter === 'coding') {
       setSortField('coding');
-      setSortAsc(false); // Highest coding score first
+      setSortAsc(false);
     } else if (filter === 'math') {
       setSortField('math');
-      setSortAsc(false); // Highest math score first
+      setSortAsc(false);
     } else if (filter === 'speed') {
       setSortField('speed');
-      setSortAsc(false); // Highest throughput (tokens/s) first
+      setSortAsc(false);
     } else if (filter === 'cost') {
       setSortField('price');
-      setSortAsc(true); // Lowest cost ($/M tokens) first
+      setSortAsc(true);
     } else if (filter === 'open') {
       setSortField('score');
       setSortAsc(false);
@@ -234,14 +248,14 @@ export const BenchmarksPage: React.FC<BenchmarksPageProps> = ({
     }
   };
 
-  // Get specific error message from error type
-  const getErrorMessage = () => {
-    if (leaderboardData?.errorType === 'auth') return 'LLM Stats API authentication failed';
-    if (leaderboardData?.errorType === 'forbidden') return 'LLM Stats API access denied';
-    if (leaderboardData?.errorType === 'rate_limit') return 'LLM Stats API rate limit reached';
-    if (leaderboardData?.errorType === 'server') return 'LLM Stats service temporarily unavailable';
-    return leaderboardData?.error || 'Unable to reach LLM Stats';
-  };
+  // Derive dynamic counts and #1 top model
+  const totalModelsCount = modelsList.length;
+  const filteredModelsCount = processedModels.length;
+  const openWeightsCount = useMemo(() => {
+    return modelsList.filter((m) => m.isOpenWeight).length;
+  }, [modelsList]);
+
+  const topModelInView = processedModels[0] || null;
 
   return (
     <div className="max-w-[1350px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 text-slate-800">
@@ -272,16 +286,19 @@ export const BenchmarksPage: React.FC<BenchmarksPageProps> = ({
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-teal-700 transition-colors"
               >
-                <span>Source: <strong className="font-semibold text-slate-700">LLM Stats</strong></span>
+                <span>Source: <strong className="font-semibold text-slate-700">LLM Stats (ZeroEval)</strong></span>
                 <ExternalLink className="w-3 h-3" />
               </a>
             </div>
             <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight">
               Model Benchmark & Performance Leaderboard
             </h1>
+            <p className="text-xs sm:text-sm text-slate-600 max-w-3xl">
+              Authentic foundation model rankings sourced from official ZeroEval evaluations. Benchmark metrics reflect verified scores (GPQA, SWE-bench Verified, AIME 2025) and TrueSkill conservative ratings without normalization multipliers.
+            </p>
           </div>
 
-          {/* Actions */}
+          {/* Action Links */}
           <div className="flex items-center gap-3 shrink-0">
             <a
               href="https://llm-stats.com"
@@ -295,23 +312,31 @@ export const BenchmarksPage: React.FC<BenchmarksPageProps> = ({
           </div>
         </div>
 
-        {/* Dynamic Model Counts & Source Attribution */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-6 pt-6 border-t border-slate-100 text-xs">
+        {/* Dynamic Summary Cards derived from Dataset */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-6 border-t border-slate-100 text-xs">
           <div className="p-3 rounded-lg bg-slate-50 border border-slate-200/80">
-            <p className="text-slate-500 text-[11px] font-semibold uppercase">Evaluated Models</p>
+            <p className="text-slate-500 text-[11px] font-semibold uppercase">Total Models</p>
             <p className="text-lg font-bold text-slate-900 mt-0.5">
-              {isLoading ? '...' : `${modelsList.length} Models`}
+              {isLoading ? '...' : `${totalModelsCount} Models`}
+            </p>
+          </div>
+          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200/80">
+            <p className="text-slate-500 text-[11px] font-semibold uppercase">Visible in View</p>
+            <p className="text-lg font-bold text-teal-700 mt-0.5">
+              {isLoading ? '...' : `${filteredModelsCount} Models`}
             </p>
           </div>
           <div className="p-3 rounded-lg bg-slate-50 border border-slate-200/80">
             <p className="text-slate-500 text-[11px] font-semibold uppercase">Open Weights</p>
             <p className="text-lg font-bold text-emerald-600 mt-0.5">
-              {isLoading ? '...' : `${modelsList.filter((m) => m.isOpenWeight).length} Open`}
+              {isLoading ? '...' : `${openWeightsCount} Open`}
             </p>
           </div>
           <div className="p-3 rounded-lg bg-slate-50 border border-slate-200/80">
-            <p className="text-slate-500 text-[11px] font-semibold uppercase">Source Provider</p>
-            <p className="text-lg font-bold text-teal-700 mt-0.5">LLM Stats</p>
+            <p className="text-slate-500 text-[11px] font-semibold uppercase">Top Ranked (#1)</p>
+            <p className="text-sm font-bold text-slate-900 mt-1 truncate" title={topModelInView ? topModelInView.name : undefined}>
+              {isLoading ? '...' : topModelInView ? `${topModelInView.name} (${topModelInView.score !== undefined ? topModelInView.score.toFixed(1) : '—'})` : '—'}
+            </p>
           </div>
         </div>
       </div>
@@ -324,7 +349,7 @@ export const BenchmarksPage: React.FC<BenchmarksPageProps> = ({
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
-              placeholder="Search by model name, organization (Meta, DeepSeek, Anthropic, Qwen, Google, xAI)..."
+              placeholder="Search by model name or provider (e.g. Anthropic, OpenAI, Meta, DeepSeek, Qwen)..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-9 pr-4 py-2 text-xs rounded-lg border border-slate-200 bg-slate-50/70 text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all"
@@ -345,7 +370,7 @@ export const BenchmarksPage: React.FC<BenchmarksPageProps> = ({
             { id: 'coding', label: 'Coding (SWE-bench)', icon: <Code2 className="w-3.5 h-3.5 text-blue-600" /> },
             { id: 'math', label: 'Math (AIME / GSM8K)', icon: <Calculator className="w-3.5 h-3.5 text-rose-600" /> },
             { id: 'speed', label: 'Fastest Speed', icon: <Zap className="w-3.5 h-3.5 text-amber-500" /> },
-            { id: 'cost', label: 'Lowest Cost', icon: <DollarSign className="w-3.5 h-3.5 text-teal-600" /> }
+            { id: 'cost', label: 'Best Value / Cost', icon: <DollarSign className="w-3.5 h-3.5 text-teal-600" /> }
           ].map((tab) => {
             const isSelected = selectedFilter === tab.id;
             return (
@@ -366,26 +391,26 @@ export const BenchmarksPage: React.FC<BenchmarksPageProps> = ({
         </div>
       </div>
 
-      {/* Main Leaderboard Content */}
+      {/* Main Leaderboard Table */}
       <div className="bg-white border border-slate-200/90 rounded-xl shadow-xs overflow-hidden">
         {isLoading ? (
           <div className="p-12 text-center space-y-3">
             <RefreshCw className="w-6 h-6 text-teal-600 animate-spin mx-auto" />
-            <p className="text-xs text-slate-500 font-medium">Loading verified benchmark scores from LLM Stats...</p>
+            <p className="text-xs text-slate-500 font-medium">Fetching verified benchmark data from LLM Stats...</p>
           </div>
         ) : isErrorState ? (
-          /* Error / Empty State When LLM Stats API is Unavailable */
+          /* Honest Error State with Retry Button */
           <div className="p-12 text-center space-y-4 max-w-lg mx-auto">
             <div className="w-12 h-12 rounded-full bg-rose-50 border border-rose-200 flex items-center justify-center mx-auto text-rose-600">
               <AlertTriangle className="w-6 h-6" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-slate-900">Live leaderboard unavailable</h3>
+              <h3 className="text-base font-bold text-slate-900">LLM Leaderboard Unavailable</h3>
               <p className="text-xs text-rose-700 font-medium mt-1">
-                {getErrorMessage()}
+                {leaderboardData?.error || 'Unable to connect to LLM Stats API'}
               </p>
               <p className="text-xs text-slate-500 mt-2">
-                Connect a valid LLM Stats API source to display verified data.
+                The leaderboard service is temporarily unreachable and no verified cache is available.
               </p>
             </div>
             <div className="pt-2">
@@ -492,7 +517,7 @@ export const BenchmarksPage: React.FC<BenchmarksPageProps> = ({
                     onClick={() => handleSort('speed')}
                   >
                     <div className="flex items-center justify-end gap-1.5">
-                      <span>Speed</span>
+                      <span>Throughput</span>
                       {sortField === 'speed' ? (
                         sortAsc ? <ArrowUp className="w-3.5 h-3.5 text-teal-700 shrink-0 stroke-[2.5]" /> : <ArrowDown className="w-3.5 h-3.5 text-teal-700 shrink-0 stroke-[2.5]" />
                       ) : (
@@ -530,72 +555,65 @@ export const BenchmarksPage: React.FC<BenchmarksPageProps> = ({
                       )}
                     </div>
                   </th>
-                  <th className="py-3 px-4 text-center">Type</th>
+                  <th className="py-3 px-4 text-center">License</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 bg-white">
+              <tbody className="divide-y divide-slate-100 font-normal">
                 {processedModels.map((m, idx) => {
                   const rank = idx + 1;
                   return (
                     <tr
                       key={m.id}
                       onClick={() => handleModelClick(m.name)}
-                      className="hover:bg-teal-50/30 transition-colors cursor-pointer group"
+                      className="hover:bg-teal-50/40 transition-colors cursor-pointer group"
                     >
                       {/* Rank */}
-                      <td className="py-3.5 px-4 text-center font-bold">
-                        <span
-                          className={`inline-flex items-center justify-center w-6 h-6 rounded-md text-xs border ${
-                            rank === 1
-                              ? 'bg-amber-100 text-amber-900 border-amber-300 font-extrabold shadow-2xs'
-                              : rank === 2
-                              ? 'bg-slate-100 text-slate-800 border-slate-300 font-bold'
-                              : rank === 3
-                              ? 'bg-amber-50 text-amber-800 border-amber-200 font-bold'
-                              : 'bg-slate-50 text-slate-600 border-slate-200 font-medium'
-                          }`}
-                        >
-                          {rank}
-                        </span>
+                      <td className="py-3.5 px-4 text-center font-bold text-slate-500">
+                        {rank <= 3 ? (
+                          <span className={`inline-flex items-center justify-center w-6 h-6 rounded-md text-xs ${
+                            rank === 1 ? 'bg-amber-100 text-amber-900 font-extrabold' : rank === 2 ? 'bg-slate-200 text-slate-800' : 'bg-amber-50 text-amber-800'
+                          }`}>
+                            {rank}
+                          </span>
+                        ) : (
+                          rank
+                        )}
                       </td>
 
                       {/* Model & Provider */}
-                      <td className={`py-3.5 px-4 ${sortField === 'name' ? 'bg-teal-50/40 font-medium' : ''}`}>
-                        <div>
-                          <p className="font-semibold text-slate-900 group-hover:text-teal-700 transition-colors">
-                            {m.name}
-                          </p>
-                          <div className="flex items-center gap-2 text-[11px] text-slate-500 mt-0.5">
-                            <span className="font-medium text-slate-600">{m.organization || 'Community'}</span>
-                            {m.parameters && <span>• {m.parameters}B</span>}
-                            <span>• {m.license}</span>
-                          </div>
+                      <td className="py-3.5 px-4">
+                        <div className="font-semibold text-slate-900 group-hover:text-teal-700 transition-colors">
+                          {m.name}
+                        </div>
+                        <div className="text-[11px] text-slate-400 flex items-center gap-1.5 mt-0.5">
+                          <span>{m.organization || 'Community'}</span>
+                          {m.parameters && <span>• {m.parameters}B</span>}
                         </div>
                       </td>
 
-                      {/* Score */}
-                      <td className={`py-3.5 px-4 text-right font-bold text-sm ${sortField === 'score' ? 'bg-teal-50/60 text-teal-950 font-extrabold' : 'text-slate-900'}`}>
+                      {/* LLM Score */}
+                      <td className={`py-3.5 px-4 text-right font-mono font-bold ${sortField === 'score' ? 'bg-teal-50/60 text-teal-950 text-sm' : 'text-slate-900'}`}>
                         {m.score !== undefined ? m.score.toFixed(1) : '—'}
                       </td>
 
                       {/* Reasoning */}
-                      <td className={`py-3.5 px-4 text-right ${sortField === 'reasoning' ? 'bg-teal-50/60 text-teal-950 font-bold text-sm' : 'font-medium text-slate-700'}`}>
+                      <td className={`py-3.5 px-4 text-right font-mono ${sortField === 'reasoning' ? 'bg-teal-50/60 text-teal-950 font-bold' : 'text-slate-700'}`}>
                         {m.reasoning !== undefined ? m.reasoning.toFixed(1) : '—'}
                       </td>
 
                       {/* Coding */}
-                      <td className={`py-3.5 px-4 text-right ${sortField === 'coding' ? 'bg-teal-50/60 text-teal-950 font-bold text-sm' : 'font-medium text-slate-700'}`}>
+                      <td className={`py-3.5 px-4 text-right font-mono ${sortField === 'coding' ? 'bg-teal-50/60 text-teal-950 font-bold' : 'text-slate-700'}`}>
                         {m.coding !== undefined ? m.coding.toFixed(1) : '—'}
                       </td>
 
                       {/* Math */}
-                      <td className={`py-3.5 px-4 text-right ${sortField === 'math' ? 'bg-teal-50/60 text-teal-950 font-bold text-sm' : 'font-medium text-slate-700'}`}>
+                      <td className={`py-3.5 px-4 text-right font-mono ${sortField === 'math' ? 'bg-teal-50/60 text-teal-950 font-bold' : 'text-slate-700'}`}>
                         {m.math !== undefined ? m.math.toFixed(1) : '—'}
                       </td>
 
                       {/* Speed */}
-                      <td className={`py-3.5 px-4 text-right font-mono text-[11px] ${sortField === 'speed' ? 'bg-teal-50/60 text-teal-950 font-bold' : 'text-slate-700'}`}>
-                        {m.speed ? `${m.speed} t/s` : '—'}
+                      <td className={`py-3.5 px-4 text-right font-mono ${sortField === 'speed' ? 'bg-teal-50/60 text-teal-950 font-bold' : 'text-slate-700'}`}>
+                        {m.speed !== undefined && m.speed > 0 ? `${m.speed} t/s` : '—'}
                       </td>
 
                       {/* Price */}
@@ -608,15 +626,15 @@ export const BenchmarksPage: React.FC<BenchmarksPageProps> = ({
                         {formatContextWindow(m.context)}
                       </td>
 
-                      {/* Type Badge */}
+                      {/* License */}
                       <td className="py-3.5 px-4 text-center">
                         {m.isOpenWeight ? (
                           <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
-                            Open Weight
+                            {m.license !== '—' ? m.license : 'Open Weight'}
                           </span>
                         ) : (
                           <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">
-                            Proprietary
+                            {m.license !== '—' ? m.license : 'Proprietary'}
                           </span>
                         )}
                       </td>
@@ -634,18 +652,23 @@ export const BenchmarksPage: React.FC<BenchmarksPageProps> = ({
         <div className="flex items-center gap-2">
           <ShieldCheck className="w-4 h-4 text-teal-600 shrink-0" />
           <span>
-            Data is retrieved from <strong>LLM Stats</strong> via verified benchmark evaluations, live model latency probes, and standardized pricing metrics.
+            Benchmark scores are verified by <strong>LLM Stats / ZeroEval</strong>. Missing evaluations display <strong>—</strong> without synthetic estimates.
           </span>
         </div>
-        <a
-          href="https://llm-stats.com"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="font-semibold text-teal-700 hover:text-teal-900 hover:underline inline-flex items-center gap-1 shrink-0"
-        >
-          <span>Source: LLM Stats</span>
-          <ExternalLink className="w-3 h-3" />
-        </a>
+        <div className="flex items-center gap-4 shrink-0">
+          <span className="text-slate-400">
+            Last sync: {formatRelativeOrAbsoluteTime(leaderboardData?.retrievedAt)}
+          </span>
+          <a
+            href="https://llm-stats.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-teal-700 hover:text-teal-900 hover:underline inline-flex items-center gap-1"
+          >
+            <span>LLM Stats Source</span>
+            <ExternalLink className="w-3 h-3" />
+          </a>
+        </div>
       </div>
     </div>
   );

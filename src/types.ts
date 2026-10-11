@@ -95,7 +95,7 @@ export interface LLMStatsLeaderboardResponse {
   sourceUrl: string;
   retrievedAt: string;
   sourceUpdatedAt?: string;
-  status: 'fresh' | 'stale' | 'error' | 'ok';
+  status: 'fresh' | 'cached' | 'stale' | 'error' | 'ok';
   totalModels: number;
   openModelsCount?: number;
   models: LLMStatsModel[];

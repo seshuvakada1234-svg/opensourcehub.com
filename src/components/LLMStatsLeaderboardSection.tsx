@@ -1,5 +1,19 @@
 import React, { useState, useEffect } from 'react';
-import { Trophy, Award, ExternalLink, ArrowRight, Sparkles, Cpu, Brain, Code2, Calculator, Zap, DollarSign, CheckCircle2, Layers, Globe } from 'lucide-react';
+import {
+  Trophy,
+  ExternalLink,
+  ArrowRight,
+  Sparkles,
+  Brain,
+  Code2,
+  Calculator,
+  Zap,
+  DollarSign,
+  CheckCircle2,
+  Globe,
+  RefreshCw,
+  AlertTriangle
+} from 'lucide-react';
 import { LLMStatsModel, LLMStatsLeaderboardResponse } from '../types';
 import { llmStatsService } from '../services/llmStats.service';
 import { apiClient } from '../services/apiClient';
@@ -49,7 +63,7 @@ const CATEGORIES: CategoryConfig[] = [
     id: 'coding',
     label: 'Best Coding',
     shortLabel: 'Coding',
-    description: 'Software engineering evaluations and real-world repository benchmark performance (SWE-bench)',
+    description: 'Software engineering evaluations and repository benchmark performance (SWE-bench)',
     icon: <Code2 className="w-4 h-4 text-blue-600" />,
     metricLabel: 'Coding'
   },
@@ -57,7 +71,7 @@ const CATEGORIES: CategoryConfig[] = [
     id: 'math',
     label: 'Best Math',
     shortLabel: 'Math',
-    description: 'Complex mathematical problem solving and symbolic reasoning (GSM8K)',
+    description: 'Complex mathematical problem solving and symbolic reasoning (AIME / GSM8K)',
     icon: <Calculator className="w-4 h-4 text-rose-600" />,
     metricLabel: 'Math'
   },
@@ -79,6 +93,23 @@ const CATEGORIES: CategoryConfig[] = [
   }
 ];
 
+function formatTime(isoString?: string): string {
+  if (!isoString) return '—';
+  try {
+    const d = new Date(isoString);
+    if (isNaN(d.getTime())) return '—';
+    return d.toLocaleString(undefined, {
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZoneName: 'short'
+    });
+  } catch (_) {
+    return '—';
+  }
+}
+
 export const LLMStatsLeaderboardSection: React.FC<LLMStatsLeaderboardSectionProps> = ({
   onSelectTab,
   onSelectModel
@@ -87,37 +118,43 @@ export const LLMStatsLeaderboardSection: React.FC<LLMStatsLeaderboardSectionProp
   const [leaderboardData, setLeaderboardData] = useState<LLMStatsLeaderboardResponse | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  useEffect(() => {
-    let isMounted = true;
+  const loadData = async (forceRefresh = false) => {
+    setIsLoading(true);
 
-    async function loadData() {
-      setIsLoading(true);
-      try {
-        const res = await apiClient.getLeaderboard();
-        if (isMounted && res && res.models && res.models.length > 0) {
-          setLeaderboardData(res);
-        }
-      } catch (err) {
-        console.warn('[LLMStatsLeaderboardSection] Error loading leaderboard:', err);
-      } finally {
-        if (isMounted) setIsLoading(false);
-      }
+    try {
+      const res = await apiClient.getLeaderboard(forceRefresh);
+      setLeaderboardData(res);
+    } catch (err: any) {
+      console.warn('[LLMStatsLeaderboardSection] Error loading leaderboard:', err);
+      setLeaderboardData({
+        source: 'LLM_STATS',
+        sourceUrl: 'https://llm-stats.com',
+        retrievedAt: new Date().toISOString(),
+        status: 'error',
+        totalModels: 0,
+        openModelsCount: 0,
+        models: [],
+        cached: false,
+        error: err?.message || 'Failed to load leaderboard data'
+      });
+    } finally {
+      setIsLoading(false);
     }
+  };
 
-    loadData();
-    return () => {
-      isMounted = false;
-    };
+  useEffect(() => {
+    loadData(false);
   }, []);
 
   const currentCategoryConfig = CATEGORIES.find((c) => c.id === activeCategory) || CATEGORIES[0];
   const allModels = leaderboardData?.models || [];
   const topModels = llmStatsService.getTopRankedModels(allModels, activeCategory, 6);
+  const isErrorState = !isLoading && (leaderboardData?.status === 'error' || (allModels.length === 0 && !isLoading));
 
   const getMetricValue = (model: LLMStatsModel, cat: LeaderboardCategory): string => {
     switch (cat) {
       case 'speed':
-        return model.speed !== undefined ? `${model.speed} t/s` : '—';
+        return model.speed !== undefined && model.speed > 0 ? `${model.speed} t/s` : '—';
       case 'cost':
         return model.inputPricePerMillion !== undefined ? `$${model.inputPricePerMillion.toFixed(2)}` : '—';
       case 'reasoning':
@@ -152,9 +189,6 @@ export const LLMStatsLeaderboardSection: React.FC<LLMStatsLeaderboardSectionProp
       <div className="flex flex-col md:flex-row md:items-end justify-between mb-6 gap-4 border-b border-slate-200/80 pb-5">
         <div>
           <div className="flex items-center gap-2 mb-2 flex-wrap">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200">
-              <Sparkles className="w-3 h-3 text-teal-600" /> Live LLM Rankings
-            </span>
             <a
               href="https://llm-stats.com"
               target="_blank"
@@ -169,7 +203,7 @@ export const LLMStatsLeaderboardSection: React.FC<LLMStatsLeaderboardSectionProp
             Model Benchmark Leaderboard
           </h2>
           <p className="text-sm text-slate-600 mt-1 max-w-2xl">
-            Live accuracy, throughput, and pricing evaluations verified by LLM Stats across frontier and open-weight foundation models.
+            Authentic accuracy, throughput, and pricing evaluations verified by LLM Stats across frontier and open-weight foundation models.
           </p>
         </div>
 
@@ -217,7 +251,7 @@ export const LLMStatsLeaderboardSection: React.FC<LLMStatsLeaderboardSectionProp
         </span>
       </div>
 
-      {/* Loading Skeleton / Empty State / Cards Grid */}
+      {/* Loading Skeleton / Error State / Empty State / Cards Grid */}
       {isLoading ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {[1, 2, 3, 4, 5, 6].map((i) => (
@@ -232,6 +266,21 @@ export const LLMStatsLeaderboardSection: React.FC<LLMStatsLeaderboardSectionProp
               <div className="h-8 bg-slate-100 rounded" />
             </div>
           ))}
+        </div>
+      ) : isErrorState ? (
+        <div className="text-center py-12 border border-dashed border-rose-200 rounded-xl bg-rose-50/40 p-6">
+          <AlertTriangle className="w-6 h-6 text-rose-500 mx-auto mb-2" />
+          <p className="text-sm font-semibold text-slate-800">Leaderboard Data Currently Unavailable</p>
+          <p className="text-xs text-slate-500 mt-1 max-w-md mx-auto">
+            {leaderboardData?.error || 'Unable to connect to LLM Stats API. Please verify network access.'}
+          </p>
+          <button
+            onClick={() => loadData(true)}
+            className="mt-4 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold shadow-xs transition cursor-pointer"
+          >
+            <RefreshCw className="w-3 h-3" />
+            <span>Retry Connection</span>
+          </button>
         </div>
       ) : topModels.length === 0 ? (
         <div className="text-center py-12 border border-dashed border-slate-300 rounded-xl bg-white">
@@ -318,7 +367,7 @@ export const LLMStatsLeaderboardSection: React.FC<LLMStatsLeaderboardSectionProp
                           : `${Math.round(model.context / 1000)}k ctx`}
                       </span>
                     )}
-                    {model.speed && (
+                    {model.speed !== undefined && model.speed > 0 && (
                       <span className="text-[11px] px-2 py-0.5 rounded bg-amber-50 text-amber-800 font-mono">
                         {model.speed} t/s
                       </span>
@@ -357,10 +406,10 @@ export const LLMStatsLeaderboardSection: React.FC<LLMStatsLeaderboardSectionProp
       <div className="mt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
         <div className="flex items-center gap-1.5">
           <CheckCircle2 className="w-3.5 h-3.5 text-teal-600" />
-          <span>Scores and performance metrics sourced directly from <strong>LLM Stats</strong> via verified benchmarks.</span>
+          <span>Scores and performance metrics sourced directly from <strong>LLM Stats / ZeroEval</strong>.</span>
         </div>
         <div className="flex items-center gap-2">
-          <span>Updated: {leaderboardData?.retrievedAt ? new Date(leaderboardData.retrievedAt).toLocaleDateString() : 'Live'}</span>
+          <span>Last sync: {formatTime(leaderboardData?.retrievedAt)}</span>
         </div>
       </div>
     </section>

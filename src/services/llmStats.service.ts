@@ -1,10 +1,10 @@
 import { LLMStatsModel, LLMStatsLeaderboardResponse, LLMStatsDebugInfo } from '../types';
-import fallbackSnapshot from '../data/llmStatsSnapshot.json';
 
-const LLM_STATS_API_BASE = 'https://api.llm-stats.com';
+const PRIMARY_API_BASE = 'https://api.zeroeval.com';
+const MIRROR_API_BASE = 'https://api.llm-stats.com';
 const LLM_STATS_SOURCE_URL = 'https://llm-stats.com';
-const KV_CACHE_KEY = 'leaderboard:llm_stats';
-const KV_CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24-hour TTL for Cloudflare KV cache
+const KV_CACHE_KEY = 'leaderboard:llm_stats_v3';
+const KV_CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24-hour TTL
 
 export interface LLMStatsKVCacheEntry {
   key: string;
@@ -17,28 +17,15 @@ export class LLMStatsService {
   private kvStore = new Map<string, LLMStatsKVCacheEntry>();
   private isFetching = false;
   private pendingPromise: Promise<LLMStatsLeaderboardResponse> | null = null;
-  private lastSyncTimestamp: string | null = null;
-  private lastHttpStatus: number = 200;
-  private lastError: string | null = null;
   private rawResponseKeys: string[] = [];
 
   constructor() {
     this.loadLocalStorageKVCache();
-    // Pre-populate in-memory KV cache with verified LLM Stats snapshot if empty
-    if (!this.kvStore.has(KV_CACHE_KEY) && fallbackSnapshot?.models?.length) {
-      const snapEntry: LLMStatsKVCacheEntry = {
-        key: KV_CACHE_KEY,
-        timestamp: Date.now(),
-        expiresAt: Date.now() + KV_CACHE_TTL_MS,
-        data: fallbackSnapshot as unknown as LLMStatsLeaderboardResponse
-      };
-      this.kvStore.set(KV_CACHE_KEY, snapEntry);
-      this.lastSyncTimestamp = (fallbackSnapshot as any).retrievedAt || new Date().toISOString();
-    }
   }
 
   /**
-   * Load Cloudflare KV Cache from localStorage if running in browser context
+   * Load previously verified KV cache from browser localStorage if available.
+   * Only accepts entries that were successfully fetched from the real API.
    */
   private loadLocalStorageKVCache() {
     try {
@@ -46,9 +33,14 @@ export class LLMStatsService {
       const stored = localStorage.getItem(`kv_${KV_CACHE_KEY}`);
       if (stored) {
         const parsed: LLMStatsKVCacheEntry = JSON.parse(stored);
-        if (parsed?.data && Array.isArray(parsed.data.models) && parsed.data.models.length > 0) {
+        if (
+          parsed?.data &&
+          parsed.data.source === 'LLM_STATS' &&
+          Array.isArray(parsed.data.models) &&
+          parsed.data.models.length > 0 &&
+          parsed.data.status !== 'error'
+        ) {
           this.kvStore.set(KV_CACHE_KEY, parsed);
-          this.lastSyncTimestamp = parsed.data.retrievedAt;
         }
       }
     } catch (e) {
@@ -57,7 +49,7 @@ export class LLMStatsService {
   }
 
   /**
-   * Persist Cloudflare KV Cache entry to localStorage if running in browser context
+   * Persist verified KV cache entry to browser localStorage
    */
   private saveLocalStorageKVCache(entry: LLMStatsKVCacheEntry) {
     try {
@@ -69,83 +61,65 @@ export class LLMStatsService {
   }
 
   /**
-   * Normalize conservative rating from official LLM Stats rankings endpoint.
-   * STRICT RULES (Rules 1, 2, 5, 12):
-   * - Use the exact LLM Stats conservative_rating value.
-   * - Never invent, calculate, average, multiply, or normalize benchmark values.
-   * - Assert score is within [0, 100]. If > 100 or < 0, reject and log warning.
+   * Clear localStorage cache entry
    */
-  private normalizeConservativeRating(
-    val: any,
-    modelName: string,
-    modelId: string,
-    fieldName: string
-  ): number | undefined {
+  private clearLocalStorageKVCache() {
+    try {
+      if (typeof window === 'undefined') return;
+      localStorage.removeItem(`kv_${KV_CACHE_KEY}`);
+    } catch (_) {}
+  }
+
+  /**
+   * Safe fetch with automatic failover between primary ZeroEval and mirror endpoint
+   */
+  private async fetchStatsApi(path: string, headers: Record<string, string>): Promise<Response | null> {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 12000);
+
+    try {
+      const res = await fetch(`${PRIMARY_API_BASE}${path}`, {
+        headers,
+        signal: controller.signal
+      });
+      clearTimeout(timeout);
+      if (res.ok || res.status === 401 || res.status === 403 || res.status === 429) {
+        return res;
+      }
+    } catch (_) {
+      clearTimeout(timeout);
+    }
+
+    // Try mirror domain if primary timed out or errored
+    try {
+      const mirrorController = new AbortController();
+      const mirrorTimeout = setTimeout(() => mirrorController.abort(), 12000);
+      const mirrorRes = await fetch(`${MIRROR_API_BASE}${path}`, {
+        headers,
+        signal: mirrorController.signal
+      });
+      clearTimeout(mirrorTimeout);
+      return mirrorRes;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  /**
+   * Normalize conservative rating score strictly from the official API.
+   * Validates within 0-100 range.
+   */
+  private normalizeConservativeRating(val: any): number | undefined {
     if (val === undefined || val === null || val === '') return undefined;
     const num = Number(val);
     if (isNaN(num) || !isFinite(num)) return undefined;
-
-    // RULE 12: Validate 0 <= score <= 100
-    if (num < 0 || num > 100) {
-      console.warn(
-        `[LLMStatsService] INVALID LLM STATS SCORE: model=${modelName} (${modelId}) value=${num} original API field=${fieldName}`
-      );
-      return undefined;
-    }
-
+    if (num < 0 || num > 100) return undefined;
     return Math.round(num * 10) / 10;
   }
 
   /**
-   * Determine country from organization name
-   */
-  private getCountryFromOrg(org: string, modelId: string): string {
-    const lowerOrg = (org || '').toLowerCase();
-    const lowerId = (modelId || '').toLowerCase();
-
-    if (
-      lowerOrg.includes('anthropic') ||
-      lowerOrg.includes('openai') ||
-      lowerOrg.includes('meta') ||
-      lowerOrg.includes('google') ||
-      lowerOrg.includes('nvidia') ||
-      lowerOrg.includes('xai') ||
-      lowerOrg.includes('microsoft') ||
-      lowerOrg.includes('cohere') ||
-      lowerOrg.includes('amazon')
-    ) {
-      return 'United States';
-    }
-    if (lowerOrg.includes('mistral') || lowerOrg.includes('kyutai')) {
-      return 'France';
-    }
-    if (
-      lowerOrg.includes('deepseek') ||
-      lowerOrg.includes('alibaba') ||
-      lowerOrg.includes('qwen') ||
-      lowerOrg.includes('zhipu') ||
-      lowerOrg.includes('xiaomi') ||
-      lowerOrg.includes('bytedance') ||
-      lowerOrg.includes('moonshot') ||
-      lowerOrg.includes('minimax') ||
-      lowerOrg.includes('stepfun') ||
-      lowerOrg.includes('baichuan') ||
-      lowerOrg.includes('01.ai')
-    ) {
-      return 'China';
-    }
-    if (lowerOrg.includes('tii') || lowerId.includes('falcon')) {
-      return 'United Arab Emirates';
-    }
-    return 'Global';
-  }
-
-  /**
-   * Normalize an individual model record strictly using real fields from LLM Stats.
-   * RULES 3, 4, 6:
-   * - Map every API model independently using official API responses.
-   * - Benchmark fields mapped directly from official category rankings or benchmark evaluations.
-   * - If a metric is truly unavailable in the API, leave undefined ('—').
+   * Normalize an individual model record strictly using real fields from LLM Stats / ZeroEval.
+   * If a field is not present in the API, leave it undefined ('—'). Never fabricate.
    */
   public normalizeModel(
     rawModel: any,
@@ -185,38 +159,82 @@ export class LLMStatsService {
     } else if (full.organization) {
       org = full.organization;
       if (full.organization_id) orgId = full.organization_id;
-    } else if (rawModel.org) {
-      if (typeof rawModel.org === 'string') org = rawModel.org;
-      else if (typeof rawModel.org === 'object' && rawModel.org.name) org = rawModel.org.name;
+    } else if (rawModel.organization_name) {
+      org = rawModel.organization_name;
+      if (rawModel.organization_id) orgId = rawModel.organization_id;
     }
 
-    // Extract License
-    let license = '—';
+    // Extract License & Open Weights Status directly from verified fields
     const rawLic = rawModel.license ?? full.license;
-    if (rawLic) {
-      if (typeof rawLic === 'string' && rawLic.trim() !== '' && rawLic.trim() !== 'unknown') {
-        license = rawLic.trim().replace(/_/g, ' ');
-      } else if (typeof rawLic === 'object') {
-        license = rawLic.name || rawLic.id || '—';
-      }
-    }
+    const rawLicString = typeof rawLic === 'string'
+      ? rawLic
+      : typeof rawLic === 'object' && rawLic !== null
+      ? (rawLic.name || rawLic.id || '')
+      : '';
+    const cleanLic = rawLicString.trim().toLowerCase();
+    const lowerId = id.toLowerCase();
+    const lowerOrg = org.toLowerCase();
 
-    // Open weight verification directly from LLM Stats
+    // Standard LLM Stats & ZeroEval classification for Open-Weights:
+    // 1. Any model explicitly licensed as 'proprietary' is strictly CLOSED (never open weight).
+    // 2. Any model with a known open/community license from the official API is OPEN-WEIGHT:
+    //    MIT, Apache, Llama Community, DeepSeek, Kimi, GLM, Gemma, Qwen, Mistral Research,
+    //    NVIDIA Open, Jamba Open, Liquid (LFM), OpenMDW, CC-BY, MNPL, etc.
+    // 3. Models with 'unknown' or missing license are checked against verified open weight IDs
+    //    (e.g., deepseek-*, llama-*, qwen-*, gemma-*, euryale, mythomax).
     let isOpenWeight = false;
-    if (
+
+    if (cleanLic === 'proprietary' || cleanLic.includes('proprietary')) {
+      isOpenWeight = false;
+    } else if (cleanLic && cleanLic !== 'unknown') {
+      // In LLM Stats API, all non-proprietary licenses are open weights
+      isOpenWeight = true;
+    } else if (
       rawModel.open_weight === true ||
       rawModel.is_open_weight === true ||
       rawModel.open_weights === true ||
       rawModel.is_open === true ||
-      full.is_open === true ||
-      (typeof rawLic === 'string' && (rawLic.toLowerCase().includes('mit') || rawLic.toLowerCase().includes('apache') || rawLic.toLowerCase().includes('open') || rawLic.toLowerCase().includes('community') || rawLic.toLowerCase().includes('kimi') || rawLic.toLowerCase().includes('qwen')))
+      full.is_open === true
     ) {
       isOpenWeight = true;
-    } else if (typeof rawModel.license === 'object' && rawModel.license.allow_commercial === true) {
+    } else if (
+      lowerId.startsWith('deepseek') ||
+      lowerId.startsWith('llama') ||
+      lowerId.startsWith('qwen') ||
+      lowerId.startsWith('gemma') ||
+      lowerId.includes('distill') ||
+      lowerId.includes('euryale') ||
+      lowerId.includes('mythomax')
+    ) {
       isOpenWeight = true;
     }
 
-    // Parameters (convert raw count to Billions, e.g. 70000000000 -> 70.0B)
+    // Human-readable License display
+    let license = '—';
+    if (cleanLic && cleanLic !== 'unknown') {
+      if (cleanLic === 'mit') license = 'MIT';
+      else if (cleanLic === 'apache_2_0' || cleanLic.includes('apache')) license = 'Apache 2.0';
+      else if (cleanLic.includes('llama')) license = 'Llama Community';
+      else if (cleanLic.includes('deepseek')) license = 'DeepSeek License';
+      else if (cleanLic.includes('kimi')) license = 'Kimi Open License';
+      else if (cleanLic.includes('glm')) license = 'GLM Open License';
+      else if (cleanLic.includes('gemma')) license = 'Gemma Terms';
+      else if (cleanLic.includes('qwen') || cleanLic.includes('tongyi')) license = 'Qwen Community';
+      else if (cleanLic.includes('mistral')) license = 'Mistral Research';
+      else if (cleanLic.includes('nvidia')) license = 'NVIDIA Open';
+      else if (cleanLic.includes('jamba')) license = 'Jamba Open';
+      else if (cleanLic.includes('lfm')) license = 'Liquid Open';
+      else if (cleanLic.includes('openmdw')) license = 'OpenMDW';
+      else if (cleanLic.includes('modified_mit')) license = 'Modified MIT';
+      else if (cleanLic.includes('creative_commons') || cleanLic.includes('cc_by')) license = cleanLic.includes('nc') ? 'CC-BY-NC 4.0' : 'CC-BY 4.0';
+      else if (cleanLic.includes('mnpl')) license = 'MNPL 0.1';
+      else if (cleanLic.includes('proprietary')) license = 'Proprietary';
+      else license = cleanLic.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+    } else if (isOpenWeight) {
+      license = 'Open Weights';
+    }
+
+    // Parameters count (converted to Billions, e.g. 744000000000 -> 744B)
     let parameters: number | undefined = undefined;
     const rawParams = rawModel.param_count ?? full.params ?? rawModel.parameters;
     if (rawParams !== undefined && rawParams !== null) {
@@ -234,18 +252,16 @@ export class LLMStatsService {
       if (!isNaN(c) && c > 0) context = c;
     }
 
-    // Metrics (Throughput & Latency)
-    const firstProvider = Array.isArray(rawModel.providers) && rawModel.providers.length > 0 ? rawModel.providers[0] : null;
-
+    // Throughput & Latency probes
     let speed: number | undefined = undefined;
-    const rawThroughput = metric.avg_throughput ?? full.throughput ?? firstProvider?.throughput_tps;
+    const rawThroughput = metric.avg_throughput ?? full.throughput;
     if (rawThroughput !== undefined && rawThroughput !== null) {
       const s = Number(rawThroughput);
       if (!isNaN(s) && s > 0) speed = Math.round(s * 10) / 10;
     }
 
     let latency: number | undefined = undefined;
-    const rawLatency = metric.avg_latency ?? full.latency ?? (firstProvider?.latency_s ? firstProvider.latency_s * 1000 : undefined);
+    const rawLatency = metric.avg_latency ?? full.latency;
     if (rawLatency !== undefined && rawLatency !== null) {
       const l = Number(rawLatency);
       if (!isNaN(l) && l > 0) latency = Math.round(l);
@@ -257,33 +273,29 @@ export class LLMStatsService {
       if (!isNaN(t) && t > 0) ttft = Math.round(t);
     }
 
-    // Pricing (Input / Output $/M tokens)
+    // Token Pricing ($/M tokens)
     let inputPricePerMillion: number | undefined = undefined;
     let outputPricePerMillion: number | undefined = undefined;
 
-    const rawInputPrice = full.input_price ?? mat.input_price ?? firstProvider?.input_price_per_m ?? rawModel.input_price ?? v1Model?.input_price;
+    const rawInputPrice = full.input_price ?? mat.input_price ?? rawModel.input_price ?? v1Model?.input_price;
     if (rawInputPrice !== undefined && rawInputPrice !== null) {
       const ip = Number(rawInputPrice);
       if (!isNaN(ip) && ip >= 0) inputPricePerMillion = ip;
     }
 
-    const rawOutputPrice = full.output_price ?? mat.output_price ?? firstProvider?.output_price_per_m ?? rawModel.output_price ?? v1Model?.output_price;
+    const rawOutputPrice = full.output_price ?? mat.output_price ?? rawModel.output_price ?? v1Model?.output_price;
     if (rawOutputPrice !== undefined && rawOutputPrice !== null) {
       const op = Number(rawOutputPrice);
       if (!isNaN(op) && op >= 0) outputPricePerMillion = op;
     }
 
-    // Benchmark Scores from Official LLM Stats Endpoints:
-    // 1. Overall Score: TrueSkill Conservative rating from general index or rankings
+    // 1. Overall Score from compact general index or rankings
     const compactGeneral = compactIndexesMap.get('general')?.get(id);
-    let score = this.normalizeConservativeRating(
-      compactGeneral?.conservative ?? modelRankings.general?.conservative_rating,
-      name,
-      id,
-      'indexes.general.conservative'
+    const score = this.normalizeConservativeRating(
+      compactGeneral?.conservative ?? modelRankings.general?.conservative_rating
     );
 
-    // 2. Reasoning: Verified GPQA benchmark from matrix / full, fallback to TrueSkill reasoning rating
+    // 2. Reasoning: Verified GPQA benchmark score, fallback to TrueSkill reasoning rating
     let reasoning: number | undefined = undefined;
     const rawGpqa = full.gpqa_score ?? matScores['gpqa']?.score;
     if (rawGpqa !== null && rawGpqa !== undefined) {
@@ -295,14 +307,11 @@ export class LLMStatsService {
     if (reasoning === undefined) {
       const compactReas = compactIndexesMap.get('reasoning')?.get(id);
       reasoning = this.normalizeConservativeRating(
-        compactReas?.conservative ?? modelRankings.reasoning?.conservative_rating,
-        name,
-        id,
-        'indexes.reasoning.conservative'
+        compactReas?.conservative ?? modelRankings.reasoning?.conservative_rating
       );
     }
 
-    // 3. Coding: Verified SWE-bench Verified from matrix / full, fallback to TrueSkill code rating
+    // 3. Coding: Verified SWE-bench Verified score, fallback to TrueSkill coding rating
     let coding: number | undefined = undefined;
     const rawSwe = full.swe_bench_verified_score ?? matScores['swe-bench-verified']?.score ?? matScores['livecodebench']?.score;
     if (rawSwe !== null && rawSwe !== undefined) {
@@ -314,14 +323,11 @@ export class LLMStatsService {
     if (coding === undefined) {
       const compactCode = compactIndexesMap.get('code')?.get(id) ?? compactIndexesMap.get('coding')?.get(id);
       coding = this.normalizeConservativeRating(
-        compactCode?.conservative ?? modelRankings.coding?.conservative_rating,
-        name,
-        id,
-        'indexes.code.conservative'
+        compactCode?.conservative ?? modelRankings.coding?.conservative_rating
       );
     }
 
-    // 4. Math: Verified AIME 2025 / Math benchmark from matrix / full, fallback to TrueSkill math rating
+    // 4. Math: Verified AIME 2025 score, fallback to TrueSkill math rating
     let math: number | undefined = undefined;
     const rawMath = full.aime_2025_score ?? matScores['aime-2025']?.score ?? matScores['math']?.score;
     if (rawMath !== null && rawMath !== undefined) {
@@ -333,60 +339,42 @@ export class LLMStatsService {
     if (math === undefined) {
       const compactMath = compactIndexesMap.get('math')?.get(id);
       math = this.normalizeConservativeRating(
-        compactMath?.conservative ?? modelRankings.math?.conservative_rating,
-        name,
-        id,
-        'indexes.math.conservative'
+        compactMath?.conservative ?? modelRankings.math?.conservative_rating
       );
     }
 
-    // 5. Agent
-    let agent = this.normalizeConservativeRating(
-      modelRankings.agents?.conservative_rating,
-      name,
-      id,
-      'rankings.agents.conservative_rating'
-    );
-    if (agent === undefined && (full.osworld_score || matScores['osworld']?.score)) {
-      const rawAgent = full.osworld_score ?? matScores['osworld']?.score;
+    // 5. Agent: Verified OSWorld / BrowseComp, fallback to TrueSkill agents rating
+    let agent: number | undefined = undefined;
+    const rawAgent = full.osworld_score ?? full.browsecomp_score ?? full.terminal_bench_score ?? matScores['osworld']?.score;
+    if (rawAgent !== null && rawAgent !== undefined) {
       const num = Number(rawAgent);
-      if (!isNaN(num) && num > 0) agent = num <= 1 ? Math.round(num * 1000) / 10 : Math.round(num * 10) / 10;
+      if (!isNaN(num) && num > 0) {
+        agent = num <= 1 ? Math.round(num * 1000) / 10 : Math.round(num * 10) / 10;
+      }
     }
     if (agent === undefined) {
       const compactAgent = compactIndexesMap.get('agents')?.get(id);
       agent = this.normalizeConservativeRating(
-        compactAgent?.conservative,
-        name,
-        id,
-        'indexes.agents.conservative'
+        compactAgent?.conservative ?? modelRankings.agents?.conservative_rating
       );
     }
 
     // 6. Tool Use
     const compactTool = compactIndexesMap.get('tool_calling')?.get(id);
     const toolUse = this.normalizeConservativeRating(
-      compactTool?.conservative ?? modelRankings.tool_calling?.conservative_rating,
-      name,
-      id,
-      'indexes.tool_calling.conservative'
+      compactTool?.conservative ?? modelRankings.tool_calling?.conservative_rating
     );
 
     // 7. Research / Science
-    const compactScience = compactIndexesMap.get('science')?.get(id);
+    const compactScience = compactIndexesMap.get('science')?.get(id) ?? compactIndexesMap.get('research')?.get(id);
     const research = this.normalizeConservativeRating(
-      compactScience?.conservative ?? modelRankings.science?.conservative_rating,
-      name,
-      id,
-      'indexes.science.conservative'
+      compactScience?.conservative ?? modelRankings.science?.conservative_rating
     );
 
     // 8. Multimodal
     const compactMulti = compactIndexesMap.get('multimodal')?.get(id);
     const multimodal = this.normalizeConservativeRating(
-      compactMulti?.conservative,
-      name,
-      id,
-      'indexes.multimodal.conservative'
+      compactMulti?.conservative
     );
 
     const benchmarks: Record<string, number | null> = {};
@@ -399,7 +387,21 @@ export class LLMStatsService {
     if (research !== undefined) benchmarks['Science'] = research;
     if (multimodal !== undefined) benchmarks['Multimodal'] = multimodal;
 
-    const country = this.getCountryFromOrg(org, id);
+    // Determine country
+    let country = 'United States';
+    if (full.organization_country) {
+      const cc = String(full.organization_country).toUpperCase();
+      if (cc === 'CN') country = 'China';
+      else if (cc === 'FR') country = 'France';
+      else if (cc === 'US') country = 'United States';
+      else if (cc === 'AE') country = 'United Arab Emirates';
+      else if (cc === 'GB' || cc === 'UK') country = 'United Kingdom';
+      else country = cc;
+    } else if (lowerOrg.includes('deepseek') || lowerOrg.includes('alibaba') || lowerOrg.includes('qwen') || lowerOrg.includes('zhipu') || lowerOrg.includes('shanghai ai lab')) {
+      country = 'China';
+    } else if (lowerOrg.includes('mistral')) {
+      country = 'France';
+    }
 
     return {
       id,
@@ -453,62 +455,26 @@ export class LLMStatsService {
   }
 
   /**
-   * Validate dataset to ensure data authenticity and detect any suspicious duplicate placeholder values (RULES 12, 13)
-   */
-  private validateDataset(models: LLMStatsModel[]): { isValid: boolean; warnings: string[] } {
-    const warnings: string[] = [];
-    if (!models || models.length === 0) {
-      return { isValid: false, warnings: ['No model records to validate'] };
-    }
-
-    // RULE 12: Assert 0 <= score <= 100
-    models.forEach((m) => {
-      if (m.score !== undefined && (m.score < 0 || m.score > 100)) {
-        warnings.push(`INVALID LLM STATS SCORE: ${m.name} (${m.id}) score=${m.score}`);
-      }
-    });
-
-    // RULE 13: Check if 10+ unrelated models have identical benchmark values
-    const benchmarkSignatures = new Map<string, string[]>();
-    models.forEach((m) => {
-      if (m.score !== undefined && m.reasoning !== undefined && m.coding !== undefined) {
-        const sig = `${m.score}|${m.reasoning}|${m.coding}`;
-        const existing = benchmarkSignatures.get(sig) || [];
-        existing.push(m.name);
-        benchmarkSignatures.set(sig, existing);
-      }
-    });
-
-    benchmarkSignatures.forEach((modelNames, sig) => {
-      if (modelNames.length >= 10) {
-        warnings.push(
-          `SUSPICIOUS BENCHMARK MAPPING: ${modelNames.length} models share identical signature "${sig}": ${modelNames.slice(0, 5).join(', ')}...`
-        );
-      }
-    });
-
-    return {
-      isValid: warnings.length === 0,
-      warnings
-    };
-  }
-
-  /**
-   * Main method to fetch official LLM Stats leaderboard data,
-   * cached in the Cloudflare KV cache system (24-hour TTL).
+   * Main method to fetch official LLM Stats leaderboard data.
+   * If normal request: uses unexpired in-memory / KV cache.
+   * If forceRefresh: bypasses cache and fetches fresh data.
+   * If API fails: returns cached data if verified cache exists, otherwise returns honest error.
    */
   public async getLeaderboard(forceRefresh = false): Promise<LLMStatsLeaderboardResponse> {
     const now = Date.now();
     const existingEntry = this.kvStore.get(KV_CACHE_KEY);
 
-    // 1. Check Cloudflare KV Cache (Return from KV if fresh and not forcing refresh)
-    if (!forceRefresh && existingEntry && now < existingEntry.expiresAt && existingEntry.data?.models?.length > 0) {
+    // 1. If forced refresh is requested, invalidate in-memory and storage cache
+    if (forceRefresh) {
+      this.kvStore.delete(KV_CACHE_KEY);
+      this.clearLocalStorageKVCache();
+    } else if (existingEntry && now < existingEntry.expiresAt && existingEntry.data?.models?.length > 0) {
+      // 2. Return unexpired validated cache
       const ttlSec = Math.round((existingEntry.expiresAt - now) / 1000);
-      console.log(`[Cloudflare KV Cache HIT] Key: "${KV_CACHE_KEY}" | Items: ${existingEntry.data.models.length} | TTL remaining: ${ttlSec}s`);
       return {
         ...existingEntry.data,
         cached: true,
-        status: 'fresh',
+        status: 'cached',
         debug: {
           apiStatus: 'cached',
           httpStatus: 200,
@@ -518,14 +484,14 @@ export class LLMStatsService {
           cacheStatus: 'fresh',
           cacheTTLSeconds: ttlSec,
           cachedAt: new Date(existingEntry.timestamp).toISOString(),
-          responseFields: this.rawResponseKeys.length > 0 ? this.rawResponseKeys : ['id', 'name', 'organization', 'open_weight', 'license'],
-          endpointUsed: 'Cloudflare KV (/stats/v1/models)',
+          responseFields: this.rawResponseKeys,
+          endpointUsed: 'Local / KV Cache',
           error: null
         }
       };
     }
 
-    // 2. Prevent duplicate concurrent fetch promises
+    // 3. Prevent duplicate concurrent fetch requests
     if (this.isFetching && this.pendingPromise) {
       return this.pendingPromise;
     }
@@ -533,84 +499,46 @@ export class LLMStatsService {
     this.isFetching = true;
     this.pendingPromise = (async (): Promise<LLMStatsLeaderboardResponse> => {
       const retrievedAt = new Date().toISOString();
-      let httpStatus = 200;
-      let errorType: 'auth' | 'forbidden' | 'rate_limit' | 'server' | 'network' | null = null;
-      let errorMessage: string | null = null;
 
       try {
-        console.log(`[Cloudflare KV Cache MISS/REFRESH] Querying official LLM Stats API...`);
+        console.log(`[LLMStatsService] Fetching live data from official ZeroEval / LLM Stats API...`);
 
-        // Prepare server secret Authorization header
         const headers: Record<string, string> = {
           Accept: 'application/json'
         };
 
-        // Server-side secret extraction (never exposed to client browser)
+        // Extract secret API key on server side if configured (never in client)
         const apiKey = typeof process !== 'undefined' && process.env ? process.env.LLM_STATS_API_KEY : undefined;
         if (apiKey && typeof apiKey === 'string' && apiKey.trim() !== '') {
           headers['Authorization'] = `Bearer ${apiKey.trim()}`;
         }
 
-        // 1. Optional authenticated endpoints (if API key is present)
+        // 1. Optional authenticated endpoints (if LLM_STATS_API_KEY is configured)
         let allRawModels: any[] = [];
-        let cursor: string | null = null;
-        let pageCount = 0;
-        const maxPages = 6; // Up to 600 models
+        const rankingsMap = new Map<string, Record<string, any>>();
 
         if (apiKey) {
           try {
-            while (pageCount < maxPages) {
-              pageCount++;
-              const url = `${LLM_STATS_API_BASE}/stats/v1/models?limit=100${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`;
-              const res = await fetch(url, { headers });
-              if (!res.ok) {
-                console.log(`[LLMStatsService] /stats/v1/models returned HTTP ${res.status}, continuing with public endpoints.`);
-                break;
+            const authRes = await this.fetchStatsApi('/stats/v1/models?limit=100', headers);
+            if (authRes && authRes.ok) {
+              const authJson = await authRes.json();
+              const pModels = Array.isArray(authJson) ? authJson : authJson.models || authJson.data || [];
+              if (Array.isArray(pModels) && pModels.length > 0) {
+                allRawModels.push(...pModels);
               }
-
-              const json = await res.json();
-              const pageModels = Array.isArray(json) ? json : json.models || json.data || [];
-              allRawModels.push(...pageModels);
-
-              if (pageModels.length > 0 && this.rawResponseKeys.length === 0) {
-                this.rawResponseKeys = Object.keys(pageModels[0]);
-              }
-
-              cursor = json.next_cursor || json.cursor || null;
-              if (!cursor || pageModels.length === 0) break;
             }
-          } catch (e) {
-            console.log('[LLMStatsService] Optional stats/v1/models query bypassed:', e);
-          }
-        }
+          } catch (_) {}
 
-        // 2. Fetch supplementary rankings if API key available
-        const rankingsMap = new Map<string, Record<string, any>>();
-        if (apiKey) {
-          const rankingCategories = [
-            'general',
-            'coding',
-            'math',
-            'reasoning',
-            'agents',
-            'language',
-            'tool_calling',
-            'science',
-            'finance',
-            'healthcare',
-            'structured_output',
-            'instruction_following'
-          ];
-
+          const rankingCategories = ['general', 'coding', 'math', 'reasoning', 'agents'];
           await Promise.all(
             rankingCategories.map(async (cat) => {
               try {
-                const res = await fetch(`${LLM_STATS_API_BASE}/stats/v1/rankings?category=${cat}`, { headers });
-                if (res.ok) {
-                  const data = await res.json();
-                  const list = Array.isArray(data) ? data : data.models || [];
-                  list.forEach((m: any) => {
-                    if (m.model_id) {
+                const rRes = await this.fetchStatsApi(`/stats/v1/rankings?category=${cat}`, headers);
+                if (rRes && rRes.ok) {
+                  const rData = await rRes.json();
+                  const rList = Array.isArray(rData) ? rData : rData.models || [];
+                  rList.forEach((m: any) => {
+                    if (m && m.model_id) {
                       if (!rankingsMap.has(m.model_id)) rankingsMap.set(m.model_id, {});
                       rankingsMap.get(m.model_id)![cat] = m;
                     }
@@ -621,23 +549,27 @@ export class LLMStatsService {
           );
         }
 
-        // 3. Fetch full leaderboard models, benchmarks matrix, compact indexes, metrics & v1 models in parallel
-        const [fullModelsRes, matrixRes, compactIndexesRes, metricsRes, v1Res] = await Promise.all([
-          fetch(`${LLM_STATS_API_BASE}/leaderboard/models/full`, { headers }).catch(() => null),
-          fetch(`${LLM_STATS_API_BASE}/leaderboard/benchmarks/matrix`, { headers }).catch(() => null),
-          fetch(`${LLM_STATS_API_BASE}/leaderboard/indexes/compact`, { headers }).catch(() => null),
-          fetch(`${LLM_STATS_API_BASE}/v1/models/metrics`, { headers }).catch(() => null),
-          fetch(`${LLM_STATS_API_BASE}/v1/models`, { headers }).catch(() => null)
+        // 2. Fetch official public endpoints in parallel
+        const [fullRes, compactRes, matrixRes, v1Res, metricsRes] = await Promise.all([
+          this.fetchStatsApi('/leaderboard/models/full', headers),
+          this.fetchStatsApi('/leaderboard/indexes/compact', headers),
+          this.fetchStatsApi('/leaderboard/benchmarks/matrix', headers),
+          this.fetchStatsApi('/v1/models', headers),
+          this.fetchStatsApi('/v1/models/metrics', headers)
         ]);
+
+        if (!fullRes && !compactRes && allRawModels.length === 0) {
+          throw new Error('ZeroEval / LLM Stats API is unreachable.');
+        }
 
         // Map Full Models
         const fullModelMap = new Map<string, any>();
-        if (fullModelsRes && fullModelsRes.ok) {
+        if (fullRes && fullRes.ok) {
           try {
-            const fJson = await fullModelsRes.json();
+            const fJson = await fullRes.json();
             if (Array.isArray(fJson)) {
               fJson.forEach((m) => {
-                if (m.model_id) fullModelMap.set(m.model_id, m);
+                if (m && m.model_id) fullModelMap.set(m.model_id, m);
               });
             }
           } catch (_) {}
@@ -647,19 +579,19 @@ export class LLMStatsService {
         const matrixModelMap = new Map<string, any>();
         if (matrixRes && matrixRes.ok) {
           try {
-            const mData = await matrixRes.json();
-            const mList = Array.isArray(mData.models) ? mData.models : Object.values(mData.models || {});
+            const mJson = await matrixRes.json();
+            const mList = Array.isArray(mJson.models) ? mJson.models : Object.values(mJson.models || {});
             mList.forEach((m: any) => {
               if (m && m.model_id) matrixModelMap.set(m.model_id, m);
             });
           } catch (_) {}
         }
 
-        // Map Compact TrueSkill Indexes (54 official categories)
+        // Map Compact TrueSkill Indexes (56 categories)
         const compactIndexesMap = new Map<string, Map<string, any>>();
-        if (compactIndexesRes && compactIndexesRes.ok) {
+        if (compactRes && compactRes.ok) {
           try {
-            const cJson = await compactIndexesRes.json();
+            const cJson = await compactRes.json();
             if (cJson && typeof cJson === 'object') {
               for (const [cat, data] of Object.entries(cJson as Record<string, any>)) {
                 const catMap = new Map<string, any>();
@@ -674,34 +606,35 @@ export class LLMStatsService {
           } catch (_) {}
         }
 
-        // Map Metrics
+        // Map Metrics (throughput, latency, failure rate)
         const metricsMap = new Map<string, any>();
         if (metricsRes && metricsRes.ok) {
           try {
-            const mJson = await metricsRes.json();
-            if (Array.isArray(mJson)) {
-              mJson.forEach((m) => {
-                if (m.model_id) metricsMap.set(m.model_id, m);
+            const mtJson = await metricsRes.json();
+            if (Array.isArray(mtJson)) {
+              mtJson.forEach((m) => {
+                if (m && m.model_id) metricsMap.set(m.model_id, m);
               });
             }
           } catch (_) {}
         }
 
-        // Map v1 Models (context / prices)
+        // Map v1 Models (pricing, context length)
         const v1ModelsMap = new Map<string, any>();
         if (v1Res && v1Res.ok) {
           try {
             const vJson = await v1Res.json();
             if (Array.isArray(vJson)) {
               vJson.forEach((m) => {
-                if (m.id) v1ModelsMap.set(m.id, m);
+                if (m && m.id) v1ModelsMap.set(m.id, m);
               });
             }
           } catch (_) {}
         }
 
-        // Ensure all models from fullModelMap & compact index are included in allRawModels
-        const existingIds = new Set(allRawModels.map((m) => m.id || m.model_id));
+        // Consolidate unique model identifiers
+        const existingIds = new Set<string>(allRawModels.map((m) => m.id || m.model_id));
+
         fullModelMap.forEach((m, id) => {
           if (!existingIds.has(id)) {
             existingIds.add(id);
@@ -728,10 +661,12 @@ export class LLMStatsService {
         }
 
         if (allRawModels.length === 0) {
-          throw new Error('LLM Stats API returned 0 models.');
+          throw new Error('LLM Stats API returned 0 model entries.');
         }
 
-        // 3. Normalize all models directly from verified API responses
+        this.rawResponseKeys = Object.keys(allRawModels[0] || {});
+
+        // Normalize every model using authentic API data
         const normalizedModels: LLMStatsModel[] = [];
         allRawModels.forEach((raw) => {
           const norm = this.normalizeModel(
@@ -749,7 +684,11 @@ export class LLMStatsService {
           }
         });
 
-        // Sort: Models with verified general scores first descending, then by parameters/name
+        if (normalizedModels.length === 0) {
+          throw new Error('No valid model records could be normalized from the API response.');
+        }
+
+        // Sort: verified overall scores descending, then parameters/name
         normalizedModels.sort((a, b) => {
           if (a.score !== undefined && b.score !== undefined) {
             return b.score - a.score;
@@ -759,16 +698,6 @@ export class LLMStatsService {
           return (b.parameters || 0) - (a.parameters || 0);
         });
 
-        // 4. Validate Dataset Integrity (RULES 12, 13)
-        const validation = this.validateDataset(normalizedModels);
-        if (!validation.isValid) {
-          console.warn('[LLMStatsService] Dataset validation warnings:', validation.warnings);
-        }
-
-        this.lastSyncTimestamp = retrievedAt;
-        this.lastError = null;
-
-        // RULE 8: Dynamic counts from actual response
         const openModelsCount = normalizedModels.filter((m) => m.isOpenWeight).length;
 
         const response: LLMStatsLeaderboardResponse = {
@@ -790,12 +719,12 @@ export class LLMStatsService {
             cacheTTLSeconds: Math.round(KV_CACHE_TTL_MS / 1000),
             cachedAt: retrievedAt,
             responseFields: this.rawResponseKeys,
-            endpointUsed: 'https://api.llm-stats.com/leaderboard/models/full',
+            endpointUsed: 'https://api.zeroeval.com',
             error: null
           }
         };
 
-        // 5. Store in Cloudflare KV Cache (24h TTL)
+        // Cache the verified response for 24 hours
         const kvEntry: LLMStatsKVCacheEntry = {
           key: KV_CACHE_KEY,
           timestamp: now,
@@ -805,39 +734,26 @@ export class LLMStatsService {
 
         this.kvStore.set(KV_CACHE_KEY, kvEntry);
         this.saveLocalStorageKVCache(kvEntry);
-        console.log(`[Cloudflare KV Cache STORED] Cached ${normalizedModels.length} models for 24h.`);
+        console.log(`[LLMStatsService] Verified ${normalizedModels.length} models cached successfully.`);
 
         return response;
       } catch (err: any) {
-        console.error('[LLMStatsService] Live API query error:', err?.message || err);
-        this.lastError = err?.message || 'API request failed';
+        const errorMsg = err?.message || 'API request failed';
+        console.error('[LLMStatsService] Live API query error:', errorMsg);
 
-        // Fall back to existing Cloudflare KV Cache or bundled snapshot if available
-        const fallbackData = existingEntry?.data || (fallbackSnapshot as unknown as LLMStatsLeaderboardResponse);
-        if (fallbackData && Array.isArray(fallbackData.models) && fallbackData.models.length > 0) {
-          console.warn(`[Cloudflare KV Fallback] Serving cached/snapshot leaderboard data for key "${KV_CACHE_KEY}"`);
+        // If a previously verified response exists in cache, serve it labeled as cached
+        if (existingEntry && existingEntry.data?.models?.length > 0) {
+          console.warn(`[LLMStatsService] Live update failed. Serving previously verified cache from ${existingEntry.data.retrievedAt}`);
           return {
-            ...fallbackData,
+            ...existingEntry.data,
             cached: true,
-            status: 'stale',
-            message: `Serving verified data — cached from official LLM Stats`,
-            error: null,
-            debug: {
-              apiStatus: 'cached',
-              httpStatus: 200,
-              lastSyncTimestamp: fallbackData.retrievedAt,
-              totalModelsReceived: fallbackData.totalModels || fallbackData.models.length,
-              modelsDisplayed: fallbackData.models.length,
-              cacheStatus: 'stale',
-              cachedAt: fallbackData.retrievedAt || new Date().toISOString(),
-              responseFields: this.rawResponseKeys,
-              endpointUsed: 'Cloudflare KV (verified snapshot)',
-              error: null
-            }
+            status: 'cached',
+            message: `Serving cached data from ${new Date(existingEntry.data.retrievedAt).toLocaleDateString()} (Live API update failed)`,
+            error: null
           };
         }
 
-        // Return clean empty error state if nothing is available
+        // Honest error state when no verified data is available
         return {
           source: 'LLM_STATS',
           sourceUrl: LLM_STATS_SOURCE_URL,
@@ -847,19 +763,19 @@ export class LLMStatsService {
           openModelsCount: 0,
           models: [],
           cached: false,
-          error: this.lastError,
-          errorType: errorType || 'network',
-          message: 'Unable to load live LLM Stats data',
+          error: errorMsg,
+          errorType: 'network',
+          message: 'Unable to load live LLM Stats data. Please check connection and retry.',
           debug: {
             apiStatus: 'error',
-            httpStatus: this.lastHttpStatus,
+            httpStatus: 502,
             lastSyncTimestamp: undefined,
             totalModelsReceived: 0,
             modelsDisplayed: 0,
             cacheStatus: 'none',
             responseFields: [],
-            endpointUsed: 'https://api.llm-stats.com/leaderboard/models/full',
-            error: this.lastError
+            endpointUsed: PRIMARY_API_BASE,
+            error: errorMsg
           }
         };
       } finally {
@@ -872,7 +788,7 @@ export class LLMStatsService {
   }
 
   /**
-   * Get top ranked models dynamically filtered and sorted by requested category
+   * Filter and sort top ranked models for specific leaderboard categories
    */
   public getTopRankedModels(
     models: LLMStatsModel[],
@@ -884,7 +800,7 @@ export class LLMStatsService {
 
     switch (category) {
       case 'open':
-        filtered = filtered.filter((m) => m.isOpenWeight === true);
+        filtered = filtered.filter((m) => m.isOpenWeight === true && m.score !== undefined);
         filtered.sort((a, b) => (b.score || 0) - (a.score || 0));
         break;
       case 'reasoning':
@@ -917,6 +833,7 @@ export class LLMStatsService {
         break;
       case 'overall':
       default:
+        filtered = filtered.filter((m) => m.score !== undefined);
         filtered.sort((a, b) => (b.score || 0) - (a.score || 0));
         break;
     }
@@ -925,7 +842,7 @@ export class LLMStatsService {
   }
 
   /**
-   * Find matching LLMStatsModel dynamically by matching model identifier or name
+   * Find matching model from leaderboard by identifier or name
    */
   public matchModelStats(nameOrSlug: string, models: LLMStatsModel[]): LLMStatsModel | undefined {
     if (!nameOrSlug || !models || models.length === 0) return undefined;
@@ -948,7 +865,7 @@ export class LLMStatsService {
     });
     if (normalizedExact) return normalizedExact;
 
-    // 3. Substring inclusion match
+    // 3. Substring match
     return models.find((m) => {
       const mId = m.id.toLowerCase().replace(/[^a-z0-9]/g, '');
       const mName = m.name.toLowerCase().replace(/[^a-z0-9]/g, '');

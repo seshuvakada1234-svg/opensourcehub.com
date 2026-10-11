@@ -17,6 +17,17 @@ export async function onRequest(context) {
     return new Response(null, { status: 204, headers });
   }
 
+  // Handle leaderboard and benchmark routes directly
+  if (
+    pathname === '/api/leaderboards' ||
+    pathname === '/api/leaderboard' ||
+    pathname === '/api/benchmarks' ||
+    pathname === '/api/leaderboards/models'
+  ) {
+    const { onRequest: handleLeaderboards } = await import('./leaderboards');
+    return await handleLeaderboards(context);
+  }
+
   // Identify category slug
   let categorySlug = url.searchParams.get('slug') || url.searchParams.get('category') || url.searchParams.get('id') || '';
   if (!categorySlug) {

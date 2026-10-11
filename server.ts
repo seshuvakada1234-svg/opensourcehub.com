@@ -911,19 +911,6 @@ app.post('/api/sync', async (req: Request, res: Response) => {
   }
 });
 
-// Official LLM Stats Leaderboards and Benchmark Proxy Route
-app.get(['/api/leaderboards', '/api/benchmarks'], async (req: Request, res: Response) => {
-  try {
-    const forceRefresh = req.query.refresh === 'true';
-    const data = await llmStatsService.getLeaderboard(forceRefresh);
-    res.json(data);
-  } catch (err: any) {
-    res.status(500).json({
-      error: 'Failed to retrieve LLM Stats leaderboard',
-      details: err?.message || String(err)
-    });
-  }
-});
 
 // AI Gemini Assistant route
 app.post('/api/ai/enrich', async (req: Request, res: Response) => {

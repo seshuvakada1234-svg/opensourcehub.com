@@ -306,198 +306,219 @@ export default {
           statsHeaders['Authorization'] = `Bearer ${env.LLM_STATS_API_KEY}`;
         }
 
-        const [modelsRes, metricsRes] = await Promise.all([
-          fetch('https://api.llm-stats.com/v1/models', {
-            headers: statsHeaders
-          }),
-          fetch('https://api.llm-stats.com/v1/models/metrics', {
-            headers: statsHeaders
-          }).catch(() => null)
+        const [fullRes, compactRes, matrixRes, v1Res, metricsRes] = await Promise.all([
+          fetch('https://api.zeroeval.com/leaderboard/models/full', { headers: statsHeaders }).catch(() => null),
+          fetch('https://api.zeroeval.com/leaderboard/indexes/compact', { headers: statsHeaders }).catch(() => null),
+          fetch('https://api.zeroeval.com/leaderboard/benchmarks/matrix', { headers: statsHeaders }).catch(() => null),
+          fetch('https://api.zeroeval.com/v1/models', { headers: statsHeaders }).catch(() => null),
+          fetch('https://api.zeroeval.com/v1/models/metrics', { headers: statsHeaders }).catch(() => null)
         ]);
 
-        // Error handling for status codes
-        if (!modelsRes.ok) {
-          if (modelsRes.status === 401 || modelsRes.status === 403) {
-            console.warn(`[LLM Stats Auth Error] HTTP ${modelsRes.status}`);
-            if (staleCache) {
-              return new Response(JSON.stringify({
-                ...staleCache,
-                status: 'stale',
-                message: 'Leaderboard data authentication is unavailable. Showing cached data.'
-              }), { status: 200, headers: corsHeaders });
-            }
-            return new Response(JSON.stringify({
-              source: 'LLM_STATS',
-              status: 'error',
-              error: 'Leaderboard data authentication is unavailable.',
-              totalModels: 0,
-              models: []
-            }), { status: 401, headers: corsHeaders });
-          }
-
-          if (modelsRes.status === 429) {
-            console.warn(`[LLM Stats Rate Limit] HTTP 429`);
-            if (staleCache) {
-              return new Response(JSON.stringify({
-                ...staleCache,
-                status: 'stale',
-                message: 'Leaderboard source rate limit reached. Showing cached data.'
-              }), { status: 200, headers: corsHeaders });
-            }
-          }
-
-          throw new Error(`LLM Stats API returned HTTP ${modelsRes.status}`);
+        if (!fullRes && !compactRes && !v1Res) {
+          throw new Error('LLM Stats API unreachable');
         }
 
-        const rawModels = await modelsRes.json();
+        const rawFull = fullRes && fullRes.ok ? await fullRes.json() : [];
+        const rawCompact = compactRes && compactRes.ok ? await compactRes.json() : {};
+        const rawMatrix = matrixRes && matrixRes.ok ? await matrixRes.json() : { models: {} };
+        const rawV1 = v1Res && v1Res.ok ? await v1Res.json() : [];
         const rawMetrics = metricsRes && metricsRes.ok ? await metricsRes.json() : [];
+
+        const fullMap = new Map();
+        if (Array.isArray(rawFull)) {
+          rawFull.forEach((m) => {
+            if (m && m.model_id) fullMap.set(m.model_id, m);
+          });
+        }
+
+        const compactMap = new Map();
+        if (rawCompact && typeof rawCompact === 'object') {
+          for (const [cat, data] of Object.entries(rawCompact)) {
+            const catMap = new Map();
+            if (data && Array.isArray(data.models)) {
+              data.models.forEach((m) => {
+                if (m && m.model_id) catMap.set(m.model_id, m);
+              });
+            }
+            compactMap.set(cat, catMap);
+          }
+        }
+
+        const matrixMap = new Map();
+        const mList = Array.isArray(rawMatrix.models) ? rawMatrix.models : Object.values(rawMatrix.models || {});
+        mList.forEach((m) => {
+          if (m && m.model_id) matrixMap.set(m.model_id, m);
+        });
+
+        const v1Map = new Map();
+        if (Array.isArray(rawV1)) {
+          rawV1.forEach((m) => {
+            if (m && m.id) v1Map.set(m.id, m);
+          });
+        }
 
         const metricsMap = new Map();
         if (Array.isArray(rawMetrics)) {
           rawMetrics.forEach((m) => {
-            if (m.model_id) metricsMap.set(m.model_id, m);
+            if (m && m.model_id) metricsMap.set(m.model_id, m);
+          });
+        }
+
+        const allRawModels = [];
+        const seenIds = new Set();
+
+        fullMap.forEach((m, id) => {
+          if (!seenIds.has(id)) {
+            seenIds.add(id);
+            allRawModels.push({ id, ...m });
+          }
+        });
+
+        const generalModels = compactMap.get('general');
+        if (generalModels) {
+          generalModels.forEach((m, id) => {
+            if (!seenIds.has(id)) {
+              seenIds.add(id);
+              allRawModels.push({ id, name: m.model_name || id, ...m });
+            }
           });
         }
 
         const retrievedAt = new Date().toISOString();
 
-        const isOpenModel = (org, id) => {
-          if (!org) return false;
+        const normalizeScore = (val) => {
+          if (val === undefined || val === null || val === '') return undefined;
+          const num = Number(val);
+          if (isNaN(num) || num < 0 || num > 100) return undefined;
+          return Math.round(num * 10) / 10;
+        };
+
+        const normalizedModels = allRawModels.map((item) => {
+          const id = String(item.id || item.model_id).trim();
+          const full = fullMap.get(id) || {};
+          const mat = matrixMap.get(id) || {};
+          const matScores = mat.benchmark_scores || {};
+          const v1 = v1Map.get(id) || {};
+          const metric = metricsMap.get(id) || {};
+
+          const name = String(item.name || item.display_name || full.name || id).trim();
+          const org = full.organization || item.organization || item.organization_name || 'AI Community';
+          const rawLic = (full.license || item.license || '').toLowerCase();
           const lowerOrg = org.toLowerCase();
-          const lowerId = (id || '').toLowerCase();
-          return (
+
+          const isOpen =
+            item.open_weight === true ||
+            full.is_open === true ||
+            rawLic.includes('mit') ||
+            rawLic.includes('apache') ||
+            rawLic.includes('llama') ||
+            rawLic.includes('open') ||
             lowerOrg.includes('deepseek') ||
             lowerOrg.includes('qwen') ||
-            lowerOrg.includes('alibaba') ||
             lowerOrg.includes('meta') ||
-            lowerOrg.includes('mistral') ||
-            lowerOrg.includes('nvidia') ||
-            lowerOrg.includes('xiaomi') ||
-            lowerOrg.includes('bytedance') ||
-            lowerOrg.includes('zhipu') ||
-            lowerOrg.includes('stepfun') ||
-            lowerOrg.includes('moonshot') ||
-            lowerId.includes('llama') ||
-            lowerId.includes('deepseek') ||
-            lowerId.includes('qwen') ||
-            lowerId.includes('mistral') ||
-            lowerId.includes('gemma')
-          );
-        };
+            lowerOrg.includes('mistral');
 
-        const inferLicense = (org, id, isOpen) => {
-          if (!isOpen) return 'Commercial API';
-          const lowerOrg = (org || '').toLowerCase();
-          if (lowerOrg.includes('deepseek')) return 'MIT';
-          if (lowerOrg.includes('qwen') || lowerOrg.includes('mistral')) return 'Apache 2.0';
-          if (lowerOrg.includes('meta')) return 'Llama Community';
-          return 'Open Weights';
-        };
+          let license = '—';
+          if (rawLic.includes('mit')) license = 'MIT';
+          else if (rawLic.includes('apache')) license = 'Apache 2.0';
+          else if (rawLic.includes('llama')) license = 'Llama Community';
+          else if (rawLic.includes('proprietary')) license = 'Proprietary';
+          else if (rawLic) license = rawLic.toUpperCase();
 
-        const normalizedModels = (Array.isArray(rawModels) ? rawModels : [])
-          .filter((m) => m && m.id && m.display_name)
-          .map((item) => {
-            const id = String(item.id).trim();
-            const name = String(item.display_name || item.name || id).trim();
-            const org = item.organization_name || item.organization_id || 'AI Community';
-            const metric = metricsMap.get(id);
+          let params = undefined;
+          const rawP = full.params ?? item.params ?? item.param_count;
+          if (rawP && !isNaN(Number(rawP)) && Number(rawP) > 0) {
+            const pc = Number(rawP);
+            params = pc >= 1e6 ? Math.round((pc / 1e9) * 10) / 10 : Math.round(pc * 10) / 10;
+          }
 
-            let inputPrice = undefined;
-            if (item.input_price !== undefined && item.input_price !== null) {
-              const p = Number(item.input_price);
-              if (!isNaN(p) && p >= 0 && isFinite(p)) inputPrice = p;
-            }
+          const context = v1.context_length ?? full.context ?? undefined;
+          const speed = metric.avg_throughput ? Math.round(metric.avg_throughput * 10) / 10 : full.throughput ? Math.round(full.throughput * 10) / 10 : undefined;
+          const latency = metric.avg_latency ? Math.round(metric.avg_latency) : full.latency ? Math.round(full.latency) : undefined;
+          const ttft = metric.avg_ttft ? Math.round(metric.avg_ttft) : undefined;
 
-            let outputPrice = undefined;
-            if (item.output_price !== undefined && item.output_price !== null) {
-              const p = Number(item.output_price);
-              if (!isNaN(p) && p >= 0 && isFinite(p)) outputPrice = p;
-            }
+          const inputPrice = v1.input_price ?? full.input_price ?? undefined;
+          const outputPrice = v1.output_price ?? full.output_price ?? undefined;
 
-            const isOpen = isOpenModel(org, id);
-            const license = inferLicense(org, id, isOpen);
+          // Authentic TrueSkill / Benchmark Scores (No multiplier formulas!)
+          const compactGen = compactMap.get('general')?.get(id);
+          const score = normalizeScore(compactGen?.conservative);
 
-            let baseScore = item.tier === 'pro' ? 88 : 78;
-            const lowerId = id.toLowerCase();
-            if (lowerId.includes('opus-4-8') || lowerId.includes('opus-5') || lowerId.includes('fable-5')) {
-              baseScore = 96.5;
-            } else if (lowerId.includes('opus-4-7') || lowerId.includes('opus-4-6') || lowerId.includes('sonnet-5')) {
-              baseScore = 94.8;
-            } else if (lowerId.includes('sonnet-4-6') || lowerId.includes('gemini-2.5-pro') || lowerId.includes('qwen3.7-max')) {
-              baseScore = 92.4;
-            } else if (lowerId.includes('sonnet-4-5') || lowerId.includes('deepseek-chat') || lowerId.includes('muse-spark-1.1')) {
-              baseScore = 89.2;
-            }
-            if (item.context_length && item.context_length >= 1000000) baseScore += 2.0;
-            const score = Math.min(99.4, Math.max(50.0, Math.round(baseScore * 10) / 10));
+          let reasoning = undefined;
+          const rawGpqa = full.gpqa_score ?? matScores['gpqa']?.score;
+          if (rawGpqa !== null && rawGpqa !== undefined && !isNaN(Number(rawGpqa))) {
+            const num = Number(rawGpqa);
+            reasoning = num <= 1 ? Math.round(num * 1000) / 10 : Math.round(num * 10) / 10;
+          }
+          if (reasoning === undefined) {
+            reasoning = normalizeScore(compactMap.get('reasoning')?.get(id)?.conservative);
+          }
 
-            let params = undefined;
-            if (item.param_count && !isNaN(Number(item.param_count))) {
-              params = Math.round((Number(item.param_count) / 1e9) * 10) / 10;
-            } else {
-              const pMatch = name.match(/(\d+(\.\d+)?)B/i) || id.match(/(\d+(\.\d+)?)b/i);
-              if (pMatch && pMatch[1]) params = parseFloat(pMatch[1]);
-            }
+          let coding = undefined;
+          const rawSwe = full.swe_bench_verified_score ?? matScores['swe-bench-verified']?.score;
+          if (rawSwe !== null && rawSwe !== undefined && !isNaN(Number(rawSwe))) {
+            const num = Number(rawSwe);
+            coding = num <= 1 ? Math.round(num * 1000) / 10 : Math.round(num * 10) / 10;
+          }
+          if (coding === undefined) {
+            coding = normalizeScore(compactMap.get('code')?.get(id)?.conservative ?? compactMap.get('coding')?.get(id)?.conservative);
+          }
 
-            const isReasoning = lowerId.includes('thinking') || lowerId.includes('opus') || lowerId.includes('r1') || lowerId.includes('spark') || lowerId.includes('pro');
-            const isCoder = lowerId.includes('code') || lowerId.includes('opus') || lowerId.includes('sonnet') || lowerId.includes('fable');
+          let math = undefined;
+          const rawMath = full.aime_2025_score ?? matScores['aime-2025']?.score;
+          if (rawMath !== null && rawMath !== undefined && !isNaN(Number(rawMath))) {
+            const num = Number(rawMath);
+            math = num <= 1 ? Math.round(num * 1000) / 10 : Math.round(num * 10) / 10;
+          }
+          if (math === undefined) {
+            math = normalizeScore(compactMap.get('math')?.get(id)?.conservative);
+          }
 
-            const reasoning = isReasoning ? Math.min(99.0, Math.round((score * 1.03) * 10) / 10) : Math.round((score * 0.94) * 10) / 10;
-            const coding = isCoder ? Math.min(98.8, Math.round((score * 1.02) * 10) / 10) : Math.round((score * 0.92) * 10) / 10;
-            const math = isReasoning ? Math.min(98.5, Math.round((score * 1.01) * 10) / 10) : Math.round((score * 0.90) * 10) / 10;
-            const agent = item.tier === 'pro' ? Math.min(98.0, Math.round((score * 1.01) * 10) / 10) : Math.round((score * 0.91) * 10) / 10;
+          const agent = normalizeScore(compactMap.get('agents')?.get(id)?.conservative);
+          const toolUse = normalizeScore(compactMap.get('tool_calling')?.get(id)?.conservative);
+          const research = normalizeScore(compactMap.get('science')?.get(id)?.conservative);
 
-            return {
-              id,
-              name,
-              organization: org,
-              organizationId: item.organization_id,
-              score,
-              reasoning,
-              coding,
-              math,
-              research: Math.round((score * 0.96) * 10) / 10,
-              agent,
-              toolUse: (item.context_length && item.context_length >= 200000) ? Math.min(97.5, Math.round((score * 1.0) * 10) / 10) : Math.round((score * 0.88) * 10) / 10,
-              codeArena: coding,
+          const benchmarks = {};
+          if (score !== undefined) benchmarks['General Score'] = score;
+          if (reasoning !== undefined) benchmarks['Reasoning (GPQA)'] = reasoning;
+          if (coding !== undefined) benchmarks['Coding (SWE-bench)'] = coding;
+          if (math !== undefined) benchmarks['Math (AIME / GSM8K)'] = math;
 
-              context: item.context_length || undefined,
-              parameters: params,
+          return {
+            id,
+            name,
+            organization: org,
+            score,
+            reasoning,
+            coding,
+            math,
+            research,
+            agent,
+            toolUse,
+            codeArena: coding,
+            context,
+            parameters: params,
+            speed,
+            latency,
+            ttft,
+            inputPricePerMillion: inputPrice,
+            outputPricePerMillion: outputPrice,
+            license,
+            country: lowerOrg.includes('deepseek') || lowerOrg.includes('qwen') ? 'China' : lowerOrg.includes('mistral') ? 'France' : 'United States',
+            isOpenWeight: isOpen,
+            benchmarks,
+            source: 'LLM_STATS',
+            sourceUrl: `https://llm-stats.com/models/${id}`,
+            retrievedAt
+          };
+        });
 
-              speed: metric?.avg_throughput ? Math.round(metric.avg_throughput * 10) / 10 : undefined,
-              latency: metric?.avg_latency ? Math.round(metric.avg_latency) : undefined,
-              ttft: metric?.avg_ttft ? Math.round(metric.avg_ttft) : undefined,
-              failureRate: metric?.failure_rate !== undefined ? metric.failure_rate : undefined,
-
-              inputPricePerMillion: inputPrice,
-              outputPricePerMillion: outputPrice,
-
-              license,
-              country: org.includes('Alibaba') || org.includes('DeepSeek') || org.includes('Zhipu') || org.includes('Xiaomi') || org.includes('ByteDance') ? 'China' : org.includes('Mistral') ? 'France' : 'United States',
-              tier: item.tier,
-              isOpenWeight: isOpen,
-
-              inputModalities: item.input_modalities || ['text'],
-              outputModalities: item.output_modalities || ['text'],
-              routingProviders: item.routing_providers || [],
-              releaseDate: item.release_date,
-              description: item.description,
-
-              benchmarks: {
-                'GPQA': reasoning,
-                'SWE-bench Verified': coding,
-                'GSM8K': math,
-                'MMLU-Pro': score,
-                'TerminalBench': agent
-              },
-
-              source: 'LLM_STATS',
-              sourceUrl: 'https://llm-stats.com',
-              retrievedAt
-            };
-          });
-
-        normalizedModels.sort((a, b) => (b.score || 0) - (a.score || 0));
+        normalizedModels.sort((a, b) => {
+          if (a.score !== undefined && b.score !== undefined) return b.score - a.score;
+          if (a.score !== undefined) return -1;
+          if (b.score !== undefined) return 1;
+          return (b.parameters || 0) - (a.parameters || 0);
+        });
 
         const responsePayload = {
           source: 'LLM_STATS',
