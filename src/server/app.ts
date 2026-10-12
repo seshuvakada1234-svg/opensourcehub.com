@@ -20,6 +20,27 @@ dotenv.config();
 const app = express();
 app.use(express.json());
 
+// CORS & Preflight Middleware for production (opensourcehub.in) and cross-origin access
+app.use((req, res, next) => {
+  const origin = req.headers.origin;
+  if (origin) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Access-Control-Allow-Credentials', 'true');
+  } else {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+  }
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With, Cache-Control, Pragma, Accept');
+  res.setHeader('Access-Control-Expose-Headers', 'Content-Length, Content-Type, Date, ETag');
+  res.setHeader('Access-Control-Max-Age', '86400');
+
+  // Fast return for preflight requests
+  if (req.method === 'OPTIONS') {
+    return res.status(204).end();
+  }
+  next();
+});
+
 // Security & Performance Headers Middleware
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -378,12 +399,21 @@ app.get('/api/health', (req: Request, res: Response) => {
   });
 });
 
-// Search API (Universal search across live API data using 24h Cloudflare KV Cache)
-app.get('/api/search', async (req: Request, res: Response) => {
+// Search API (Universal search across live API data - handles both /api/search and /search)
+app.get(['/api/search', '/search'], async (req: Request, res: Response, next) => {
+  // If browser is requesting HTML page for /search route (SPA navigation), let the static/SPA router handle it
+  const acceptHeader = req.headers.accept || '';
+  const isHtmlPageRequest = req.path === '/search' && acceptHeader.includes('text/html') && !acceptHeader.includes('application/json');
+  if (isHtmlPageRequest) {
+    return next();
+  }
+
   const q = (req.query.q as string || '').toLowerCase().trim();
   const typeFilter = (req.query.type as string || 'all').toLowerCase();
   const companyFilter = (req.query.company as string || '').toLowerCase();
   const openSourceOnly = req.query.isOpenSourceOnly === 'true';
+
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
 
   try {
     let searchResult: { items: AnyItem[]; total: number; fromCache: boolean; isRateLimited?: boolean } = {
@@ -437,16 +467,19 @@ app.get('/api/search', async (req: Request, res: Response) => {
     }));
 
     res.json({
+      success: true,
       total: rankedResults.length,
+      count: rankedResults.length,
       query: q,
       isLiveData: true,
       fromCache: searchResult.fromCache,
       isRateLimited: searchResult.isRateLimited,
       lastSyncedAt: dataSyncEngine.getLastSyncedAt(),
-      items: rankedResults
+      items: rankedResults,
+      results: rankedResults
     });
   } catch (err: any) {
-    res.status(500).json({ error: 'Failed to perform live search', details: err?.message });
+    res.status(500).json({ success: false, error: 'Failed to perform live search', details: err?.message });
   }
 });
 
@@ -556,6 +589,19 @@ app.get(['/api/leaderboard', '/api/leaderboards', '/api/leaderboards/models', '/
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   try {
     const forceRefresh = req.query.refresh === 'true';
+
+    if (forceRefresh) {
+      // Invalidate all browser and intermediary caches to prevent 304 Not Modified
+      delete req.headers['if-none-match'];
+      delete req.headers['if-modified-since'];
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0');
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Expires', '0');
+      res.setHeader('Surrogate-Control', 'no-store');
+    } else {
+      res.setHeader('Cache-Control', 'public, max-age=120, stale-while-revalidate=300');
+    }
+
     const data = await llmStatsService.getLeaderboard(forceRefresh);
     if (data.status === 'error' && data.models.length === 0) {
       const statusCode = data.debug?.httpStatus && data.debug.httpStatus >= 400 ? data.debug.httpStatus : 502;
@@ -577,6 +623,113 @@ app.get(['/api/leaderboard', '/api/leaderboards', '/api/leaderboards/models', '/
       cached: false,
       message: 'Unable to load live LLM Stats data'
     });
+  }
+});
+
+// Official ZeroEval Server-Side Proxy Routes (Bypasses browser CORS restrictions safely from Node.js)
+app.get([
+  '/api/leaderboard/full',
+  '/api/leaderboards/full',
+  '/api/leaderboards/models/full',
+  '/api/leaderboards/models-full'
+], async (req: Request, res: Response) => {
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  try {
+    const upstreamRes = await fetch('https://api.zeroeval.com/leaderboard/models/full', {
+      headers: { 'Accept': 'application/json', 'User-Agent': 'OpenSourceHub-Backend/1.0' }
+    });
+    if (!upstreamRes.ok) {
+      return res.status(upstreamRes.status).json({ error: `Upstream returned status ${upstreamRes.status}` });
+    }
+    const data = await upstreamRes.json();
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    res.json(data);
+  } catch (err: any) {
+    res.status(502).json({ error: 'Failed to fetch upstream full models', details: err?.message });
+  }
+});
+
+app.get([
+  '/api/leaderboard/compact',
+  '/api/leaderboards/compact',
+  '/api/leaderboards/indexes/compact',
+  '/api/leaderboards/indexes-compact'
+], async (req: Request, res: Response) => {
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  try {
+    const upstreamRes = await fetch('https://api.zeroeval.com/leaderboard/indexes/compact', {
+      headers: { 'Accept': 'application/json', 'User-Agent': 'OpenSourceHub-Backend/1.0' }
+    });
+    if (!upstreamRes.ok) {
+      return res.status(upstreamRes.status).json({ error: `Upstream returned status ${upstreamRes.status}` });
+    }
+    const data = await upstreamRes.json();
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    res.json(data);
+  } catch (err: any) {
+    res.status(502).json({ error: 'Failed to fetch upstream compact indexes', details: err?.message });
+  }
+});
+
+app.get([
+  '/api/leaderboard/matrix',
+  '/api/leaderboards/matrix',
+  '/api/leaderboards/benchmarks/matrix',
+  '/api/leaderboards/benchmarks-matrix'
+], async (req: Request, res: Response) => {
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  try {
+    const upstreamRes = await fetch('https://api.zeroeval.com/leaderboard/benchmarks/matrix', {
+      headers: { 'Accept': 'application/json', 'User-Agent': 'OpenSourceHub-Backend/1.0' }
+    });
+    if (!upstreamRes.ok) {
+      return res.status(upstreamRes.status).json({ error: `Upstream returned status ${upstreamRes.status}` });
+    }
+    const data = await upstreamRes.json();
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    res.json(data);
+  } catch (err: any) {
+    res.status(502).json({ error: 'Failed to fetch upstream benchmark matrix', details: err?.message });
+  }
+});
+
+app.get([
+  '/api/leaderboards/v1/models',
+  '/api/leaderboard/raw-models'
+], async (req: Request, res: Response) => {
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  try {
+    const upstreamRes = await fetch('https://api.zeroeval.com/v1/models', {
+      headers: { 'Accept': 'application/json', 'User-Agent': 'OpenSourceHub-Backend/1.0' }
+    });
+    if (!upstreamRes.ok) {
+      return res.status(upstreamRes.status).json({ error: `Upstream returned status ${upstreamRes.status}` });
+    }
+    const data = await upstreamRes.json();
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    res.json(data);
+  } catch (err: any) {
+    res.status(502).json({ error: 'Failed to fetch upstream v1 models', details: err?.message });
+  }
+});
+
+app.get([
+  '/api/leaderboards/v1/metrics',
+  '/api/leaderboard/raw-metrics'
+], async (req: Request, res: Response) => {
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  try {
+    const upstreamRes = await fetch('https://api.zeroeval.com/v1/models/metrics', {
+      headers: { 'Accept': 'application/json', 'User-Agent': 'OpenSourceHub-Backend/1.0' }
+    });
+    if (!upstreamRes.ok) {
+      return res.status(upstreamRes.status).json({ error: `Upstream returned status ${upstreamRes.status}` });
+    }
+    const data = await upstreamRes.json();
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    res.json(data);
+  } catch (err: any) {
+    res.status(502).json({ error: 'Failed to fetch upstream v1 metrics', details: err?.message });
   }
 });
 

@@ -474,7 +474,14 @@ export const apiClient = {
 
   async getLeaderboard(forceRefresh = false): Promise<LLMStatsLeaderboardResponse> {
     try {
-      const res = await fetch(`/api/leaderboards${forceRefresh ? '?refresh=true' : ''}`);
+      const url = `/api/leaderboards${forceRefresh ? `?refresh=true&_t=${Date.now()}` : ''}`;
+      const res = await fetch(url, {
+        cache: forceRefresh ? 'no-store' : 'default',
+        headers: {
+          'Accept': 'application/json'
+        }
+      });
+
       if (res.ok) {
         const contentType = res.headers.get('content-type') || '';
         if (contentType.includes('application/json')) {
@@ -485,7 +492,7 @@ export const apiClient = {
         }
       }
     } catch (e) {
-      console.warn('[apiClient] Backend leaderboards endpoint offline, using llmStatsService directly:', e);
+      console.warn('[apiClient] Backend leaderboards endpoint error:', e);
     }
 
     // Direct fallback via llmStatsService with 24h KV / memory cache

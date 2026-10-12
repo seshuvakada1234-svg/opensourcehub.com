@@ -5,6 +5,8 @@
  */
 
 const ALLOWED_ORIGINS = [
+  'https://opensourcehub.in',
+  'http://opensourcehub.in',
   'https://opensourcehub-com.vercel.app',
   'http://localhost:3000',
   'http://localhost:5173',
@@ -53,13 +55,13 @@ const QUERY_EXPANSION_MAP = {
  */
 function getCorsHeaders(request) {
   const origin = request.headers.get('Origin') || '';
-  const isAllowed = !origin || ALLOWED_ORIGINS.includes(origin) || origin.endsWith('.vercel.app') || origin.includes('localhost') || origin.includes('127.0.0.1');
+  const isAllowed = !origin || ALLOWED_ORIGINS.includes(origin) || origin.endsWith('.vercel.app') || origin.includes('localhost') || origin.includes('127.0.0.1') || origin.includes('opensourcehub.in');
   const allowedOrigin = isAllowed && origin ? origin : '*';
 
   return {
     'Access-Control-Allow-Origin': allowedOrigin,
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Requested-With',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Requested-With, Cache-Control, Pragma, Accept',
     'Access-Control-Max-Age': '86400',
     'Content-Type': 'application/json; charset=utf-8'
   };

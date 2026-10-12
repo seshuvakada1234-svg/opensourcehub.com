@@ -77,8 +77,14 @@ export class LLMStatsService {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 12000);
 
+    const isBrowser = typeof window !== 'undefined';
+    // If running in browser, proxy through local server routes to eliminate CORS restrictions
+    const targetUrl = isBrowser
+      ? `/api/leaderboards${path.replace(/^\/leaderboard/, '').replace(/^\/indexes/, '').replace(/^\/benchmarks/, '')}`
+      : `${PRIMARY_API_BASE}${path}`;
+
     try {
-      const res = await fetch(`${PRIMARY_API_BASE}${path}`, {
+      const res = await fetch(targetUrl, {
         headers,
         signal: controller.signal
       });
@@ -90,19 +96,23 @@ export class LLMStatsService {
       clearTimeout(timeout);
     }
 
-    // Try mirror domain if primary timed out or errored
-    try {
-      const mirrorController = new AbortController();
-      const mirrorTimeout = setTimeout(() => mirrorController.abort(), 12000);
-      const mirrorRes = await fetch(`${MIRROR_API_BASE}${path}`, {
-        headers,
-        signal: mirrorController.signal
-      });
-      clearTimeout(mirrorTimeout);
-      return mirrorRes;
-    } catch (err) {
-      return null;
+    if (!isBrowser) {
+      // Try mirror domain if primary timed out or errored on server
+      try {
+        const mirrorController = new AbortController();
+        const mirrorTimeout = setTimeout(() => mirrorController.abort(), 12000);
+        const mirrorRes = await fetch(`${MIRROR_API_BASE}${path}`, {
+          headers,
+          signal: mirrorController.signal
+        });
+        clearTimeout(mirrorTimeout);
+        return mirrorRes;
+      } catch (err) {
+        return null;
+      }
     }
+
+    return null;
   }
 
   /**
@@ -491,10 +501,58 @@ export class LLMStatsService {
       };
     }
 
-    // 3. Prevent duplicate concurrent fetch requests
-    if (this.isFetching && this.pendingPromise) {
-      return this.pendingPromise;
+    // 2. In browser environment: Always fetch from same-origin backend API (/api/leaderboards)
+    // Direct browser calls to upstream ZeroEval API cause CORS errors (Missing AllowOriginHeader).
+    if (typeof window !== 'undefined') {
+      try {
+        const queryParam = forceRefresh ? `?refresh=true&_t=${Date.now()}` : '';
+        const res = await fetch(`/api/leaderboards${queryParam}`, {
+          cache: forceRefresh ? 'no-store' : 'default',
+          headers: { 'Accept': 'application/json' }
+        });
+        if (res.ok) {
+          const data: LLMStatsLeaderboardResponse = await res.json();
+          if (data && Array.isArray(data.models) && data.models.length > 0) {
+            const entry: LLMStatsKVCacheEntry = {
+              key: KV_CACHE_KEY,
+              timestamp: now,
+              expiresAt: now + KV_CACHE_TTL_MS,
+              data
+            };
+            this.kvStore.set(KV_CACHE_KEY, entry);
+            this.saveLocalStorageKVCache(entry);
+            return data;
+          }
+        }
+      } catch (clientErr) {
+        console.warn('[LLMStatsService] Same-origin /api/leaderboards fetch error:', clientErr);
+      }
+
+      // Fallback to local storage cache if backend was temporarily unreachable
+      if (existingEntry && existingEntry.data?.models?.length > 0) {
+        return {
+          ...existingEntry.data,
+          cached: true,
+          status: 'cached'
+        };
+      }
+
+      return {
+        source: 'LLM_STATS',
+        sourceUrl: LLM_STATS_SOURCE_URL,
+        retrievedAt: new Date().toISOString(),
+        status: 'error',
+        totalModels: 0,
+        openModelsCount: 0,
+        models: [],
+        cached: false,
+        error: 'Unable to reach leaderboard service from browser',
+        errorType: 'network',
+        message: 'Unable to load live LLM Stats data. Please check connection and retry.'
+      };
     }
+
+    // 3. Prevent duplicate concurrent fetch requests on server
 
     this.isFetching = true;
     this.pendingPromise = (async (): Promise<LLMStatsLeaderboardResponse> => {
