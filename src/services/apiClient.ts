@@ -476,11 +476,15 @@ export const apiClient = {
     try {
       const url = `/api/leaderboards${forceRefresh ? `?refresh=true&_t=${Date.now()}` : ''}`;
       const res = await fetch(url, {
-        cache: forceRefresh ? 'no-store' : 'default',
+        cache: 'no-cache',
         headers: {
           'Accept': 'application/json'
         }
       });
+
+      if (res.status === 304) {
+        return await llmStatsService.getLeaderboard(false);
+      }
 
       if (res.ok) {
         const contentType = res.headers.get('content-type') || '';
@@ -495,7 +499,24 @@ export const apiClient = {
       console.warn('[apiClient] Backend leaderboards endpoint error:', e);
     }
 
-    // Direct fallback via llmStatsService with 24h KV / memory cache
+    // Fallback 1: Try static verified snapshot built from official ZeroEval API
+    try {
+      const snapRes = await fetch('/data/verifiedLeaderboard.json', {
+        cache: 'no-cache',
+        headers: { 'Accept': 'application/json' }
+      });
+      if (snapRes.ok) {
+        const contentType = snapRes.headers.get('content-type') || '';
+        if (contentType.includes('application/json')) {
+          const snapJson = await snapRes.json();
+          if (snapJson && Array.isArray(snapJson.models) && snapJson.models.length > 0) {
+            return snapJson;
+          }
+        }
+      }
+    } catch (_) {}
+
+    // Fallback 2: Direct fallback via llmStatsService with memory and localStorage cache
     return await llmStatsService.getLeaderboard(forceRefresh);
   },
 

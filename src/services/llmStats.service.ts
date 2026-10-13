@@ -30,7 +30,10 @@ export class LLMStatsService {
   private loadLocalStorageKVCache() {
     try {
       if (typeof window === 'undefined') return;
-      const stored = localStorage.getItem(`kv_${KV_CACHE_KEY}`);
+      let stored = localStorage.getItem(`kv_${KV_CACHE_KEY}`);
+      if (!stored) {
+        stored = localStorage.getItem('kv_leaderboard:llm_stats_v3') || localStorage.getItem('kv_leaderboard:llm_stats_v2');
+      }
       if (stored) {
         const parsed: LLMStatsKVCacheEntry = JSON.parse(stored);
         if (
@@ -507,28 +510,65 @@ export class LLMStatsService {
       try {
         const queryParam = forceRefresh ? `?refresh=true&_t=${Date.now()}` : '';
         const res = await fetch(`/api/leaderboards${queryParam}`, {
-          cache: forceRefresh ? 'no-store' : 'default',
+          cache: 'no-cache',
           headers: { 'Accept': 'application/json' }
         });
+        if (res.status === 304 && existingEntry && existingEntry.data?.models?.length > 0) {
+          return {
+            ...existingEntry.data,
+            cached: true,
+            status: 'cached'
+          };
+        }
         if (res.ok) {
-          const data: LLMStatsLeaderboardResponse = await res.json();
-          if (data && Array.isArray(data.models) && data.models.length > 0) {
-            const entry: LLMStatsKVCacheEntry = {
-              key: KV_CACHE_KEY,
-              timestamp: now,
-              expiresAt: now + KV_CACHE_TTL_MS,
-              data
-            };
-            this.kvStore.set(KV_CACHE_KEY, entry);
-            this.saveLocalStorageKVCache(entry);
-            return data;
+          const contentType = res.headers.get('content-type') || '';
+          if (contentType.includes('application/json')) {
+            const data: LLMStatsLeaderboardResponse = await res.json();
+            if (data && Array.isArray(data.models) && data.models.length > 0) {
+              const entry: LLMStatsKVCacheEntry = {
+                key: KV_CACHE_KEY,
+                timestamp: now,
+                expiresAt: now + KV_CACHE_TTL_MS,
+                data
+              };
+              this.kvStore.set(KV_CACHE_KEY, entry);
+              this.saveLocalStorageKVCache(entry);
+              return data;
+            }
           }
         }
       } catch (clientErr) {
         console.warn('[LLMStatsService] Same-origin /api/leaderboards fetch error:', clientErr);
       }
 
-      // Fallback to local storage cache if backend was temporarily unreachable
+      // Fallback 1: Fetch verified official snapshot generated at deploy time (/data/verifiedLeaderboard.json)
+      try {
+        const snapRes = await fetch(`/data/verifiedLeaderboard.json`, {
+          cache: 'no-cache',
+          headers: { 'Accept': 'application/json' }
+        });
+        if (snapRes.ok) {
+          const contentType = snapRes.headers.get('content-type') || '';
+          if (contentType.includes('application/json')) {
+            const snapData: LLMStatsLeaderboardResponse = await snapRes.json();
+            if (snapData && Array.isArray(snapData.models) && snapData.models.length > 0) {
+              const entry: LLMStatsKVCacheEntry = {
+                key: KV_CACHE_KEY,
+                timestamp: now,
+                expiresAt: now + KV_CACHE_TTL_MS,
+                data: snapData
+              };
+              this.kvStore.set(KV_CACHE_KEY, entry);
+              this.saveLocalStorageKVCache(entry);
+              return snapData;
+            }
+          }
+        }
+      } catch (snapErr) {
+        console.warn('[LLMStatsService] Verified snapshot fetch failed:', snapErr);
+      }
+
+      // Fallback 2: Local storage cache if backend was temporarily unreachable
       if (existingEntry && existingEntry.data?.models?.length > 0) {
         return {
           ...existingEntry.data,

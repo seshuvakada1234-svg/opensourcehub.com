@@ -590,16 +590,17 @@ app.get(['/api/leaderboard', '/api/leaderboards', '/api/leaderboards/models', '/
   try {
     const forceRefresh = req.query.refresh === 'true';
 
+    // Unconditionally bypass conditional ETag checks so Express always serves 200 OK with complete JSON
+    delete req.headers['if-none-match'];
+    delete req.headers['if-modified-since'];
+
     if (forceRefresh) {
-      // Invalidate all browser and intermediary caches to prevent 304 Not Modified
-      delete req.headers['if-none-match'];
-      delete req.headers['if-modified-since'];
       res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0');
       res.setHeader('Pragma', 'no-cache');
       res.setHeader('Expires', '0');
       res.setHeader('Surrogate-Control', 'no-store');
     } else {
-      res.setHeader('Cache-Control', 'public, max-age=120, stale-while-revalidate=300');
+      res.setHeader('Cache-Control', 'no-cache, must-revalidate');
     }
 
     const data = await llmStatsService.getLeaderboard(forceRefresh);
@@ -1292,4 +1293,9 @@ async function startServer() {
   });
 }
 
-startServer();
+if (!process.env.VERCEL) {
+  startServer();
+}
+
+export default app;
+export { app };

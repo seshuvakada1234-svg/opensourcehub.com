@@ -1,11 +1,19 @@
 {
+  "version": 2,
   "rewrites": [
     {
-      "source": "/api/(.*)",
-      "destination": "/api/$1"
+      "source": "/search",
+      "has": [
+        {
+          "type": "header",
+          "key": "Accept",
+          "value": ".*application/json.*"
+        }
+      ],
+      "destination": "/api/search"
     },
     {
-      "source": "/(.*)",
+      "source": "/((?!api|data).*)",
       "destination": "/index.html"
     }
   ]
