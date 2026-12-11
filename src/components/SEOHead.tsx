@@ -74,10 +74,6 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
     setMetaTag('meta[name="application-name"]', 'name', 'application-name', 'OpenSourceHub');
 
     // 3. GEO (Geographic & Localization) Meta Tags
-    setMetaTag('meta[name="geo.region"]', 'name', 'geo.region', 'US;IN;EU;GB;CA;AU');
-    setMetaTag('meta[name="geo.placename"]', 'name', 'geo.placename', 'Global AI Community');
-    setMetaTag('meta[name="geo.position"]', 'name', 'geo.position', '37.7749;-122.4194');
-    setMetaTag('meta[name="ICBM"]', 'name', 'ICBM', '37.7749, -122.4194');
 
     // 4. Canonical & Hreflang Tags
     const baseUrl = 'https://opensourcehub.in';
@@ -85,11 +81,6 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
     setLinkTag('canonical', fullCanonical);
     setLinkTag('alternate', fullCanonical, { hreflang: 'x-default' });
     setLinkTag('alternate', fullCanonical, { hreflang: 'en' });
-    setLinkTag('alternate', fullCanonical, { hreflang: 'en-US' });
-    setLinkTag('alternate', fullCanonical, { hreflang: 'en-GB' });
-    setLinkTag('alternate', fullCanonical, { hreflang: 'en-CA' });
-    setLinkTag('alternate', fullCanonical, { hreflang: 'en-AU' });
-    setLinkTag('alternate', fullCanonical, { hreflang: 'en-IN' });
 
     // 5. Open Graph Tags
     setMetaTag('meta[property="og:title"]', 'property', 'og:title', title);
