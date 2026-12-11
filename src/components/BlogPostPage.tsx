@@ -56,7 +56,10 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({
         title={`${post.title} | OpenSourceHub`}
         description={post.excerpt}
         keywords={post.tags.join(', ')}
-        canonicalUrl={currentUrl}
+        canonicalPath={`/blog/${post.slug}`}
+        ogType="article"
+        publishedTime={post.publishedAt}
+        modifiedTime={post.updatedAt || post.publishedAt}
       />
 
       {/* Top Breadcrumb Navigation & Action Bar */}
