@@ -327,8 +327,8 @@ function AppContent() {
           price: '0.00',
           priceCurrency: 'USD'
         },
-        softwareRequirements: `Ollama, vLLM, LM Studio, Hugging Face Transformers. Context: ${model.contextLength || '128k'} tokens.`,
-        license: model.license || 'Open Source',
+        softwareRequirements: `Ollama, vLLM, LM Studio, Hugging Face Transformers. Context: ${model.contextLength || 'Not specified'} tokens.`,
+        license: model.license || undefined,
         author: {
           '@type': 'Organization',
           name: model.company || 'Open Source Maintainers'
@@ -342,15 +342,15 @@ function AppContent() {
       faqs = [
         {
           question: `What is ${selectedItem.name}?`,
-          answer: `${selectedItem.description} Maintained by ${model.company || 'Open Source Maintainers'} under ${model.license || 'an open-source license'}.`
+          answer: `${selectedItem.description} Maintained by ${model.company || 'Open Source Maintainers'} under ${model.license || 'a license that should be checked at the official source'}.`
         },
         {
           question: `How do I run ${selectedItem.name} locally?`,
-          answer: `You can run ${selectedItem.name} locally using Ollama by typing 'ollama run ${selectedItem.slug}' in your terminal, or serve it via vLLM or LM Studio.`
+          answer: `Check the official model documentation for supported runtimes, hardware requirements and installation commands.`
         },
         {
           question: `What is the context window of ${selectedItem.name}?`,
-          answer: `${selectedItem.name} supports up to ${model.contextLength || '128k'} tokens context window with full parameter weights available on Hugging Face and GitHub.`
+          answer: `${model.contextLength ? `Reported context length: ${model.contextLength}.` : 'Context length is not specified in this listing.'} Check the official model documentation for details.`
         }
       ];
     } else if (selectedItem.type === 'agent') {
@@ -365,7 +365,7 @@ function AppContent() {
           price: '0.00',
           priceCurrency: 'USD'
         },
-        license: agent.license || 'Open Source',
+        license: agent.license || undefined,
         author: {
           '@type': 'Organization',
           name: agent.company || 'Open Source Maintainers'
@@ -383,7 +383,7 @@ function AppContent() {
         },
         {
           question: `What capabilities does ${selectedItem.name} support?`,
-          answer: `Supports multi-agent orchestration, tool usage, file system access, terminal execution, and autonomous task completion.`
+          answer: `Check the official project documentation for supported capabilities and requirements.`
         }
       ];
     } else if (selectedItem.type === 'project') {
@@ -391,9 +391,9 @@ function AppContent() {
       canonicalPath = `/projects/${selectedItem.slug}`;
       schemaType = 'SoftwareSourceCode';
       schemaData = {
-        codeRepository: proj.repoUrl || `https://github.com/${proj.slug}`,
-        programmingLanguage: proj.language || 'Python',
-        license: proj.license || 'Open Source'
+        codeRepository: proj.repoUrl || undefined,
+        programmingLanguage: proj.language || undefined,
+        license: proj.license || undefined
       };
       breadcrumbs = [
         { name: 'Home', item: '/' },
@@ -403,7 +403,7 @@ function AppContent() {
       faqs = [
         {
           question: `What is ${selectedItem.name}?`,
-          answer: `${selectedItem.description} Available on GitHub with ${proj.stars?.toLocaleString() || '1,000+'} stars.`
+          answer: `${selectedItem.description} ${proj.stars != null ? `Reported stars: ${proj.stars.toLocaleString()}.` : 'Star count is not available.'}`
         }
       ];
     }
