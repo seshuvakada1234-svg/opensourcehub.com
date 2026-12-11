@@ -4,12 +4,6 @@
 User-agent: *
 Allow: /
 Allow: /sitemap.xml
-Allow: /sitemap-index.xml
-Allow: /sitemap-core.xml
-Allow: /sitemap-models.xml
-Allow: /sitemap-agents.xml
-Allow: /sitemap-projects.xml
-Allow: /sitemap-blogs.xml
 Allow: /llms.txt
 Allow: /llms-full.txt
 Allow: /rss.xml
@@ -20,73 +14,117 @@ Disallow: /api/submissions
 
 # Generative Engine Optimization (GEO) & AI Crawlers
 User-agent: GPTBot
+Disallow: /admin
+Disallow: /api/admin
+Disallow: /api/submissions
 Allow: /
 Allow: /llms.txt
 Allow: /llms-full.txt
 
 User-agent: ChatGPT-User
+Disallow: /admin
+Disallow: /api/admin
+Disallow: /api/submissions
 Allow: /
 Allow: /llms.txt
 Allow: /llms-full.txt
 
 User-agent: OAI-SearchBot
+Disallow: /admin
+Disallow: /api/admin
+Disallow: /api/submissions
 Allow: /
 
 User-agent: Google-Extended
+Disallow: /admin
+Disallow: /api/admin
+Disallow: /api/submissions
 Allow: /
 
 User-agent: PerplexityBot
+Disallow: /admin
+Disallow: /api/admin
+Disallow: /api/submissions
 Allow: /
 Allow: /llms.txt
 Allow: /llms-full.txt
 
 User-agent: ClaudeBot
+Disallow: /admin
+Disallow: /api/admin
+Disallow: /api/submissions
 Allow: /
 Allow: /llms.txt
 Allow: /llms-full.txt
 
 User-agent: Anthropic-AI
+Disallow: /admin
+Disallow: /api/admin
+Disallow: /api/submissions
 Allow: /
 Allow: /llms.txt
 Allow: /llms-full.txt
 
 User-agent: Amazonbot
+Disallow: /admin
+Disallow: /api/admin
+Disallow: /api/submissions
 Allow: /
 
 User-agent: Applebot-Extended
+Disallow: /admin
+Disallow: /api/admin
+Disallow: /api/submissions
 Allow: /
 
 User-agent: Cohere-ai
+Disallow: /admin
+Disallow: /api/admin
+Disallow: /api/submissions
 Allow: /
 
 User-agent: Diffbot
+Disallow: /admin
+Disallow: /api/admin
+Disallow: /api/submissions
 Allow: /
 
 User-agent: Bytespider
+Disallow: /admin
+Disallow: /api/admin
+Disallow: /api/submissions
 Allow: /
 
 User-agent: Meta-ExternalAgent
+Disallow: /admin
+Disallow: /api/admin
+Disallow: /api/submissions
 Allow: /
 
 User-agent: FacebookBot
+Disallow: /admin
+Disallow: /api/admin
+Disallow: /api/submissions
 Allow: /
 
 User-agent: CCBot
+Disallow: /admin
+Disallow: /api/admin
+Disallow: /api/submissions
 Allow: /
 
 User-agent: Bingbot
+Disallow: /admin
+Disallow: /api/admin
+Disallow: /api/submissions
 Allow: /
 
 User-agent: Googlebot
+Disallow: /admin
+Disallow: /api/admin
+Disallow: /api/submissions
 Allow: /
 
 # Sitemap Index Declarations
 Sitemap: https://opensourcehub.in/sitemap.xml
-Sitemap: https://opensourcehub.in/sitemap-index.xml
-Sitemap: https://opensourcehub.in/sitemap-core.xml
-Sitemap: https://opensourcehub.in/sitemap-models.xml
-Sitemap: https://opensourcehub.in/sitemap-agents.xml
-Sitemap: https://opensourcehub.in/sitemap-projects.xml
-Sitemap: https://opensourcehub.in/sitemap-blogs.xml
 
-Host: https://opensourcehub.in
