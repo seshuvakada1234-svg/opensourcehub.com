@@ -71,6 +71,72 @@ export const BLOG_CATEGORIES = [
 ] as const;
 
 export const BLOG_POSTS: BlogPost[] = [
+{
+  "id": "best-llm-for-mobile",
+  "slug": "best-llm-for-mobile",
+  "title": "Best Local LLMs for Mobile Phones: Android and iPhone",
+  "excerpt": "Compare small language model candidates for offline mobile AI, with practical memory and runtime guidance.",
+  "category": "Tutorials",
+  "tags": [
+    "Local LLM",
+    "Low RAM",
+    "Offline AI"
+  ],
+  "author": {
+    "name": "OpenSourceHub Team",
+    "avatar": "",
+    "role": "Editorial Team"
+  },
+  "publishedAt": "2026-12-14",
+  "updatedAt": "2026-12-14",
+  "readTime": "3 min read",
+  "views": 0,
+  "relatedPostSlugs": [
+    "local-llm-memory-requirements",
+    "local-llm-4gb-ram"
+  ],
+  "tableOfContents": [],
+  "faqs": [
+    {
+      "question": "Can every phone run an offline LLM?",
+      "answer": "No. Available memory, runtime support and device performance determine compatibility."
+    }
+  ],
+  "content": "## Which models should you try?\nStart with small instruction-tuned models such as Qwen2.5-0.5B-Instruct or SmolLM2-360M-Instruct. These are candidates, not measured winners. A 1.5B model may offer better answers on devices with more available memory.\n\n## Android and iPhone compatibility\nChoose a runtime that explicitly supports your operating system and model format. Check available RAM rather than storage capacity. Four-bit weights for a 0.5B model require roughly 250 MB before overhead; actual memory use is higher. Start with a short context and monitor heat, battery use and responsiveness.\n\n## Model sources\n[Qwen model card](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct) and [SmolLM2 model card](https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct). Check licenses and runtime support before downloading."
+},
+{
+  "id": "local-llm-4gb-ram",
+  "slug": "local-llm-4gb-ram",
+  "title": "Best Local LLMs for a 4GB RAM Laptop: Lightweight AI Models",
+  "excerpt": "Choose small quantized language models for a laptop with 4GB system RAM and no dedicated GPU.",
+  "category": "Tutorials",
+  "tags": [
+    "Local LLM",
+    "Low RAM",
+    "Offline AI"
+  ],
+  "author": {
+    "name": "OpenSourceHub Team",
+    "avatar": "",
+    "role": "Editorial Team"
+  },
+  "publishedAt": "2026-12-14",
+  "updatedAt": "2026-12-14",
+  "readTime": "3 min read",
+  "views": 0,
+  "relatedPostSlugs": [
+    "local-llm-memory-requirements",
+    "best-llm-for-mobile"
+  ],
+  "tableOfContents": [],
+  "faqs": [
+    {
+      "question": "Can I run a 7B LLM on 4GB RAM?",
+      "answer": "It is generally impractical because weights and runtime overhead compete with the operating system for memory."
+    }
+  ],
+  "content": "## Recommended starting points\nTry SmolLM2-360M-Instruct or Qwen2.5-0.5B-Instruct in a compatible quantized format. A 1.5B model is a more demanding candidate, not a guaranteed fit. A 7B model at four bits needs roughly 3.5 GB for weights alone, leaving insufficient room on most 4GB systems.\n\n## How to run on limited memory\nClose unnecessary applications, use a CPU-compatible runtime such as llama.cpp, start with a short context and generate a small number of tokens. Check available RAM and avoid sustained swapping. Download only a compatible quantized file from a trusted publisher.\n\n## Limitations and sources\nSmall models can struggle with reasoning, coding and factual accuracy. Compare answers on your own tasks. See [llama.cpp](https://github.com/ggml-org/llama.cpp), [Qwen](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct) and [SmolLM2](https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct). No device benchmark was performed for this guide."
+},
   {
     id: 'local-llm-memory-requirements',
     slug: 'local-llm-memory-requirements',
