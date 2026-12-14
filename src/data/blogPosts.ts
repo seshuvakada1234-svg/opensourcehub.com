@@ -72,6 +72,39 @@ export const BLOG_CATEGORIES = [
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    id: 'local-llm-memory-requirements',
+    slug: 'local-llm-memory-requirements',
+    title: 'Local LLM Hardware Requirements: RAM, VRAM and Quantization',
+    excerpt: 'Estimate memory for running local language models, understand quantization and choose a model that fits your hardware.',
+    category: 'Tutorials',
+    tags: ['Local LLM', 'GPU VRAM', 'RAM', 'Quantization', 'GGUF'],
+    author: { name: OPENSOURCEHUB_TEAM_AUTHOR.name, avatar: OPENSOURCEHUB_TEAM_AUTHOR.avatar, role: OPENSOURCEHUB_TEAM_AUTHOR.role },
+    publishedAt: '2026-12-14',
+    updatedAt: '2026-12-14',
+    readTime: '4 min read',
+    views: 0,
+    relatedPostSlugs: ['ollama-vs-lm-studio', 'open-source-vs-closed-source-ai'],
+    tableOfContents: [{ id: 'estimate-weight-memory', title: 'Estimate weight memory' }, { id: 'runtime-overhead', title: 'Runtime overhead' }, { id: 'choosing-a-model', title: 'Choosing a model' }],
+    faqs: [{ question: 'Can an 8 GB GPU run a 7B model?', answer: 'Some quantized 7B models can fit, depending on the runtime, context length and available memory. Check the actual model file and runtime requirements.' }],
+    content: `
+## Estimate weight memory
+
+A rough lower-bound estimate for model weights in decimal gigabytes is parameter count in billions multiplied by bits per weight and divided by eight. A 7-billion-parameter model at four bits per weight therefore needs about 3.5 GB for weights alone. At sixteen bits it needs about 14 GB. Actual quantized files can be larger because of scales, metadata and tensors stored at higher precision.
+
+For mixture-of-experts models, active parameters describe computation per token, not the total weights that must be stored. Do not estimate full-model memory using only active parameters.
+
+## Runtime overhead
+
+Inference also requires memory for the key-value cache, temporary buffers and runtime allocations. Longer contexts and larger batches can increase these costs. GPU offloading can distribute weights between system RAM and VRAM, but may reduce throughput. Unified memory is shared with the operating system and other applications.
+
+## Choosing a model
+
+Start with the model card and its license. Check the exact quantized file size, supported runtime and available memory. Begin with a modest context length and test representative prompts before increasing it. Measure tokens per second and answer quality on your own workload rather than assuming that a larger model is always better.
+
+Useful documentation: [llama.cpp](https://github.com/ggml-org/llama.cpp), [Ollama](https://docs.ollama.com/), and [Hugging Face model cards](https://huggingface.co/docs/hub/model-cards). These are reference links, not a claim that we benchmarked particular hardware.
+`
+  },
+  {
     id: 'deepseek-vs-qwen-vs-llama',
     slug: 'deepseek-vs-qwen-vs-llama',
     title: 'DeepSeek-R1 vs Qwen 2.5 vs Llama 3.3: Ultimate Open-Source LLM Benchmark & Architectural Comparison (2026)',
