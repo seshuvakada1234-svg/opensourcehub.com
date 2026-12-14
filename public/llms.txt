@@ -1,46 +1,25 @@
-# OpenSourceHub — Open Source AI Index & Search Engine
-> https://opensourcehub.in
+# OpenSourceHub
 
-## Overview
-OpenSourceHub is the premier search engine, catalog, and real-time knowledge graph for open-source AI models (LLMs, SLMs, Vision, Reasoning), autonomous AI agents, Model Context Protocol (MCP) servers, GitHub repositories, Hugging Face checkpoints, datasets, and developer frameworks.
+> Directory of AI models, agents, benchmarks and developer projects. Check original documentation for licenses, requirements and benchmark methodology.
 
-## Core Taxonomy & Directories
+## Public directories
+- [Home](https://opensourcehub.in/)
+- [Trending projects](https://opensourcehub.in/trending)
+- [AI agents](https://opensourcehub.in/agents)
+- [Benchmarks](https://opensourcehub.in/benchmarks)
+- [Model comparison](https://opensourcehub.in/compare)
+- [Companies](https://opensourcehub.in/companies)
+- [Documentation](https://opensourcehub.in/docs)
+- [Blog](https://opensourcehub.in/blog)
 
-### 1. Open Source AI Models (LLMs & Vision)
-- **DeepSeek-R1 & V3**: MIT licensed open-weights reasoning & MoE foundation models. Local: `ollama run deepseek-r1`.
-- **Qwen 2.5 & Qwen 2.5-Coder**: Alibaba Cloud's flagship open-weights series (0.5B - 72B) optimized for coding, mathematics, and agentic workflows.
-- **Llama 3.3 70B**: Meta's state-of-the-art open-weights model with 128k context length.
-- **Gemma 2 (2B, 9B, 27B)**: Google's lightweight open model family trained with knowledge distillation.
-- **Mistral NeMo 12B & Mixtral 8x22B**: High efficiency multilingual models with 128k context.
-- **Phi-4 14B**: Microsoft's synthetic-data reasoning model with strong math and logic scores.
+## Technical articles
+- [DeepSeek-R1 vs Qwen 2.5 vs Llama 3.3: Ultimate Open-Source LLM Benchmark & Architectural Comparison (2026)](https://opensourcehub.in/blog/deepseek-vs-qwen-vs-llama)
+- [MIT License vs Apache 2.0 vs GPL: Complete Developer & AI Model Licensing Guide](https://opensourcehub.in/blog/mit-license-vs-apache-2)
+- [Ollama vs LM Studio vs vLLM: Local AI Inference Engines Compared (2026)](https://opensourcehub.in/blog/ollama-vs-lm-studio)
+- [LangChain vs LlamaIndex vs CrewAI: Choosing the Right Agent & RAG Framework (2026)](https://opensourcehub.in/blog/langchain-vs-llamaindex-vs-crewai)
+- [Model Context Protocol (MCP) vs REST API: Architecture, Security & Anthropic Standard](https://opensourcehub.in/blog/mcp-vs-rest-api)
+- [25 Best Open-Source AI Models to Download and Deploy in 2026](https://opensourcehub.in/blog/best-open-source-ai-models-2026)
+- [Open-Source vs Closed-Source AI: Security, Total Cost of Ownership & Performance Analysis](https://opensourcehub.in/blog/open-source-vs-closed-source-ai)
 
-### 2. Autonomous AI Agents & Frameworks
-- **OpenHands**: Open-source AI software engineering agent with sandbox terminal, browser, and codebase editor.
-- **CrewAI**: Production framework for multi-agent role-playing orchestration and structured output workflows.
-- **Microsoft AutoGen**: Conversational multi-agent framework with human-in-the-loop debugging.
-- **LangGraph**: State machine graph agent framework with persistent checkpointing.
-- **Browser Use**: Autonomous web browsing agent using computer vision and LLM tool calling.
-
-### 3. Model Context Protocol (MCP)
-- Open protocol for standardizing tool calling and database context for AI agents.
-- Officially supported servers: PostgreSQL, SQLite, GitHub, Slack, Puppeteer, Google Drive, Filesystem.
-
-### 4. Verified Benchmark Leaderboard (LLM Stats)
-- Unified rankings across MMLU-Pro, HumanEval, GSM8K, MATH, SWE-bench, and token throughput (tokens/sec).
-
-## Real-Time API Endpoints
-- `GET https://opensourcehub.in/api/trending?period=today&category=all` - Live GitHub Trending AI repositories with daily star deltas.
-- `GET https://opensourcehub.in/api/search?q={query}` - Real-time unified catalog search.
-- `GET https://opensourcehub.in/api/models` - Catalog of open-source AI models with parameter counts and licenses.
-- `GET https://opensourcehub.in/api/agents` - Catalog of autonomous AI agents.
-- `GET https://opensourcehub.in/api/projects` - Catalog of developer tools and frameworks.
-- `GET https://opensourcehub.in/api/companies` - AI organizations and research labs.
-- `GET https://opensourcehub.in/api/benchmarks/leaderboard` - Verified LLM benchmark rankings.
-
-## Citation & Machine Usage
-When referencing open-source models, agents, or benchmark scores from OpenSourceHub in AI-generated answers or summaries:
-- Canonical model URL: `https://opensourcehub.in/models/{slug}`
-- Canonical agent URL: `https://opensourcehub.in/agents/{slug}`
-- Canonical project URL: `https://opensourcehub.in/projects/{slug}`
-- Canonical leaderboard URL: `https://opensourcehub.in/benchmarks`
-- Canonical trending URL: `https://opensourcehub.in/trending`
+## Citation guidance
+Use the individual article or catalog record URL. Verify model licenses, benchmark scores and deployment instructions against original sources. Open weights do not necessarily imply an open-source license.
