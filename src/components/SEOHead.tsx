@@ -70,7 +70,7 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
     setMetaTag('meta[name="description"]', 'name', 'description', description);
     setMetaTag('meta[name="keywords"]', 'name', 'keywords', keywords);
     setMetaTag('meta[name="author"]', 'name', 'author', author);
-    setMetaTag('meta[name="robots"]', 'name', 'robots', canonicalPath.split('?')[0] === '/search' ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
+    setMetaTag('meta[name="robots"]', 'name', 'robots', ['/search','/admin','/favorites','/404'].includes(canonicalPath.split('?')[0]) ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
     setMetaTag('meta[name="application-name"]', 'name', 'application-name', 'OpenSourceHub');
 
     // 3. GEO (Geographic & Localization) Meta Tags

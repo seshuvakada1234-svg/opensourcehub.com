@@ -13,8 +13,44 @@
       "destination": "/api/search"
     },
     {
-      "source": "/((?!api|data).*)",
+      "source": "/models/:slug",
       "destination": "/index.html"
+    },
+    {
+      "source": "/agents/:slug",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/projects/:slug",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/companies/:slug",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/favorites",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/authors/:slug",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/author/:slug",
+      "destination": "/index.html"
+    }
+  ],
+  "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/leaderboard",
+      "destination": "/benchmarks",
+      "permanent": true
     }
   ]
 }

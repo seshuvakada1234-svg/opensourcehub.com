@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 import {defineConfig} from 'vite';
 import { BLOG_POSTS } from './src/data/blogPosts';
+import { prerenderPublic } from './scripts/prerender-public';
 
 import { cloudflare } from "@cloudflare/vite-plugin";
 
@@ -11,6 +12,7 @@ export default defineConfig(() => {
     plugins: [react(), tailwindcss(), cloudflare(), {
       name: 'opensourcehub-sitemap',
       apply: 'build',
+      writeBundle(options) { if (options.dir) prerenderPublic(options.dir); },
       generateBundle() {
         const base = 'https://opensourcehub.in';
         const core = ['/', '/trending', '/agents', '/benchmarks', '/compare', '/companies', '/blog', '/about', '/docs', '/privacy', '/terms', '/contact'];
