@@ -1,5 +1,8 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import React from 'react';
+import { renderToString } from 'react-dom/server';
+import App from '../src/App';
 import { BLOG_POSTS } from '../src/data/blogPosts';
 const origin = 'https://opensourcehub.in';
 const esc = (s: string) => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -38,9 +41,10 @@ export function prerenderPublic(dir: string) {
       .replace(/(<meta (?:property="og:description"|name="twitter:description") content=")[^"]*"/g,(_,a)=>a+esc(desc)+'"');
     if (!indexable) html=html.replace(/(<meta name="robots" content=")[^"]*"/,(_,a)=>a+'noindex, follow"').replace(/<script\b[^>]*src="https:\/\/pagead2\.googlesyndication\.com\/[^"]*"[^>]*><\/script>/g,'');
     const body='<main class="max-w-4xl mx-auto p-6 space-y-4">'+nav+'<h1>'+esc(title)+'</h1><p>'+esc(desc)+'</p>'+(content?'<article class="whitespace-pre-wrap">'+esc(content)+'</article>':'')+((path==='/'||path==='/blog')?links:'')+'</main>';
-    html=html.replace('<div id="root"></div>',()=>'<div id="root">'+body+'</div>');
+    const rendered = indexable ? renderToString(React.createElement(App, { initialPath: path })) : body;
+    html=html.replace('<div id="root"></div>',()=>'<div id="root"'+(indexable?' data-rendered-path="'+path+'"':'')+'>'+rendered+'</div>');
     if(path==='/404') html=html.replace(/<script\b[^>]*type="module"[^>]*>[\s\S]*?<\/script>/g,'');
-    if (!html.includes('<link rel="canonical" href="'+canonical+'"') || !html.includes('<h1>')) throw new Error('Invalid generated HTML: '+path);
+    if (!html.includes('<link rel="canonical" href="'+canonical+'"') || !/<h1[\s>]/.test(html)) throw new Error('Invalid generated HTML: '+path);
     const dest=path==='/'?file:join(dir,path.slice(1)+'.html');
     mkdirSync(dirname(dest),{recursive:true});writeFileSync(dest,html);
   }

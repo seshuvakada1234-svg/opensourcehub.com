@@ -172,6 +172,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 <input
                   ref={inputRef}
                   id="hero-search-input"
+                  aria-label="Search AI models, agents and developer tools"
                   type="text"
                   value={query}
                   onChange={(e) => searchCtx.setQuery(e.target.value)}
@@ -220,7 +221,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                         <div className="flex items-center gap-2.5 min-w-0 pr-2">
                           <div className="w-7 h-7 rounded-lg bg-slate-100 border border-slate-200 p-1 flex items-center justify-center shrink-0">
                             {item.logo ? (
-                              <img src={item.logo} alt={item.name} className="w-full h-full object-contain" onError={(e) => ((e.target as HTMLElement).style.display = 'none')} />
+                              <img width={20} height={20} decoding="async" src={item.logo} alt={item.name} className="w-full h-full object-contain" onError={(e) => ((e.target as HTMLElement).style.display = 'none')} />
                             ) : item.type === 'model' ? (
                               <Cpu className="w-3.5 h-3.5 text-teal-600" />
                             ) : item.type === 'agent' ? (

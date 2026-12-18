@@ -26,7 +26,7 @@ export const HomepageTrendingSection: React.FC<HomepageTrendingSectionProps> = (
 }) => {
   const [activeKey, setActiveKey] = useState<HomepageTrendingPreset>('homepage:trending:today');
   const [items, setItems] = useState<AnyItem[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
   const [typeFilter, setTypeFilter] = useState<'all' | 'model' | 'agent' | 'project'>('all');
 
   const loadData = async (key: HomepageTrendingPreset, forceRefresh = false) => {
@@ -148,7 +148,7 @@ export const HomepageTrendingSection: React.FC<HomepageTrendingSectionProps> = (
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-start gap-3 min-w-0 flex-1">
                       <div className="w-10 h-10 rounded-lg bg-slate-50 border border-slate-200 p-1.5 flex items-center justify-center shrink-0">
-                        <img
+                        <img loading="lazy" decoding="async"
                           src={item.logo}
                           alt={item.name}
                           loading="lazy"

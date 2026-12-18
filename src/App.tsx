@@ -37,13 +37,12 @@ import { SearchProvider, useSearch } from './context/SearchContext';
 import { AnyItem, ModelItem, AgentItem, ProjectItem, CompanyItem, UserUser } from './types';
 import { apiClient } from './services/apiClient';
 
-function AppContent() {
+function AppContent({ initialPath }: { initialPath?: string }) {
   const searchCtx = useSearch();
 
   const [currentTab, setCurrentTab] = useState<string>(() => {
-    if (typeof window === 'undefined') return 'home';
-    const path = window.location.pathname;
-    const search = window.location.search;
+    const path = initialPath ?? (typeof window === 'undefined' ? '/' : window.location.pathname);
+    const search = typeof window === 'undefined' ? '' : window.location.search;
     if (path === '/search' || search.includes('q=') || search.includes('type=') || search.includes('company=')) {
       return 'search';
     }
@@ -64,8 +63,7 @@ function AppContent() {
   });
 
   const [selectedBlogSlug, setSelectedBlogSlug] = useState<string | null>(() => {
-    if (typeof window === 'undefined') return null;
-    const path = window.location.pathname;
+    const path = initialPath ?? (typeof window === 'undefined' ? '/' : window.location.pathname);
     if (path.startsWith('/blog/')) {
       const slug = path.replace('/blog/', '').trim();
       return slug || null;
@@ -881,10 +879,10 @@ function AppContent() {
   );
 }
 
-export default function App() {
+export default function App({ initialPath }: { initialPath?: string } = {}) {
   return (
     <SearchProvider>
-      <AppContent />
+      <AppContent initialPath={initialPath} />
     </SearchProvider>
   );
 }
