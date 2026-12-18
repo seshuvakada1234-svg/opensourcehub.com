@@ -23,6 +23,7 @@ export function prerenderPublic(dir: string) {
   ];
   const posts = BLOG_POSTS.map(p => ['/blog/'+encodeURIComponent(p.slug),p.title,p.excerpt,p.content]);
   const routes = [...core,...posts];
+  if (new Set(routes.map(([p]) => p)).size !== routes.length) throw new Error('Duplicate public route');
   const nav = '<nav>'+core.map(([p,t])=>'<a href="'+p+'">'+esc(t)+'</a> ').join('')+'</nav>';
   const links = '<ul>'+BLOG_POSTS.map(p=>'<li><a href="/blog/'+encodeURIComponent(p.slug)+'">'+esc(p.title)+'</a></li>').join('')+'</ul>';
   for (const [path,title,desc,content] of [...routes,['/search','Search','Search the AI directory.'],['/404','Page not found','This page could not be found.']]) {
@@ -39,6 +40,7 @@ export function prerenderPublic(dir: string) {
     const body='<main class="max-w-4xl mx-auto p-6 space-y-4">'+nav+'<h1>'+esc(title)+'</h1><p>'+esc(desc)+'</p>'+(content?'<article class="whitespace-pre-wrap">'+esc(content)+'</article>':'')+((path==='/'||path==='/blog')?links:'')+'</main>';
     html=html.replace('<div id="root"></div>',()=>'<div id="root">'+body+'</div>');
     if(path==='/404') html=html.replace(/<script\b[^>]*type="module"[^>]*>[\s\S]*?<\/script>/g,'');
+    if (!html.includes('<link rel="canonical" href="'+canonical+'"') || !html.includes('<h1>')) throw new Error('Invalid generated HTML: '+path);
     const dest=path==='/'?file:join(dir,path.slice(1)+'.html');
     mkdirSync(dirname(dest),{recursive:true});writeFileSync(dest,html);
   }

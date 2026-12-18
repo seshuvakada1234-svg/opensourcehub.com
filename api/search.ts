@@ -14,7 +14,13 @@ export default async function handler(req: any, res: any) {
   }
 
   const q = (req.query?.q || '').toString().toLowerCase().trim();
+  if (q.length > 300) return res.status(400).json({ success: false, error: 'Search query exceeds 300 characters' });
   const typeFilter = (req.query?.type || 'all').toString().toLowerCase();
+
+  if (req.method !== 'GET') {
+    res.setHeader('Allow', 'GET, OPTIONS');
+    return res.status(405).json({ success: false, error: 'Method not allowed' });
+  }
 
   try {
     let results: any[] = [];
@@ -32,6 +38,11 @@ export default async function handler(req: any, res: any) {
       results = results.filter((item: any) => item.type === typeFilter);
     }
 
+    const category = String(req.query?.category || 'all');
+    const company = String(req.query?.company || 'all');
+    if (category !== 'all') results = results.filter(item => item.category === category);
+    if (company !== 'all') results = results.filter(item => item.companyId === company || String(item.company || '').toLowerCase() === company.toLowerCase());
+    if (req.query?.isOpenSourceOnly === 'true') results = results.filter(item => item.type === 'company' || item.isOpenSource === true);
     const ranked = results.map((item: any, idx: number) => ({
       ...item,
       rank: idx + 1
@@ -42,7 +53,7 @@ export default async function handler(req: any, res: any) {
       total: ranked.length,
       count: ranked.length,
       query: q,
-      isLiveData: true,
+      isLiveData: Boolean(q) && !fromCache,
       fromCache,
       lastSyncedAt: dataSyncEngine.getLastSyncedAt(),
       items: ranked,
@@ -52,8 +63,7 @@ export default async function handler(req: any, res: any) {
     console.error('[Vercel Serverless Search Error]:', err);
     return res.status(500).json({
       success: false,
-      error: 'Failed to process search query in serverless function',
-      details: err?.message || 'Unknown error'
+      error: 'Failed to process search query in serverless function'
     });
   }
 }

@@ -12,6 +12,11 @@ export default async function handler(req: any, res: any) {
     return res.status(204).end();
   }
 
+  if (req.method !== 'GET') {
+    res.setHeader('Allow', 'GET, OPTIONS');
+    return res.status(405).json({ success: false, error: 'Method not allowed' });
+  }
+
   try {
     const forceRefresh = req.query?.refresh === 'true';
 
@@ -43,8 +48,7 @@ export default async function handler(req: any, res: any) {
       openModelsCount: 0,
       models: [],
       cached: false,
-      error: 'Failed to fetch leaderboard data in serverless function',
-      details: err?.message || 'Unknown error'
+      error: 'Failed to fetch leaderboard data in serverless function'
     });
   }
 }

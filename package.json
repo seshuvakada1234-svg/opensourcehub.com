@@ -10,7 +10,8 @@
     "preview": "bun run build && wrangler dev",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "deploy": "bun run build && wrangler deploy"
+    "deploy": "bun run build && wrangler deploy",
+    "test:live": "node scripts/test-live.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
