@@ -1,0 +1,39 @@
+# Third-party notices
+
+The root MIT license applies to original OpenSourceHub code. Third-party components retain their respective licenses and copyright notices.
+
+## taste-skill
+
+Source: https://github.com/Leonxlnx/taste-skill
+
+Bundled skill files in `.agents/skills` and `agent/skills` are identified in `skills-lock.json`. Upstream MIT license notice:
+
+```
+MIT License
+
+Copyright (c) 2026 Leonxlnx
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS IN CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+```
+
+## Dependencies
+
+Dependencies are declared in `package.json`, `bun.lock` and `opensourcehub-worker/package.json`. Their own license files and notices apply. A complete installed dependency and transitive license inventory has not yet been verified. Preserve upstream notices when distributing software.
+
+External API data and trademarks are not relicensed by this project.
