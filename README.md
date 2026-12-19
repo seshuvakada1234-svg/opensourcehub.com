@@ -20,4 +20,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
 
 ## Licensing
 
-The worker has its own MIT license. Root project licensing and bundled third-party materials are under review; public visibility alone does not grant reuse rights. Respect upstream licenses and API terms.
+Original OpenSourceHub code is licensed under the [MIT License](LICENSE). The worker retains its own MIT license. See [third-party notices](THIRD_PARTY_NOTICES.md) for upstream materials and dependency review status. Respect upstream licenses and API terms.
