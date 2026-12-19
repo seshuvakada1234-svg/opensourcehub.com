@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
-    "build": "tsx scripts/fetchVerifiedLeaderboard.ts && vite build && esbuild src/server/app.ts --bundle --platform=node --format=esm --packages=external --sourcemap --outfile=dist/server.js",
+    "build": "tsx scripts/fetchVerifiedLeaderboard.ts && vite build && esbuild src/server/app.ts --bundle --platform=node --format=esm --packages=external --sourcemap --outfile=dist/server.js && esbuild src/server/vercel-search.ts src/server/vercel-leaderboards.ts src/server/vercel-index.ts --bundle --platform=node --format=esm --packages=external --outdir=.vercel-api --out-extension:.js=.mjs",
     "start": "node server.ts",
     "preview": "bun run build && wrangler dev",
     "clean": "rm -rf dist server.js",
