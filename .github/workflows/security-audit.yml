@@ -14,10 +14,11 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Scan Git history and tracked source
-        run: |
-          docker run --rm -v "$PWD:/repo:ro" zricethezav/gitleaks:v8.24.2 git --redact --log-opts="--all" /repo
-          docker run --rm -v "$PWD:/repo:ro" zricethezav/gitleaks:v8.24.2 dir --redact /repo
+      - name: Scan Git history (redacted findings)
+        run: docker run --rm -v "$PWD:/repo:ro" zricethezav/gitleaks:v8.24.2 git --redact=100 --verbose --log-opts="--all" /repo
+      - name: Scan current source (redacted findings)
+        if: always()
+        run: docker run --rm -v "$PWD:/repo:ro" zricethezav/gitleaks:v8.24.2 dir --redact=100 --verbose /repo
   dependencies:
     runs-on: ubuntu-latest
     steps:
@@ -27,4 +28,6 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile --ignore-scripts
       - run: bun audit
-      - run: bun run lint
+      - name: TypeScript validation
+        if: always()
+        run: bun run lint
