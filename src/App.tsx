@@ -737,6 +737,27 @@ function AppContent({ initialPath }: { initialPath?: string }) {
           </>
         )}
 
+        {currentTab === 'companies' && (
+          <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+            <header>
+              <h1 className="text-2xl font-bold text-slate-900">AI Companies &amp; Organizations</h1>
+              <p className="text-sm text-slate-500">Explore organizations publishing AI models and developer tools.</p>
+            </header>
+            {companies.length ? (
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {companies.map(company => (
+                  <button key={company.id} type="button" onClick={() => handleSelectCompany(company.slug)} className="rounded-xl border border-slate-200 bg-white p-4 text-left">
+                    <h2 className="font-semibold text-slate-900">{company.name}</h2>
+                    <p className="text-sm text-slate-500">{company.description}</p>
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <p role="status" className="text-sm text-slate-500">{isLoadingData ? 'Loading organizations…' : 'No organizations available. Try refreshing the page.'}</p>
+            )}
+          </section>
+        )}
+
         {currentTab === 'companyDetail' && selectedCompanyData && (
           <CompanyDetailPage
             company={selectedCompanyData.company}
