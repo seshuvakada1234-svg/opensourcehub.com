@@ -1,0 +1,3 @@
+# Contributing
+
+Open an issue describing the proposed improvement before substantial changes. Fork the repository and use a focused branch. Follow existing TypeScript and React conventions, keep changes scoped, and preserve existing functionality. Run `bun run lint` and `bun run build` where possible; document any checks that could not run. Include reproduction steps for bugs and screenshots for UI changes. Never commit credentials or personal data. Identify third-party code and its license before adding it. Submit a pull request describing changes and tests. Do not submit code you lack permission to share.
