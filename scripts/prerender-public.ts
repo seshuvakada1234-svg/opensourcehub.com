@@ -44,7 +44,8 @@ export function prerenderPublic(dir: string) {
     const rendered = indexable ? renderToString(React.createElement(App, { initialPath: path })) : body;
     html=html.replace('<div id="root"></div>',()=>'<div id="root"'+(indexable?' data-rendered-path="'+path+'"':'')+'>'+rendered+'</div>');
     if(path==='/404') html=html.replace(/<script\b[^>]*type="module"[^>]*>[\s\S]*?<\/script>/g,'');
-    if (!html.includes('<link rel="canonical" href="'+canonical+'"') || !/<h1[\s>]/.test(html)) throw new Error('Invalid generated HTML: '+path);
+    if (!html.includes('<link rel="canonical" href="'+canonical+'"')) throw new Error('Invalid canonical URL: '+path);
+    if (!/<h1[\s>]/.test(html)) throw new Error('Missing H1 in generated HTML: '+path);
     const dest=path==='/'?file:join(dir,path.slice(1)+'.html');
     mkdirSync(dirname(dest),{recursive:true});writeFileSync(dest,html);
   }
