@@ -24,7 +24,7 @@ export class HuggingFaceService {
       'User-Agent': 'OpenSourceHub-Live-Data-Platform'
     };
 
-    const token = typeof process !== 'undefined' ? process.env?.HUGGINGFACE_TOKEN : ((import.meta as any).env?.VITE_HUGGINGFACE_TOKEN || (import.meta as any).env?.HUGGINGFACE_TOKEN);
+    const token = typeof window === 'undefined' && typeof process !== 'undefined' ? process.env?.HUGGINGFACE_TOKEN : undefined;
     if (token && typeof token === 'string' && token.trim() !== '' && token !== 'HUGGINGFACE_TOKEN=') {
       headers['Authorization'] = `Bearer ${token.trim()}`;
     }
