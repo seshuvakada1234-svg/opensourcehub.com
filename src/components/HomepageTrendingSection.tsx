@@ -151,7 +151,6 @@ export const HomepageTrendingSection: React.FC<HomepageTrendingSectionProps> = (
                         <img loading="lazy" decoding="async"
                           src={item.logo}
                           alt={item.name}
-                          loading="lazy"
                           className="w-full h-full object-contain"
                           onError={(e) => {
                             (e.target as HTMLElement).style.display = 'none';
