@@ -1,0 +1,3 @@
+# Security policy
+
+Report suspected vulnerabilities privately using GitHub private vulnerability reporting if enabled, or the contact instructions at https://opensourcehub.in/.well-known/security.txt. Do not publish credentials or exploit details in public issues. Include affected components, reproduction steps and impact, with sensitive values redacted. Do not access other users' data or disrupt production services. Keep API credentials server-side; VITE-prefixed variables may be exposed in browser bundles. Rotate any exposed credential promptly. A full repository and history secret audit is pending; this policy does not certify the repository as secure.
