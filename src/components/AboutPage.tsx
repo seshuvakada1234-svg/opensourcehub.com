@@ -5,6 +5,17 @@ import {
   BarChart3, BookOpen, Server, Compass, Mail
 } from 'lucide-react';
 
+export const ABOUT_SEO_TITLE = 'About OpenSourceHub | Vakada Seshu — Independent Developer';
+export const ABOUT_SEO_DESCRIPTION = 'Learn about OpenSourceHub, its open-source AI discovery platform and developer tools. Developer credit: Vakada Seshu — Independent Developer.';
+export const DEVELOPER_PERSON = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  '@id': 'https://github.com/seshuvakada1234-svg#person',
+  name: 'Vakada Seshu',
+  jobTitle: 'Independent Developer',
+  sameAs: ['https://github.com/seshuvakada1234-svg'],
+};
+
 interface AboutPageProps {
   onSelectTab: (tab: string, param?: string) => void;
 }
@@ -75,6 +86,10 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onSelectTab }) => {
 
   return (
     <div className="min-h-screen text-slate-800 pb-20">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(DEVELOPER_PERSON).replace(/</g, '\\u003c') }}
+      />
       {/* Hero Section */}
       <div className="bg-white border-b border-slate-200/90 py-12 px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto space-y-4">

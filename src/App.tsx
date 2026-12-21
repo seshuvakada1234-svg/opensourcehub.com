@@ -24,7 +24,7 @@ import { BlogListPage } from './components/BlogListPage';
 import { BlogPostPage } from './components/BlogPostPage';
 import { BlogAuthorPage } from './components/BlogAuthorPage';
 import { BlogHomepageSection } from './components/BlogHomepageSection';
-import { AboutPage } from './components/AboutPage';
+import { AboutPage, ABOUT_SEO_TITLE, ABOUT_SEO_DESCRIPTION, DEVELOPER_PERSON } from './components/AboutPage';
 import { DocsPage } from './components/DocsPage';
 import { PrivacyPage } from './components/PrivacyPage';
 import { TermsPage } from './components/TermsPage';
@@ -551,8 +551,10 @@ function AppContent({ initialPath }: { initialPath?: string }) {
     }
   } else if (currentTab === 'about') {
     canonicalPath = '/about';
-    pageTitle = 'About OpenSourceHub — Open Source AI Search & Discovery Engine';
-    pageDesc = 'Learn about OpenSourceHub, our mission to unify open-source AI models, autonomous agents, and developer tools discovery.';
+    pageTitle = ABOUT_SEO_TITLE;
+    pageDesc = ABOUT_SEO_DESCRIPTION;
+    schemaType = 'AboutPage';
+    schemaData = { mentions: { '@id': DEVELOPER_PERSON['@id'] } };
     breadcrumbs = [
       { name: 'Home', item: '/' },
       { name: 'About', item: '/about' }
