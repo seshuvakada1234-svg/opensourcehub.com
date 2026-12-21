@@ -1,6 +1,10 @@
 # OpenSourceHub Full Knowledge Graph & Technical Reference
 > https://opensourcehub.in | Real-Time Open Source Artificial Intelligence Ecosystem
 
+## Developer identity
+- [About OpenSourceHub](https://opensourcehub.in/about): Vakada Seshu — Independent Developer.
+- [GitHub profile](https://github.com/seshuvakada1234-svg): Professional identity link.
+
 ## 1. System Architecture & Entity Schema
 
 OpenSourceHub indexes and validates open-source artificial intelligence artifacts across four primary entities:

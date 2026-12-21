@@ -23,3 +23,7 @@
 
 ## Citation guidance
 Use the individual article or catalog record URL. Verify model licenses, benchmark scores and deployment instructions against original sources. Open weights do not necessarily imply an open-source license.
+
+## Developer identity
+- [About OpenSourceHub](https://opensourcehub.in/about): Vakada Seshu — Independent Developer.
+- [GitHub profile](https://github.com/seshuvakada1234-svg): Professional identity link.
