@@ -86,6 +86,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onSelectTab }) => {
           <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">
             About OpenSourceHub
           </h1>
+          <p className="text-sm font-medium text-slate-700">Vakada Seshu — Independent Developer</p>
 
           <p className="text-sm sm:text-base text-slate-600 leading-relaxed font-normal">
             OpenSourceHub is a search and discovery engine for open-source AI models, autonomous agent frameworks, Model Context Protocol (MCP) servers, datasets, and developer tools.
